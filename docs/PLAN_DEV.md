@@ -82,7 +82,7 @@ Le lot critique. Rien d'autre ne démarre avant qu'il soit recetté.
 
 ---
 
-## Lot 3 — Site public (8 j)
+## Lot 3 — Site public (8 j) · ✅ fait le 8 novembre 2026
 
 | Étape | Détail |
 | --- | --- |
@@ -93,7 +93,9 @@ Le lot critique. Rien d'autre ne démarre avant qu'il soit recetté.
 | 3.5 | `/contact` (4 motifs, FAQ « problème pour voter ») et les 4 pages légales avec sommaire ancré, version datée, impression |
 | 3.6 | Accueil mobile `M-Accueil` et recette 360 px de tout le lot |
 
-**Vérification** : changer `editions.phase_courante` en base change l'accueil sans redéploiement ; les 6 phases rendues conformes aux captures.
+**Vérification** : faite. Six parcours Playwright changent la phase en base et vérifient que l'accueil suit : inscriptions ouvertes (appel à s'inscrire, pas de compte à rebours, pas de bouton Voter dans l'en-tête), compétition en cours, votes clos (cartes en « Voir la fiche »), résultats (lauréates en avant), hors saison (repli neutre), et la fiche candidate qui suit la même phase. Trois parcours de plus vérifient qu'aucun lien de l'en-tête ou du pied de page ne mène à une page absente, et qu'aucune page ne déborde à 360 px.
+
+**Ajout hors périmètre, assumé** : `/palmares`, `/archives` et cinq pages d'attente (`/candidater`, `/devenir-partenaire`, `/actualites`, `/presse`, `/jury`). La navigation du design pointe vers ces sections : les laisser en 404 aurait été un défaut livré. Le palmarès et les archives s'appuient sur les données réelles de 2025 ; les cinq autres seront remplacées aux lots 4 et 6.
 
 ---
 
