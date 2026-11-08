@@ -26,3 +26,6 @@ coverage/
 
 # dossier de design livré par le designer : la copie de travail est design/
 /splendide-competition-design/
+
+# cache TypeScript
+*.tsbuildinfo
