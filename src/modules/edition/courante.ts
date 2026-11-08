@@ -1,5 +1,6 @@
 import { desc, eq } from 'drizzle-orm';
 import { unstable_cache } from 'next/cache';
+import { env } from '@/lib/env';
 import { db } from '@/db/client';
 import { editions, reglesDeVote } from '@/db/schema';
 
@@ -53,5 +54,5 @@ async function lire(): Promise<EditionCourante | null> {
 
 export const getEditionCourante = unstable_cache(lire, ['edition-courante'], {
   tags: ['edition'],
-  revalidate: 60,
+  revalidate: env.CACHE_TTL,
 });

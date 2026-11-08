@@ -1,5 +1,6 @@
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import { unstable_cache } from 'next/cache';
+import { env } from '@/lib/env';
 import { db } from '@/db/client';
 import {
   candidates,
@@ -119,7 +120,7 @@ async function lireFiche(slug: string): Promise<FicheCandidate | null> {
 export const ficheParSlug = (slug: string) =>
   unstable_cache(() => lireFiche(slug), ['fiche', slug], {
     tags: ['edition', `candidate:${slug}`],
-    revalidate: 60,
+    revalidate: env.CACHE_TTL,
   })();
 
 export type CarteFinaliste = {
@@ -176,7 +177,7 @@ async function lireFinalistes(editionId: string): Promise<CarteFinaliste[]> {
 export const finalistesPubliees = (editionId: string) =>
   unstable_cache(() => lireFinalistes(editionId), ['finalistes', editionId], {
     tags: ['edition', 'finalistes'],
-    revalidate: 60,
+    revalidate: env.CACHE_TTL,
   })();
 
 /** Zones et catégories d'une édition, pour les filtres de la liste. */
@@ -195,7 +196,7 @@ export const filtresEdition = (editionId: string) =>
         .orderBy(asc(zones.ordre)),
     }),
     ['filtres', editionId],
-    { tags: ['edition'], revalidate: 60 },
+    { tags: ['edition'], revalidate: env.CACHE_TTL },
   )();
 
 /** Contexte attendu par les règles de vote, dates réhydratées. */

@@ -281,7 +281,25 @@ async function main() {
         (${e2025.id}, 'Prime de participation', 60000, 'decision_organisateur', 'Versée à chaque finaliste.', 10),
         (${e2025.id}, 'Prime de la bonne attitude', 100000, 'decision_organisateur', null, 11)`;
 
-    console.log('Édition 2025 : palmarès réel installé (3 lauréates, 5 prix, 14 partenaires).');
+    // Chiffres publiés de l'édition 2025, tels qu'ils figurent dans les sources.
+    // Le chiffre « 4 M+ femmes touchées » est volontairement absent : sa source
+    // et sa méthode doivent être établies avant publication (brief V12).
+    await sql`
+      insert into contenus (type, edition_id, slug, titre, blocs, publie_le)
+      values ('page', ${e2025.id}, 'chiffres', 'Les chiffres de 2025',
+              ${sql.json({
+                chiffres: [
+                  { valeur: '350', libelle: 'femmes préinscrites' },
+                  { valeur: '5,5 M', libelle: 'FCFA de ventes en 25 jours' },
+                  { valeur: '3,5 M+', libelle: 'FCFA de récompenses' },
+                  {
+                    valeur: '7 M',
+                    libelle: "FCFA financés par l'Agence Emploi Jeunes pour 7 finalistes",
+                  },
+                ],
+              })}, now())`;
+
+    console.log('Édition 2025 : palmarès réel installé (3 lauréates, 5 prix, 14 partenaires, 4 chiffres).');
 
     /* ================================================================ */
     /* ÉDITION 2026 — en cours, finale digitale, votes ouverts           */

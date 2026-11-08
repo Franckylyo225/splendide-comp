@@ -21,6 +21,10 @@ const schema = z.object({
   /** Clé de signature des cookies de session (votant, juré, admin). */
   SESSION_SECRET: z.string().min(32).default('secret-de-developpement-local-a-remplacer-32'),
 
+  /** Durée de vie des lectures mises en cache, en secondes. Abaissée en recette
+   *  pour que les changements de phase soient visibles immédiatement. */
+  CACHE_TTL: z.coerce.number().int().min(1).max(3600).default(60),
+
   /** Choix des adaptateurs. `console` et `memory` ne contactent aucun service. */
   OTP_SENDER: z.enum(['console', 'whatsapp']).default('console'),
   RATE_LIMITER: z.enum(['memory', 'upstash']).default('memory'),

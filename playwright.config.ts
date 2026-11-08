@@ -8,12 +8,19 @@ chargerEnv({ path: '.env.local', quiet: true });
  *  ordinateur (partenaires, jury, back-office). */
 export default defineConfig({
   testDir: './e2e',
-  fullyParallel: true,
+  // Plusieurs parcours écrivent dans la même base et changent la phase de
+  // l'édition : les jouer en parallèle les ferait s'annuler l'un l'autre.
+  // La suite est courte, la sérialisation coûte moins cher que la flakiness.
+  fullyParallel: false,
+  workers: 1,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
-    baseURL: process.env.APP_URL ?? 'http://localhost:3000',
+    // Serveur dédié à la recette, sur son propre port : les parcours écrivent
+    // en base et changent la phase de l'édition. Ils ne doivent jamais tomber
+    // sur le serveur de développement que la personne a lancé de son côté.
+    baseURL: process.env.PW_BASE_URL ?? 'http://127.0.0.1:3010',
     locale: 'fr-FR',
     timezoneId: 'Africa/Abidjan',
     trace: 'on-first-retry',
@@ -25,13 +32,15 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
       // Le parcours de vote écrit en base et change la phase de l'édition :
       // il est recetté une seule fois, sur mobile.
-      testIgnore: /vote\.spec\.ts/,
+      testIgnore: /(vote|phases)\.spec\.ts/,
     },
   ],
   webServer: {
-    command: 'pnpm dev',
-    url: 'http://localhost:3000',
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
+    // Cache court : un changement de phase doit être visible tout de suite,
+    // sans attendre l'expiration des lectures mises en cache.
+    command: 'CACHE_TTL=1 pnpm exec next dev -p 3010',
+    url: 'http://127.0.0.1:3010',
+    reuseExistingServer: true,
+    timeout: 180_000,
   },
 });

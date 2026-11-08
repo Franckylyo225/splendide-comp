@@ -1,5 +1,6 @@
 import { and, asc, eq } from 'drizzle-orm';
 import { unstable_cache } from 'next/cache';
+import { env } from '@/lib/env';
 import { db } from '@/db/client';
 import { partenaires, partenairesEdition } from '@/db/schema';
 
@@ -16,5 +17,5 @@ export const partenairesInstitutionnels = unstable_cache(
       )
       .orderBy(asc(partenairesEdition.ordre), asc(partenaires.nom)),
   ['partenaires-institutionnels'],
-  { tags: ['edition', 'partenaires'], revalidate: 60 },
+  { tags: ['edition', 'partenaires'], revalidate: env.CACHE_TTL },
 );
