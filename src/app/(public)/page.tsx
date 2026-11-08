@@ -309,8 +309,11 @@ export default async function Accueil() {
         </section>
       )}
 
-      {/* Pas un concours de beauté */}
-      <section className="conteneur pb-s-16 md:pb-s-24">
+      {/* Pas un concours de beauté.
+          Marge haute explicite : cette section suit la bande sombre des
+          chiffres, dont la marge intérieure s'arrête au bord du fond. Sans
+          elle, la citation colle à la bande. */}
+      <section className="conteneur py-s-16 md:py-s-24">
         <div className="grid gap-s-10 md:grid-cols-2 md:gap-s-16">
           <div>
             <QuoteBlock

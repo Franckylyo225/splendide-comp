@@ -200,8 +200,14 @@ export function QuoteBlock({
   return (
     <figure>
       <blockquote className="font-display text-display-s">
+        {/* Le guillemet fermant reste sur la dernière ligne du texte : placé
+            après un bloc, il tomberait seul à la ligne. */}
         «&nbsp;{avant}
-        {accent && <span className="block text-rose-600">{accent}</span>}&nbsp;»
+        {accent ? (
+          <span className="block text-rose-600">{accent}&nbsp;»</span>
+        ) : (
+          <>&nbsp;»</>
+        )}
       </blockquote>
       {source && <figcaption className="mt-s-4 text-petit text-gris-600">{source}</figcaption>}
     </figure>
