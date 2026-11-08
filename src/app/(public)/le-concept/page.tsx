@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { CONTACT } from '@/lib/contact';
 import { donneesAccueil } from '@/modules/edition/accueil';
 import { CtaDouble, QuoteBlock } from '@/ui/components/BlocsAccueil';
+import { PageHero } from '@/ui/components/PageHero';
 
 export const revalidate = 300;
 
@@ -30,21 +31,16 @@ export default async function PageConcept() {
 
   return (
     <>
-      <section className="conteneur py-s-12 md:py-s-20">
-        <p className="surtitre text-rose-600">Le concept</p>
-        <h1 className="mt-s-3 font-display text-display-l">
-          Une compétition commerciale.
-          <br />
-          <span className="text-rose-600">Pas un concours de beauté.</span>
-        </h1>
-        <p className="mesure mt-s-6 text-corps-l text-encre2">
-          Splendide Compétition est née du Programme Splendide de Gouli &amp; Co. Son but : rendre
-          les femmes autonomes grâce à la vente. Les candidates vendent de vrais produits, à de
-          vrais clients. C’est ce qui est jugé.
-        </p>
-      </section>
+      <PageHero
+        surtitre="Le concept"
+        titre="Une compétition commerciale."
+        accent="Pas un concours de beauté."
+        sousTitre="Née du Programme Splendide de Gouli & Co pour rendre les femmes autonomes grâce à la vente. Les candidates vendent de vrais produits, à de vrais clients. C’est ce qui est jugé."
+        filAriane={[{ libelle: 'Le concept' }]}
+        photoAttendue="Une candidate en t-shirt rose présente un produit à une cliente sur un marché d’Abidjan. Plan large, lumière naturelle."
+      />
 
-      <section className="conteneur pb-s-16 md:pb-s-24">
+      <section className="conteneur py-s-16 md:py-s-24">
         <div className="grid gap-s-8 md:grid-cols-2">
           <div className="rounded-bloc bg-succes-50 p-s-8">
             <h2 className="font-display text-display-s text-succes-900">Ici, on juge la vente</h2>

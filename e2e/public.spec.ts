@@ -120,3 +120,39 @@ test.describe('palmarès', () => {
     await expect(page.getByText('Licence en droit')).toHaveCount(0);
   });
 });
+
+test.describe('bandeau des pages secondaires', () => {
+  const AVEC_BANDEAU = [
+    { chemin: '/le-concept', titre: 'Une compétition commerciale.', fil: 'Le concept' },
+    { chemin: '/edition/2026', titre: 'Région à l’honneur', fil: 'Édition 2026' },
+    { chemin: '/palmares', titre: 'Elles ont gagné', fil: 'Palmarès' },
+    { chemin: '/archives', titre: 'Toutes les éditions', fil: 'Archives' },
+    { chemin: '/contact', titre: 'Écris-nous.', fil: 'Contact' },
+    { chemin: '/candidater', titre: 'Tu sais vendre ?', fil: 'Candidater' },
+    { chemin: '/devenir-partenaire', titre: 'Associez votre marque', fil: 'Devenir partenaire' },
+    { chemin: '/actualites', titre: 'On en parle', fil: 'Médias & actualités' },
+  ];
+
+  for (const { chemin, titre, fil } of AVEC_BANDEAU) {
+    test(`${chemin} porte un bandeau avec fil d’Ariane et titre`, async ({ page }) => {
+      await page.goto(chemin);
+
+      // Un seul titre de niveau 1 par page, celui du bandeau.
+      const h1 = page.getByRole('heading', { level: 1 });
+      await expect(h1).toHaveCount(1);
+      await expect(h1).toContainText(titre);
+
+      const ariane = page.getByRole('navigation', { name: 'Fil d’Ariane' }).first();
+      await expect(ariane.getByRole('link', { name: 'Accueil' })).toBeVisible();
+      await expect(ariane).toContainText(fil);
+    });
+  }
+
+  test('le repère de photo ne part jamais en production', async ({ page }) => {
+    // En développement il aide l'équipe à savoir quelle photo fournir ; le
+    // composant le masque dès que NODE_ENV vaut production.
+    await page.goto('/le-concept');
+    const repere = page.getByText('Photo pleine largeur');
+    await expect(repere).toHaveCount(process.env.NODE_ENV === 'production' ? 0 : 1);
+  });
+});

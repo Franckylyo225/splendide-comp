@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { dateLongue } from '@/lib/format/date';
 import { formatFcfa } from '@/lib/format/money';
 import { editionsPubliees, palmaresDeLAnnee } from '@/modules/palmares/requetes';
+import { PageHero } from '@/ui/components/PageHero';
 import { PhotoCandidate } from '@/ui/components/PhotoCandidate';
 
 export const revalidate = 300;
@@ -39,12 +40,25 @@ export default async function PagePalmares({ params }: { params: Promise<{ annee
   const principaux = palmares.filter((l) => l.montantFcfa !== null && l.montantFcfa >= 500_000);
   const autres = palmares.filter((l) => !principaux.includes(l));
 
-  return (
-    <div className="conteneur py-s-12 md:py-s-16">
-      <h1 className="font-display text-display-l">Palmarès</h1>
+  // L'accent du bandeau reprend le plus gros prix réellement enregistré,
+  // plutôt qu'un montant écrit en dur.
+  const plusGrosPrix = Math.max(0, ...palmares.map((l) => l.montantFcfa ?? 0));
 
+  return (
+    <>
+      <PageHero
+        surtitre="Palmarès"
+        titre="Elles ont gagné"
+        accent={plusGrosPrix > 0 ? `${formatFcfa(plusGrosPrix)} chacune` : undefined}
+        sousTitre="Des prix réels, remis devant tout le monde. Voici les lauréates, édition par édition."
+        filAriane={[{ libelle: 'Palmarès' }]}
+        hauteur="moyenne"
+        photoAttendue="Les lauréates 2025 sur scène avec leur chèque, toge noire et écharpe rose."
+      />
+
+      <div className="conteneur py-s-12 md:py-s-16">
       {editions.length > 1 && (
-        <nav aria-label="Choisir une édition" className="mt-s-6">
+        <nav aria-label="Choisir une édition">
           <ul className="flex flex-wrap gap-s-2 rounded-pilule bg-gris-50 p-s-1">
             {editions.map((e) => (
               <li key={e.annee}>
@@ -64,7 +78,7 @@ export default async function PagePalmares({ params }: { params: Promise<{ annee
       )}
 
       {palmares.length === 0 ? (
-        <div className="mt-s-10 rounded-bloc border-2 border-gris-200 p-s-10 text-center">
+        <div className="mt-s-8 rounded-bloc border-2 border-gris-200 p-s-10 text-center">
           <p className="text-corps-l">
             Les résultats de l’édition {edition.annee} ne sont pas encore proclamés.
           </p>
@@ -76,7 +90,7 @@ export default async function PagePalmares({ params }: { params: Promise<{ annee
         </div>
       ) : (
         <>
-          <ul className="mt-s-10 grid gap-s-6 md:grid-cols-3">
+          <ul className="mt-s-8 grid gap-s-6 md:grid-cols-3">
             {principaux.map((l) => (
               <li
                 key={`${l.prixId}-${l.slug}`}
@@ -148,6 +162,7 @@ export default async function PagePalmares({ params }: { params: Promise<{ annee
           </p>
         </>
       )}
-    </div>
+      </div>
+    </>
   );
 }

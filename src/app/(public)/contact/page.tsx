@@ -4,6 +4,7 @@ import { MessageCircle, Phone } from 'lucide-react';
 import { CONTACT, lienWhatsApp } from '@/lib/contact';
 import { donneesAccueil } from '@/modules/edition/accueil';
 import { FaqListe } from '@/ui/components/BlocsAccueil';
+import { PageHero } from '@/ui/components/PageHero';
 
 export const revalidate = 300;
 
@@ -72,13 +73,25 @@ export default async function PageContact({
 
   return (
     <>
-      <section className="conteneur py-s-12 md:py-s-16">
-        <h1 className="font-display text-display-l">Écris-nous</h1>
-        <p className="mesure mt-s-4 text-corps-l text-encre2">
-          Le plus rapide : WhatsApp. Choisis d’abord ce qui t’amène.
-        </p>
+      <PageHero
+        surtitre="Contact"
+        titre="Écris-nous."
+        accent="On te répond vite."
+        sousTitre={`Le plus rapide : WhatsApp, au ${CONTACT.whatsapp}. Tu peux aussi passer à nos bureaux de Yopougon ou de Gagnoa.`}
+        filAriane={[{ libelle: 'Contact' }]}
+        hauteur="moyenne"
+        photoAttendue="L’équipe Gouli & Co au bureau de Yopougon, téléphone en main, ambiance accueillante."
+        action={{
+          libelle: 'Écrire sur WhatsApp',
+          href: lienWhatsApp('Bonjour,'),
+          ton: 'wa',
+        }}
+      />
 
-        <ul className="mt-s-8 grid gap-s-4 sm:grid-cols-2">
+      <section className="conteneur py-s-12 md:py-s-16">
+        <h2 className="font-display text-display-s">Choisis d’abord ce qui t’amène</h2>
+
+        <ul className="mt-s-6 grid gap-s-4 sm:grid-cols-2">
           {MOTIFS.map((m) => (
             <li key={m.cle}>
               <a

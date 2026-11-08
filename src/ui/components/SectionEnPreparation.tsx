@@ -2,25 +2,21 @@ import Link from 'next/link';
 import { MessageCircle } from 'lucide-react';
 import { lienWhatsApp } from '@/lib/contact';
 
-/** Page d'attente pour une section du site qui n'est pas encore construite.
- *  Elle remplace un 404 sur une entrée de navigation : le visiteur comprend ce
- *  qui arrive et garde un chemin pour nous joindre. À supprimer au lot 6. */
+/** Corps d'une section du site qui n'est pas encore construite.
+ *  Le titre est porté par le bandeau de la page : ici, seulement l'explication
+ *  et les chemins de sortie. À supprimer au lot 6. */
 export function SectionEnPreparation({
-  titre,
   explication,
   messageWhatsApp,
   liens = [],
 }: {
-  titre: string;
   explication: string;
   messageWhatsApp: string;
   liens?: { href: string; libelle: string }[];
 }) {
   return (
-    <div className="conteneur py-s-16 md:py-s-24">
-      <p className="surtitre text-rose-600">En préparation</p>
-      <h1 className="mt-s-3 font-display text-display-l">{titre}</h1>
-      <p className="mesure mt-s-5 text-corps-l text-encre2">{explication}</p>
+    <div className="conteneur py-s-16">
+      <p className="mesure text-corps-l text-encre2">{explication}</p>
 
       <div className="mt-s-8 flex flex-wrap gap-s-4">
         <a

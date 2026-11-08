@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { editionsPubliees } from '@/modules/palmares/requetes';
+import { PageHero } from '@/ui/components/PageHero';
 
 export const revalidate = 300;
 
@@ -22,14 +23,22 @@ const ETAT: Record<string, string> = {
 export default async function PageArchives() {
   const editions = await editionsPubliees();
 
-  return (
-    <div className="conteneur py-s-12 md:py-s-16">
-      <h1 className="font-display text-display-l">Archives</h1>
-      <p className="mesure mt-s-4 text-corps-l text-encre2">
-        Chaque édition, ses finalistes, ses lauréates et ses chiffres.
-      </p>
+  const plusAncienne = editions[editions.length - 1]?.annee;
 
-      <ul className="mt-s-10 grid gap-s-6 md:grid-cols-3">
+  return (
+    <>
+      <PageHero
+        surtitre="Archives"
+        titre="Toutes les éditions"
+        accent={plusAncienne ? `depuis ${plusAncienne}` : undefined}
+        sousTitre="Revois les lauréates, les chiffres et les images de chaque édition de Splendide Compétition."
+        filAriane={[{ libelle: 'Archives' }]}
+        hauteur="moyenne"
+        photoAttendue="Cérémonie 2025 : finalistes sur scène sous un éclairage rose, public au premier plan."
+      />
+
+      <div className="conteneur py-s-12 md:py-s-16">
+      <ul className="grid gap-s-6 md:grid-cols-3">
         {editions.map((e) => (
           <li key={e.annee} className="rounded-bloc border-2 border-gris-200 p-s-6">
             <p className="surtitre text-rose-600">{ETAT[e.phase] ?? ''}</p>
@@ -58,6 +67,7 @@ export default async function PageArchives() {
           </li>
         ))}
       </ul>
-    </div>
+      </div>
+    </>
   );
 }

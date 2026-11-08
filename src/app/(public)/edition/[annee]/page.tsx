@@ -9,6 +9,7 @@ import { formatFcfa } from '@/lib/format/money';
 import { donneesAccueil } from '@/modules/edition/accueil';
 import { frise, type Etape } from '@/modules/edition/etapes';
 import { PartnerGrid, StepTimeline, WeightBar } from '@/ui/components/BlocsAccueil';
+import { PageHero } from '@/ui/components/PageHero';
 
 export const revalidate = 60;
 
@@ -81,20 +82,31 @@ export default async function PageEdition({ params }: { params: Promise<{ annee:
 
   return (
     <>
-      <section className="conteneur py-s-12 md:py-s-16">
-        <p className="surtitre text-rose-600">
-          Édition {e.annee}
-          {e.phaseCourante === 'votes_ouverts' ? ' · finale digitale en cours' : ''}
-        </p>
-        {e.regionHonneur && (
-          <h1 className="mt-s-3 font-display text-display-l">
-            Région à l’honneur :<br />
-            <span className="text-rose-600">{e.regionHonneur}</span>
-          </h1>
-        )}
-        {!e.regionHonneur && <h1 className="mt-s-3 font-display text-display-l">{e.libelle}</h1>}
+      <PageHero
+        surtitre={`Édition ${e.annee}${
+          e.phaseCourante === 'votes_ouverts' ? ' · finale digitale en cours' : ''
+        }`}
+        titre={e.regionHonneur ? 'Région à l’honneur :' : e.libelle}
+        accent={e.regionHonneur ?? undefined}
+        sousTitre={
+          lesZones.length > 0
+            ? `${lesZones.map((z) => z.nom).join(' · ')} · ${lesCategories.length} catégories · ${
+                e.nbFinalistesParCategorie
+              } finalistes par catégorie.`
+            : `Le calendrier, les prix et les garants de l’édition ${e.annee}.`
+        }
+        filAriane={[{ libelle: `Édition ${e.annee}` }]}
+        photoAttendue="Visuel officiel de l’édition : les candidates sur le terrain, dans la région à l’honneur."
+        action={
+          e.phaseCourante === 'votes_ouverts'
+            ? { libelle: 'Voter pour les finalistes', href: `/edition/${e.annee}/finalistes` }
+            : undefined
+        }
+        actionSecondaire={{ libelle: 'Le programme', href: '#programme' }}
+      />
 
-        <dl className="mt-s-10 grid gap-s-6 sm:grid-cols-2 md:grid-cols-4">
+      <section className="conteneur py-s-12 md:py-s-16">
+        <dl className="grid gap-s-6 sm:grid-cols-2 md:grid-cols-4">
           <div className="border-t-2 border-rose-500 pt-s-4">
             <dt className="surtitre text-gris-600">Zones</dt>
             <dd className="mt-s-2 font-bold">
@@ -126,7 +138,7 @@ export default async function PageEdition({ params }: { params: Promise<{ annee:
       </section>
 
       {/* Programme */}
-      <section className="conteneur pb-s-16 md:pb-s-24">
+      <section id="programme" className="conteneur scroll-mt-s-10 pb-s-16 md:pb-s-24">
         <p className="surtitre text-rose-600">Le programme</p>
         <h2 className="mt-s-3 font-display text-display-m">
           {etapes.length} étapes jusqu’à la cérémonie
