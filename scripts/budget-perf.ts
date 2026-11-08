@@ -39,17 +39,42 @@ if (!existsSync(manifeste)) {
   process.exit(1);
 }
 
+/** Un serveur de développement écrase .next avec des lots non minifiés, dix fois
+ *  plus gros : les mesurer n'aurait aucun sens. On exige un build de production. */
+if (existsSync(join(NEXT, 'static', 'development')) || !existsSync(join(NEXT, 'BUILD_ID'))) {
+  console.error(
+    'Le dossier .next contient un build de développement. Relancez `pnpm build` ' +
+      '(ou simplement `pnpm budget`, qui construit avant de mesurer).',
+  );
+  process.exit(1);
+}
+
 const pages: Record<string, string[]> = JSON.parse(readFileSync(manifeste, 'utf8')).pages;
 
 const lignes: { route: string; js: number; css: number; verdict: string }[] = [];
 let echec = false;
 
-for (const [page, fichiers] of Object.entries(pages)) {
+/** Le premier chargement d'une route, c'est sa page plus tous les gabarits
+ *  qui l'enveloppent : c'est là que vivent le CSS global et les polices. */
+function fichiersDuPremierChargement(page: string): string[] {
+  const segments = page.replace(/\/page$/, '').split('/').filter(Boolean);
+  const cles = ['/layout'];
+  for (let i = 0; i < segments.length; i++) {
+    cles.push('/' + segments.slice(0, i + 1).join('/') + '/layout');
+  }
+  cles.push(page);
+  const vus = new Set<string>();
+  for (const cle of cles) for (const f of pages[cle] ?? []) vus.add(f);
+  return [...vus];
+}
+
+for (const page of Object.keys(pages)) {
   // Les pages de développement et les routes internes ne sont pas budgétées.
   if (page.startsWith('/_') || page === '/socle/page') continue;
-  if (page.endsWith('/layout') || page === '/layout') continue; // gabarits, pas des routes
+  if (page.endsWith('/layout')) continue; // gabarit, pas une route
   const route = page.replace(/\/page$/, '') || '/';
 
+  const fichiers = fichiersDuPremierChargement(page);
   const js = fichiers.filter((f) => f.endsWith('.js')).reduce((t, f) => t + tailleGzip(f), 0);
   const css = fichiers.filter((f) => f.endsWith('.css')).reduce((t, f) => t + tailleGzip(f), 0);
 
