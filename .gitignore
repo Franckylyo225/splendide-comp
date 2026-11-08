@@ -1,0 +1,28 @@
+# dépendances
+node_modules/
+.pnpm-store/
+
+# build Next.js
+.next/
+out/
+next-env.d.ts
+
+# environnement
+.env
+.env*.local
+
+# artefacts de développement local (OTP, mails, fichiers)
+.dev/
+
+# tests
+/test-results/
+/playwright-report/
+/playwright/.cache/
+coverage/
+
+# système
+.DS_Store
+*.log
+
+# dossier de design livré par le designer : la copie de travail est design/
+/splendide-competition-design/

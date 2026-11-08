@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Règlement des votes — Splendide Compétition</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#fff}
+*{box-sizing:border-box}
+a{color:#C20068}a:hover{color:#9E0055}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid #C20068;outline-offset:2px}
+</style>
+</helmet>
+<div style="background: #FFFFFF; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #111111">
+<dc-import name="Header" active="autre" show-vote="{{ true }}" hint-size="100%,116px"></dc-import>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 64px 24px 32px; display: flex; flex-direction: column; gap: 16px">
+<nav aria-label="Pages légales" style="display: flex; gap: 8px; flex-wrap: wrap">
+<a href="Reglement.dc.html" aria-current="page" style="min-height: 40px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; background: #111111; color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none">Règlement des votes</a>
+<a href="Reglement.dc.html" style="min-height: 40px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; border: 1px solid #C9D3D8; color: #111111; font-size: 14px; font-weight: 600; text-decoration: none">Conditions de participation</a>
+<a href="Reglement.dc.html" style="min-height: 40px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; border: 1px solid #C9D3D8; color: #111111; font-size: 14px; font-weight: 600; text-decoration: none">Confidentialité</a>
+<a href="Reglement.dc.html" style="min-height: 40px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; border: 1px solid #C9D3D8; color: #111111; font-size: 14px; font-weight: 600; text-decoration: none">Mentions légales</a>
+</nav>
+<h1 style="margin: 16px 0 0; font-family: Anton, Impact, 'Arial Narrow', sans-serif; font-weight: 400; font-size: 64px; line-height: 1; text-transform: uppercase">Règlement des votes</h1>
+<div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap">
+<span style="padding: 6px 12px; border-radius: 8px; background: #F5F7F8; font-size: 15px; font-weight: 600">Version [n°] du [date] · finale digitale 2026</span>
+<button type="button" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 2px solid #E6EAEC; background: #FFFFFF; font-weight: 700; font-size: 15px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Imprimer</button>
+</div>
+</section>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 16px 24px 96px; display: flex; gap: 56px; flex-wrap: wrap; align-items: flex-start">
+<nav aria-label="Sommaire" style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 2px; padding: 20px; background: #F5F7F8; border-radius: 12px">
+<span style="font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #5B6B73; margin-bottom: 8px">Sommaire</span>
+<sc-for list="{{ arts }}" as="a" hint-placeholder-count="12">
+<a href="#art-{{ a.n }}" style="display: flex; gap: 10px; min-height: 36px; align-items: center; color: #111111; text-decoration: none; font-size: 15px"><span style="color: #5B6B73; width: 20px">{{ a.n }}</span>{{ a.t }}</a>
+</sc-for>
+</nav>
+<div style="flex: 999 1 560px; min-width: 0; max-width: 760px; display: flex; flex-direction: column; gap: 32px">
+<div style="padding: 20px 24px; border-radius: 8px; background: #FDE7F2; font-size: 16px; line-height: 1.55; color: #3A474E"><strong style="color: #111111">En bref :</strong> le vote est gratuit. 1 vote par numéro, par catégorie et par jour. Ton numéro sert seulement à vérifier ton vote.</div>
+<sc-for list="{{ arts }}" as="a" hint-placeholder-count="12">
+<article id="art-{{ a.n }}" style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">{{ a.n }}. {{ a.t }}</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.65; color: #3A474E">{{ a.b }}</p>
+</article>
+</sc-for>
+</div>
+</section>
+
+<dc-import name="Footer" hint-size="100%,560px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const A = [
+      ['Objet', 'Le présent règlement encadre le vote du public de la finale digitale de Splendide Compétition, édition 2026, organisée par Gouli & Co.'],
+      ['Gratuité', 'Le vote est gratuit. Seul le coût éventuel de la connexion internet reste à la charge du votant. Aucun SMS surtaxé n’est utilisé.'],
+      ['Période', 'Du [date, heure] au [date, heure], heure d’Abidjan.'],
+      ['Qui peut voter', 'Toute personne disposant d’un numéro de téléphone mobile joignable, dans la liste des pays autorisés publiée sur le site.'],
+      ['Comment', 'En validant un code à usage unique reçu sur WhatsApp ou par SMS, depuis la fiche d’une finaliste.'],
+      ['Limite', 'Un vote par numéro, par catégorie et par jour calendaire.'],
+      ['Ce que le vote décide', 'Le vote du public compte pour [30] % du classement de chaque catégorie. Le prix Coup de cœur du digital est attribué à 100 % par le vote du public.'],
+      ['Fraude', 'Tout vote obtenu par un numéro virtuel, un automate, un contournement des limites ou une incitation rémunérée peut être invalidé. L’organisateur peut invalider des votes jusqu’à la proclamation, avec motif consigné.'],
+      ['Données', 'Le numéro est utilisé uniquement pour vérifier l’unicité du vote. Il est conservé sous forme chiffrée irréversible pendant [durée] puis supprimé. Aucune utilisation commerciale, aucune cession.'],
+      ['Résultats', 'Gelés à la clôture, vérifiés puis proclamés le [date]. La méthode de calcul est publiée avec les résultats.'],
+      ['Réclamation', 'Par WhatsApp au +225 05 03 61 37 67 dans les 48 h suivant la proclamation.'],
+      ['Acceptation', 'Voter vaut acceptation du présent règlement, version [n°] du [date].']
+    ];
+    return { arts: A.map((a, i) => ({ n: String(i + 1), t: a[0], b: a[1] })) };
+  }
+}
+</script>
+</body>
+</html>

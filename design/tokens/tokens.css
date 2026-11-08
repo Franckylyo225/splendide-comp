@@ -1,0 +1,104 @@
+/* Splendide Compétition — design tokens
+   Source : DESIGN_BRIEF.md §10 + valeurs réellement utilisées dans les maquettes.
+   Les hex du rose et du bleu nuit sont des hypothèses (H1) à confirmer sur la charte officielle. */
+
+:root {
+  /* Rose — couleur signature */
+  --rose-50:  #FDE7F2;  /* fonds teintés, badges catégorie */
+  --rose-300: #FF4DA6;  /* rose sur fond sombre (texte, accents) — 5,8:1 sur nuit-900 */
+  --rose-500: #E6007E;  /* boutons pleins (texte blanc ≥ 18 px gras), aplats */
+  --rose-600: #C20068;  /* texte rose sur blanc, liens, survol — 6:1 sur blanc */
+  --rose-700: #9E0055;  /* texte sur rose-50, survol des liens */
+
+  /* Bleu nuit — registre partenaires, fonds sombres */
+  --nuit-950: #071218;  /* barre utilitaire sombre */
+  --nuit-900: #0B1A22;  /* fonds sombres, pied de page, back-office (menu) */
+  --nuit-800: #152A35;  /* cartes sur fond sombre */
+  --nuit-700: #1B3442;  /* hachures des visuels sur fond sombre */
+  --nuit-600: #2A4250;  /* bordures sur fond sombre */
+
+  /* Neutres */
+  --noir:     #111111;  /* texte principal */
+  --encre-2:  #3A474E;  /* texte secondaire fort (paragraphes) */
+  --gris-600: #5B6B73;  /* texte secondaire, légendes — 4,8:1 sur blanc */
+  --gris-500: #8FA0A8;  /* texte discret sur nuit-900 uniquement */
+  --gris-400: #C9D3D8;  /* bordures de badges, texte secondaire sur fond sombre */
+  --gris-300: #D5DDE1;  /* paragraphes sur fond sombre */
+  --gris-200: #E6EAEC;  /* bordures, séparateurs, champs */
+  --gris-100: #F0F2F3;  /* séparateurs de lignes de tableau */
+  --gris-50:  #F5F7F8;  /* fonds de blocs, fond du back-office */
+  --blanc:    #FFFFFF;
+
+  /* Fonctionnels */
+  --vert-wa:     #25D366;  /* boutons WhatsApp uniquement, texte noir dessus */
+  --succes:      #0E7C4A;
+  --succes-50:   #F0FAF5;
+  --succes-900:  #0B4F30;
+  --alerte:      #B3261E;
+  --alerte-50:   #FCEBEA;
+  --alerte-900:  #8A1C15;
+  --avert-500:   #F2A33A;
+  --avert-600:   #B35C00;
+  --avert-50:    #FFF4E5;
+  --avert-900:   #6B3A00;
+  --bulle-wa:    #DCF8C6;  /* aperçu du message WhatsApp prérempli */
+
+  /* Typographie */
+  --font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;  /* toujours en capitales */
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --fs-display-xl: clamp(40px, 6vw, 92px);  /* titres de bandeau (accueil) */
+  --fs-display-l:  clamp(32px, 4.4vw, 64px); /* H1 des pages intérieures */
+  --fs-display-m:  clamp(28px, 3.6vw, 52px); /* titres de section */
+  --fs-display-s:  clamp(24px, 2.8vw, 40px);
+  --fs-titre-m:    22px;
+  --fs-corps-l:    18px;  /* pages candidates et vote */
+  --fs-corps-m:    16px;  /* minimum du site public */
+  --fs-petit:      14px;
+  --fs-micro:      12px;  /* mentions, sur-titres de cartes */
+  --lh-display:    0.98;
+  --lh-corps:      1.55;
+  --tracking-eyebrow: 1.5px;  /* sur-titres en capitales, 14 px, gras */
+
+  /* Espacements (base 4) */
+  --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px;
+  --s-7: 28px; --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-14: 56px; --s-16: 64px;
+  --s-20: 80px; --s-24: 96px; --s-28: 112px;
+
+  /* Rayons */
+  --r-champ: 8px;    /* champs, cartes, tuiles */
+  --r-bloc: 12px;    /* grands blocs, modales */
+  --r-pilule: 999px; /* boutons, badges, puces */
+
+  /* Ombres (une seule famille, discrète) */
+  --ombre-modale: 0 24px 64px rgba(0, 0, 0, 0.25);
+  --ombre-barre-collante: 0 -4px 16px rgba(0, 0, 0, 0.06);
+  --voile-modale: rgba(11, 26, 34, 0.72);
+  --voile-photo: linear-gradient(180deg, rgba(11,26,34,0) 0%, rgba(11,26,34,0.85) 60%);
+
+  /* Mise en page */
+  --contenu-max: 1200px;   /* conteneur 1248 px avec 24 px de marge latérale */
+  --texte-max: 720px;
+  --gouttiere: 24px;
+  --marge-mobile: 16px;
+
+  /* Cibles tactiles */
+  --cible-min: 44px;
+  --cible-candidate: 48px;
+  --bouton-vote: 56px;     /* 60–64 px sur ordinateur */
+
+  /* Mouvement */
+  --duree-rapide: 150ms;
+  --duree-normale: 200ms;
+  --duree-vote: 400ms;
+  --courbe: ease-out;
+}
+
+/* Points de rupture : 480, 768, 1024, 1280 (mobile d'abord, référence 360–390 px) */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Focus visible systématique */
+:focus-visible { outline: 2px solid var(--rose-600); outline-offset: 2px; }

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Back-office — résultats</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F5F7F8}
+*{box-sizing:border-box}
+a{color:#C20068}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid #C20068;outline-offset:2px}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 1600px; background: #F5F7F8; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #111111">
+<div style="flex: 1 1 248px; max-width: 100%; background: #0B1A22"><dc-import name="AdminNav" active="resultats" hint-size="100%,1000px"></dc-import></div>
+<main style="flex: 999 1 560px; min-width: 0; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap">
+<h1 style="margin: 0; font-size: 28px">Résultats 2026</h1>
+<span style="padding: 6px 12px; border-radius: 8px; background: #FFF4E5; color: #6B3A00; font-size: 13px; font-weight: 700">Données fictives de démonstration</span>
+</div>
+
+<ol style="list-style: none; margin: 0; padding: 20px; background: #FFFFFF; border-radius: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px">
+<sc-for list="{{ steps }}" as="s" hint-placeholder-count="4">
+<li style="display: flex; gap: 12px; align-items: flex-start">
+<span style="width: 32px; height: 32px; flex: none; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; {{ s.dot }}">{{ s.n }}</span>
+<span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 15px">{{ s.t }}</strong><span style="font-size: 13px; color: #5B6B73; line-height: 1.4">{{ s.d }}</span></span>
+</li>
+</sc-for>
+</ol>
+
+<section style="padding: 20px; background: #FFFFFF; border-radius: 12px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+<div role="tablist" aria-label="Catégorie" style="display: flex; gap: 4px; padding: 4px; background: #F5F7F8; border-radius: 999px">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{ t.on }}" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.l }}</button></sc-for>
+</div>
+<span style="font-size: 14px; color: #3A474E">Jury 50 % · Public 30 % · Chiffre d'affaires 20 %</span>
+</div>
+<div style="overflow-x: auto">
+<table style="width: 100%; min-width: 820px; border-collapse: collapse; font-size: 15px">
+<thead><tr style="text-align: left; border-bottom: 1px solid #E6EAEC; color: #5B6B73; font-size: 12px; text-transform: uppercase; letter-spacing: 1px"><th scope="col" style="padding: 10px 8px">Rang</th><th scope="col" style="padding: 10px 8px">Finaliste</th><th scope="col" style="padding: 10px 8px; text-align: right">Jury</th><th scope="col" style="padding: 10px 8px; text-align: right">Public</th><th scope="col" style="padding: 10px 8px; text-align: right">CA</th><th scope="col" style="padding: 10px 8px; text-align: right">Score final</th><th scope="col" style="padding: 10px 8px">Rang public / jury</th></tr></thead>
+<tbody>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="10">
+<tr style="border-bottom: 1px solid #F0F2F3; background: {{ r.bg }}"><td style="padding: 12px 8px; font-weight: 700">{{ r.rank }}</td><td style="padding: 12px 8px; font-weight: 600">{{ r.n }}</td><td style="padding: 12px 8px; text-align: right; font-variant-numeric: tabular-nums">{{ r.j }}</td><td style="padding: 12px 8px; text-align: right; font-variant-numeric: tabular-nums">{{ r.p }}</td><td style="padding: 12px 8px; text-align: right; font-variant-numeric: tabular-nums">{{ r.c }}</td><td style="padding: 12px 8px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">{{ r.s }}</td><td style="padding: 12px 8px"><span style="display: inline-flex; gap: 6px; align-items: center; font-size: 14px">{{ r.rp }} / {{ r.rj }}<sc-if value="{{ r.gap }}" hint-placeholder-val="{{ false }}"><span style="padding: 1px 8px; border-radius: 999px; background: #FFF4E5; color: #6B3A00; font-size: 12px; font-weight: 700">écart {{ r.d }}</span></sc-if></span></td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<span style="font-size: 13px; color: #5B6B73">Chaque composante est divisée par le maximum de la catégorie. Égalité : jury, puis CA, puis premier vote reçu. Prix « Coup de cœur du digital » : Sadia Wongbe, 3 120 votes valides.</span>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<section style="flex: 1 1 360px; min-width: 0; padding: 20px; background: #FFFFFF; border-radius: 12px; display: flex; flex-direction: column; gap: 10px">
+<strong style="font-size: 17px">Preuve d'intégrité</strong>
+<span style="font-size: 14px; color: #3A474E">Racine du journal d'audit au moment du gel</span>
+<code style="padding: 12px; border-radius: 8px; background: #0B1A22; color: #FFFFFF; font-family: ui-monospace, Menlo, monospace; font-size: 13px; word-break: break-all">3f9a1c07e4b2…d18a6f0c21e</code>
+<span style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #0E7C4A"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Chaîne vérifiée · 41 236 lignes · aucune rupture</span>
+</section>
+<section style="flex: 1 1 360px; min-width: 0; padding: 20px; background: #FFFFFF; border-radius: 12px; display: flex; flex-direction: column; gap: 12px; justify-content: space-between">
+<strong style="font-size: 17px">Publication</strong>
+<span style="font-size: 14px; line-height: 1.5; color: #3A474E">Prévisualisez la page publique, puis publiez. La publication est signée à votre nom dans le journal.</span>
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<a href="Palmares.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 999px; border: 2px solid #111111; color: #111111; font-weight: 700; font-size: 15px; text-decoration: none">Prévisualiser</a>
+<button type="button" style="min-height: 48px; padding: 0 20px; border-radius: 999px; border: 0; background: #E6007E; color: #FFFFFF; font-weight: 700; font-size: 15px">Publier les résultats…</button>
+<button type="button" style="min-height: 48px; padding: 0 20px; border-radius: 999px; border: 2px solid #E6EAEC; background: #FFFFFF; font-weight: 700; font-size: 15px">Exporter (CSV, JSON)</button>
+</div>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1600}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { cat: 'Autodidacte' }; }
+  renderVals() {
+    const cat = this.state.cat;
+    const raw = cat === 'Autodidacte'
+      ? [['Sadia Wongbe', 15.2, 3120, 820], ['Finaliste 07', 16.8, 2840, 610], ['Finaliste 03', 14.1, 2210, 1040], ['Finaliste 09', 17.4, 1960, 540], ['Finaliste 05', 13.0, 1580, 700], ['Finaliste 02', 12.6, 1210, 480], ['Finaliste 10', 11.9, 980, 520], ['Finaliste 06', 14.8, 760, 390], ['Finaliste 04', 10.4, 690, 300], ['Finaliste 08', 9.8, 540, 260]]
+      : [['Finaliste 14', 16.1, 2990, 900], ['Finaliste 11', 17.2, 2470, 760], ['Finaliste 18', 15.0, 2050, 980], ['Finaliste 12', 14.4, 1720, 620], ['Finaliste 16', 13.2, 1400, 540], ['Finaliste 13', 12.7, 1180, 480], ['Finaliste 15', 11.8, 900, 600], ['Finaliste 17', 13.9, 820, 330], ['Finaliste 19', 10.6, 640, 290], ['Finaliste 20', 9.4, 520, 250]];
+    const mx = (k) => Math.max(...raw.map(r => r[k]));
+    const mj = 20, mp = mx(2), mc = mx(3);
+    const f = (x) => x.toFixed(2).replace('.', ',');
+    let rows = raw.map(r => { const j = r[1] / mj, p = r[2] / mp, c = r[3] / mc; return { n: r[0], j, p, c, s: 0.5 * j + 0.3 * p + 0.2 * c }; });
+    const rankBy = (k) => { const s = rows.slice().sort((a, b) => b[k] - a[k]); return (x) => s.indexOf(x) + 1; };
+    const rp = rankBy('p'), rj = rankBy('j');
+    rows = rows.sort((a, b) => b.s - a.s).map((r, i) => { const a = rp(r), b = rj(r); return { n: r.n, j: f(r.j), p: f(r.p), c: f(r.c), s: f(r.s), rank: String(i + 1), rp: a, rj: b, d: Math.abs(a - b), gap: Math.abs(a - b) >= 4, bg: i === 0 ? '#FDE7F2' : '#FFFFFF' }; });
+    const st = (on) => 'min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; font-size: 15px; font-weight: 700; ' + (on ? 'background: #111111; color: #FFFFFF' : 'background: transparent; color: #111111');
+    const done = 'background: #0E7C4A; color: #FFFFFF', now = 'background: #E6007E; color: #FFFFFF', next = 'border: 2px solid #C9D3D8; color: #5B6B73';
+    return {
+      rows,
+      tabs: ['Autodidacte', 'Diplômée'].map(l => ({ l, on: l === cat, style: st(l === cat), pick: () => this.setState({ cat: l }) })),
+      steps: [
+        { n: '1', t: 'Gel des votes', d: 'Fait le 7 nov. à 21:47', dot: done },
+        { n: '2', t: 'Notes du jury verrouillées', d: '60 / 60 fiches validées', dot: done },
+        { n: '3', t: 'Vérification du calcul', d: 'Contrôlez les écarts ci-dessous', dot: now },
+        { n: '4', t: 'Publication', d: 'Prévisualiser puis publier', dot: next }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

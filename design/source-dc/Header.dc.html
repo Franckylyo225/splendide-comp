@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>En-tête du site</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<header style="font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: {{ fg }}; background: {{ bg }}; border-bottom: 1px solid {{ line }}; box-sizing: border-box">
+<sc-if value="{{ full }}" hint-placeholder-val="{{ true }}">
+<div style="background: {{ utilBg }}">
+<div style="max-width: 1248px; margin: 0 auto; padding: 0 24px; height: 36px; display: flex; justify-content: flex-end; align-items: center; gap: 24px; font-size: 14px; box-sizing: border-box">
+<a href="Actualites.dc.html" style="color: {{ muted }}; text-decoration: none">Médias &amp; actualités</a>
+<a href="Archives.dc.html" style="color: {{ muted }}; text-decoration: none">Archives</a>
+<a href="Contact.dc.html" style="color: {{ muted }}; text-decoration: none">Contact</a>
+<a href="https://wa.me/2250503613767" style="display: inline-flex; align-items: center; gap: 6px; color: {{ fg }}; font-weight: 600; text-decoration: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>+225 05 03 61 37 67</a>
+</div>
+</div>
+<div style="max-width: 1248px; margin: 0 auto; padding: 0 24px; min-height: 80px; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; box-sizing: border-box">
+<a href="Main.dc.html" aria-label="Splendide Compétition — accueil" style="display: flex; align-items: center"><img src="{{ logo }}" alt="Splendide Compétition" style="height: 44px; width: auto; display: block"></a>
+<nav aria-label="Navigation principale" style="display: flex; align-items: center; gap: 4px; flex-wrap: wrap">
+<sc-for list="{{ items }}" as="it" hint-placeholder-count="5">
+<a href="{{ it.href }}" style="{{ it.style }}">{{ it.label }}</a>
+</sc-for>
+</nav>
+<sc-if value="{{ showVote }}" hint-placeholder-val="{{ true }}">
+<a href="Finalistes.dc.html" style="display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 24px; border-radius: 999px; background: #E6007E; color: #FFFFFF; font-weight: 700; font-size: 16px; text-decoration: none; letter-spacing: 0.5px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>VOTER</a>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ compact }}" hint-placeholder-val="{{ false }}">
+<div style="height: 64px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-sizing: border-box">
+<a href="Main.dc.html" aria-label="Splendide Compétition — accueil" style="display: flex; align-items: center"><img src="{{ logo }}" alt="Splendide Compétition" style="height: 34px; width: auto; display: block"></a>
+<div style="display: flex; align-items: center; gap: 8px">
+<sc-if value="{{ showVote }}" hint-placeholder-val="{{ true }}">
+<a href="M-Finalistes.dc.html" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px; border-radius: 999px; background: #E6007E; color: #FFFFFF; font-weight: 700; font-size: 15px; text-decoration: none">VOTER</a>
+</sc-if>
+<button type="button" aria-label="Ouvrir le menu" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 999px; background: transparent; color: {{ fg }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+</div>
+</div>
+</sc-if>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["accueil","concept","edition","palmares","candidater","partenaire","autre"],"default":"accueil"},"showVote":{"editor":"boolean","default":true},"compact":{"editor":"boolean","default":false},"dark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":116}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.props.dark ?? false;
+    const compact = this.props.compact ?? false;
+    const active = this.props.active ?? 'accueil';
+    const fg = dark ? '#FFFFFF' : '#111111';
+    const nav = [
+      ['concept', 'Le concept', 'Concept.dc.html'],
+      ['edition', 'L’édition 2026', 'Edition-2026.dc.html'],
+      ['palmares', 'Palmarès', 'Palmares.dc.html'],
+      ['candidater', 'Candidater', 'Candidater.dc.html'],
+      ['partenaire', 'Devenir partenaire', 'Devenir-partenaire.dc.html']
+    ];
+    const items = nav.map(([k, label, href]) => {
+      const on = k === active;
+      const c = on ? (dark ? '#FF4DA6' : '#C20068') : fg;
+      return { label, href, style: 'display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; font-size: 16px; font-weight: 600; text-decoration: none; color: ' + c + '; box-shadow: inset 0 -3px 0 ' + (on ? c : 'transparent') };
+    });
+    return {
+      full: !compact, compact,
+      showVote: this.props.showVote ?? true,
+      items, fg,
+      bg: dark ? '#0B1A22' : '#FFFFFF',
+      utilBg: dark ? '#071218' : '#F5F7F8',
+      line: dark ? '#152A35' : '#E6EAEC',
+      muted: dark ? '#C9D3D8' : '#3A474E',
+      logo: dark ? '/_blob/91c6aa391609e94f195932740bbf5251' : '/_blob/b8bf1410a237935547ad9de798fb3ab9'
+    };
+  }
+}
+</script>
+</body>
+</html>

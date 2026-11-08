@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>L'édition 2026 — Splendide Compétition</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#fff}
+*{box-sizing:border-box}
+a{color:#C20068}a:hover{color:#9E0055}
+:focus-visible{outline:2px solid #C20068;outline-offset:2px}
+</style>
+</helmet>
+<div style="background: #FFFFFF; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #111111">
+<dc-import name="Header" active="edition" show-vote="{{ true }}" hint-size="100%,116px"></dc-import>
+
+<section style="background: #FDE7F2">
+<div style="max-width: 1248px; margin: 0 auto; padding: 80px 24px 64px; display: flex; flex-direction: column; gap: 28px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #9E0055">Édition 2026 · finale digitale en cours</span>
+<h1 style="margin: 0; font-family: Anton, Impact, 'Arial Narrow', sans-serif; font-weight: 400; font-size: 80px; line-height: 0.98; text-transform: uppercase">Région à l'honneur :<br><span style="color: #C20068">le Ghô</span></h1>
+<p style="margin: 0; max-width: 720px; font-size: 20px; line-height: 1.55; color: #3A474E">[Chapô de l'édition 2026 : pourquoi le Ghô, ce qui change cette année, en trois lignes.]</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px">
+<div style="display: flex; gap: 14px; align-items: center; padding: 18px 20px; background: #FFFFFF; border-radius: 8px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C20068" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span style="display: flex; flex-direction: column"><span style="font-size: 13px; color: #5B6B73">Zones</span><strong style="font-size: 17px">Abidjan · Le Ghô</strong></span></div>
+<div style="display: flex; gap: 14px; align-items: center; padding: 18px 20px; background: #FFFFFF; border-radius: 8px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C20068" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span style="display: flex; flex-direction: column"><span style="font-size: 13px; color: #5B6B73">Finalistes</span><strong style="font-size: 17px">10 par catégorie</strong></span></div>
+<div style="display: flex; gap: 14px; align-items: center; padding: 18px 20px; background: #FFFFFF; border-radius: 8px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C20068" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/><path d="M12 15v7"/></svg><span style="display: flex; flex-direction: column"><span style="font-size: 13px; color: #5B6B73">Premiers prix</span><strong style="font-size: 17px">2 × 1 000 000 FCFA</strong></span></div>
+<div style="display: flex; gap: 14px; align-items: center; padding: 18px 20px; background: #FFFFFF; border-radius: 8px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C20068" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span style="display: flex; flex-direction: column"><span style="font-size: 13px; color: #5B6B73">Cérémonie</span><strong style="font-size: 17px">[Lieu] · [date]</strong></span></div>
+</div>
+</div>
+</section>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 88px 24px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 48px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #C20068">Le programme</span>
+<h2 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 48px; line-height: 1.02; text-transform: uppercase">Six étapes jusqu'à la cérémonie</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.55; color: #3A474E">Une étape sans date affiche « Dates à venir ». Nous ne publions jamais une date non confirmée.</p>
+</div>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+<sc-for list="{{ steps }}" as="s" hint-placeholder-count="6">
+<li style="display: grid; grid-template-columns: 40px 1fr auto; gap: 20px; padding: 22px 0; border-bottom: 1px solid #E6EAEC; align-items: start">
+<span style="width: 40px; height: 40px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; {{ s.dot }}">{{ s.n }}</span>
+<span style="display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 20px">{{ s.name }}</strong><span style="font-size: 16px; color: #3A474E; line-height: 1.5">{{ s.detail }}</span></span>
+<span style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px; text-align: right"><span style="font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; {{ s.badge }}">{{ s.state }}</span><span style="font-size: 15px; color: #5B6B73">{{ s.date }}</span></span>
+</li>
+</sc-for>
+</ol>
+</section>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 96px 24px 0; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #C20068">Les prix 2026</span>
+<h2 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 48px; line-height: 1.02; text-transform: uppercase">Ce qui est en jeu</h2>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px">
+<article style="display: flex; flex-direction: column; gap: 10px; padding: 32px; background: #0B1A22; color: #FFFFFF; border-radius: 12px"><span style="font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #FF4DA6">Meilleure Splendide Autodidacte</span><span style="font-family: Anton, Impact, sans-serif; font-size: 44px; line-height: 1">1 000 000 FCFA</span><span style="font-size: 15px; color: #C9D3D8">Score global : jury, public, ventes</span></article>
+<article style="display: flex; flex-direction: column; gap: 10px; padding: 32px; background: #0B1A22; color: #FFFFFF; border-radius: 12px"><span style="font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #FF4DA6">Meilleure Splendide Diplômée</span><span style="font-family: Anton, Impact, sans-serif; font-size: 44px; line-height: 1">1 000 000 FCFA</span><span style="font-size: 15px; color: #C9D3D8">Score global : jury, public, ventes</span></article>
+<article style="display: flex; flex-direction: column; gap: 10px; padding: 32px; background: #E6007E; color: #FFFFFF; border-radius: 12px"><span style="font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px">Coup de cœur du digital</span><span style="font-family: Anton, Impact, sans-serif; font-size: 44px; line-height: 1">[Montant] FCFA</span><span style="font-size: 15px">100 % vote du public, toutes catégories</span></article>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px">
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 20px 24px; border: 1px solid #E6EAEC; border-radius: 8px"><span style="font-weight: 600">Prix de la bonne attitude</span><span style="color: #5B6B73">[Montant]</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 20px 24px; border: 1px solid #E6EAEC; border-radius: 8px"><span style="font-weight: 600">Prime de participation</span><span style="color: #5B6B73">[Montant]</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 20px 24px; border: 1px solid #E6EAEC; border-radius: 8px"><span style="font-weight: 600">Lots des sponsors</span><span style="color: #5B6B73">[À annoncer]</span></div>
+</div>
+</section>
+
+<section id="classement" style="max-width: 1248px; margin: 0 auto; padding: 96px 24px 0">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 48px; padding: 48px; border: 1px solid #E6EAEC; border-radius: 12px">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #C20068">Transparence</span>
+<h2 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 40px; line-height: 1.05; text-transform: uppercase">Comment le classement est calculé</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #3A474E">Dans chaque catégorie, trois notes sont ramenées entre 0 et 1. La première de chaque note vaut 1. Le score final les additionne selon leur poids.</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #5B6B73">En cas d'égalité : le jury départage, puis les ventes, puis la date du premier vote reçu. Les résultats sont gelés à la clôture et vérifiables.</p>
+<a href="Reglement.dc.html" style="align-self: flex-start; font-weight: 700; font-size: 16px; min-height: 44px; display: inline-flex; align-items: center">Lire le règlement des votes</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 22px; justify-content: center">
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; justify-content: space-between; font-size: 17px"><strong>Note du jury</strong><strong>50 %</strong></div><div style="height: 16px; background: #F5F7F8; border-radius: 999px"><div style="width: 50%; height: 100%; background: #0B1A22; border-radius: 999px"></div></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; justify-content: space-between; font-size: 17px"><strong>Vote du public</strong><strong>30 %</strong></div><div style="height: 16px; background: #F5F7F8; border-radius: 999px"><div style="width: 30%; height: 100%; background: #E6007E; border-radius: 999px"></div></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; justify-content: space-between; font-size: 17px"><strong>Chiffre d'affaires en compétition</strong><strong>20 %</strong></div><div style="height: 16px; background: #F5F7F8; border-radius: 999px"><div style="width: 20%; height: 100%; background: #5B6B73; border-radius: 999px"></div></div></div>
+</div>
+</div>
+</section>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 96px 24px 0; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #C20068">Les garants</span>
+<h2 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 48px; line-height: 1.02; text-transform: uppercase">Parrain, mentor et jury</h2>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 20px">
+<sc-for list="{{ people }}" as="p" hint-placeholder-count="6">
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+<div style="aspect-ratio: 1 / 1; border-radius: 8px; background: repeating-linear-gradient(135deg, #EEF1F3 0 14px, #E2E7EA 14px 28px)"></div>
+<figcaption style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #C20068">{{ p.role }}</span><strong style="font-size: 17px">{{ p.name }}</strong><span style="font-size: 14px; color: #5B6B73">{{ p.fn }}</span></figcaption>
+</figure>
+</sc-for>
+</div>
+</section>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 96px 24px 0; display: flex; flex-direction: column; gap: 24px">
+<h2 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 40px; line-height: 1.05; text-transform: uppercase">Partenaires de l'édition</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 12px"><span style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #5B6B73">Sponsor leader</span><div style="height: 112px; display: flex; align-items: center; justify-content: center; background: #F5F7F8; border-radius: 8px; color: #5B6B73; font-weight: 600">[Logo sponsor leader]</div></div>
+<div style="display: flex; flex-direction: column; gap: 12px"><span style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #5B6B73">Institutionnels</span><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><div style="height: 112px; display: flex; align-items: center; justify-content: center; background: #F5F7F8; border-radius: 8px; color: #5B6B73; font-weight: 600; text-align: center">Agence Emploi Jeunes</div><div style="height: 112px; display: flex; align-items: center; justify-content: center; background: #F5F7F8; border-radius: 8px; color: #5B6B73; font-weight: 600">[Logo]</div></div></div>
+<div style="display: flex; flex-direction: column; gap: 12px"><span style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #5B6B73">Médias</span><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px"><div style="height: 112px; display: flex; align-items: center; justify-content: center; background: #F5F7F8; border-radius: 8px; color: #5B6B73; font-weight: 600">Life TV</div><div style="height: 112px; display: flex; align-items: center; justify-content: center; background: #F5F7F8; border-radius: 8px; color: #5B6B73; font-weight: 600">AfrikMag</div><div style="height: 112px; display: flex; align-items: center; justify-content: center; background: #F5F7F8; border-radius: 8px; color: #5B6B73; font-weight: 600">RTI</div></div></div>
+</div>
+</section>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 96px 24px; display: flex; justify-content: center">
+<a href="Finalistes.dc.html" style="display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 36px; border-radius: 999px; background: #E6007E; color: #FFFFFF; font-weight: 700; font-size: 18px; text-decoration: none; text-transform: uppercase; letter-spacing: 0.5px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>Voter pour les finalistes</a>
+</section>
+
+<dc-import name="Footer" hint-size="100%,560px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3600}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const done = { state: 'Terminée', dot: 'background: #111111; color: #FFFFFF', badge: 'background: #F5F7F8; color: #3A474E' };
+    const now = { state: 'En cours', dot: 'background: #E6007E; color: #FFFFFF', badge: 'background: #FDE7F2; color: #9E0055' };
+    const next = { state: 'À venir', dot: 'background: #FFFFFF; color: #5B6B73; border: 2px solid #C9D3D8', badge: 'background: #FFFFFF; color: #5B6B73; border: 1px solid #C9D3D8' };
+    const steps = [
+      { ...done, name: 'Inscription', detail: 'Par vidéo de vente envoyée sur WhatsApp. Gratuite.', date: '[du … au …]' },
+      { ...done, name: 'Journées Splendide', detail: 'Formations à la vente et auditions.', date: '[dates]' },
+      { ...done, name: 'Qualification', detail: '40 candidates qualifiées par zone.', date: 'Durée à confirmer' },
+      { ...done, name: 'Prospection', detail: 'Vente réelle sur le terrain. Le chiffre d’affaires compte.', date: '[dates]' },
+      { ...now, name: 'Finale digitale', detail: '20 finalistes, une vidéo de vente chacune. Vote du public et jury.', date: '[ouverture] → [clôture]' },
+      { ...next, name: 'Cérémonie', detail: 'Proclamation des résultats et remise des prix.', date: 'Dates à venir' }
+    ].map((s, i) => ({ ...s, n: String(i + 1) }));
+    const people = [
+      { role: 'Parrain', name: '[Nom du parrain]', fn: '[Fonction]' },
+      { role: 'Mentor', name: '[Nom de la mentor]', fn: '[Fonction]' },
+      { role: 'Jury', name: '[Nom]', fn: '[Fonction]' },
+      { role: 'Jury', name: '[Nom]', fn: '[Fonction]' },
+      { role: 'Jury', name: '[Nom]', fn: '[Fonction]' },
+      { role: 'Jury', name: '[Nom]', fn: '[Fonction]' }
+    ];
+    return { steps, people };
+  }
+}
+</script>
+</body>
+</html>

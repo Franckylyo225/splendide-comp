@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Devenir partenaire — Splendide Compétition</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#0B1A22}
+*{box-sizing:border-box}
+a{color:#FF4DA6}a:hover{color:#FF80BF}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+:focus-visible{outline:2px solid #FF4DA6;outline-offset:2px}
+</style>
+</helmet>
+<div style="background: #0B1A22; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #FFFFFF">
+<dc-import name="Header" active="partenaire" show-vote="{{ false }}" dark="{{ true }}" hint-size="100%,116px"></dc-import>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 96px 24px 72px; display: flex; flex-direction: column; gap: 28px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #FF4DA6">Partenariats · Édition 2026</span>
+<h1 style="margin: 0; max-width: 1000px; font-family: Anton, Impact, 'Arial Narrow', sans-serif; font-weight: 400; font-size: 64px; line-height: 1.02; text-transform: uppercase; text-wrap: balance">Associez votre marque à la première compétition commerciale féminine de Côte d'Ivoire</h1>
+<p style="margin: 0; max-width: 680px; font-size: 18px; line-height: 1.6; color: #C9D3D8">Une compétition où des femmes vendent de vrais produits à de vrais clients, suivie à la télévision, à la radio et sur les réseaux.</p>
+<div style="display: flex; gap: 12px; flex-wrap: wrap">
+<a href="#" style="display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 28px; border-radius: 999px; background: #E6007E; color: #FFFFFF; font-weight: 700; font-size: 17px; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Télécharger le dossier de partenariat (PDF)</a>
+<a href="#formulaire" style="display: inline-flex; align-items: center; min-height: 56px; padding: 0 28px; border-radius: 999px; border: 2px solid #FFFFFF; color: #FFFFFF; font-weight: 700; font-size: 17px; text-decoration: none">Nous contacter</a>
+</div>
+</section>
+
+<section style="border-top: 1px solid #152A35; border-bottom: 1px solid #152A35">
+<div style="max-width: 1248px; margin: 0 auto; padding: 56px 24px; display: flex; flex-direction: column; gap: 24px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #C9D3D8">Édition 2025 · chiffres de l'organisateur</span>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 24px">
+<sc-for list="{{ stats }}" as="s" hint-placeholder-count="6">
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-family: Anton, Impact, sans-serif; font-size: 44px; line-height: 1; color: #FFFFFF">{{ s.v }}</span><span style="font-size: 15px; line-height: 1.4; color: #C9D3D8">{{ s.l }}</span></div>
+</sc-for>
+</div>
+<span style="font-size: 13px; color: #8FA0A8">* Méthode de calcul de la portée à documenter avant publication.</span>
+</div>
+</section>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 88px 24px 0; display: flex; flex-direction: column; gap: 32px">
+<h2 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 44px; text-transform: uppercase">Ce que le partenariat vous apporte</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 28px; background: #152A35; border-radius: 12px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FF4DA6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></svg><strong style="font-size: 19px">Visibilité médias</strong><span style="font-size: 15px; line-height: 1.55; color: #C9D3D8">Télévision, radio, presse en ligne et réseaux sociaux tout au long de la saison.</span></div>
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 28px; background: #152A35; border-radius: 12px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FF4DA6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><strong style="font-size: 19px">RSE et autonomisation</strong><span style="font-size: 15px; line-height: 1.55; color: #C9D3D8">Un engagement mesurable pour l'autonomisation économique des femmes.</span></div>
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 28px; background: #152A35; border-radius: 12px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FF4DA6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><strong style="font-size: 19px">Activation terrain</strong><span style="font-size: 15px; line-height: 1.55; color: #C9D3D8">Présence lors des journées, de la prospection et de la cérémonie.</span></div>
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 28px; background: #152A35; border-radius: 12px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FF4DA6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg><strong style="font-size: 19px">Test produit</strong><span style="font-size: 15px; line-height: 1.55; color: #C9D3D8">Vos produits vendus et présentés par des vendeuses, face à de vrais clients.</span></div>
+</div>
+</section>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 88px 24px 0; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap">
+<h2 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 44px; text-transform: uppercase">Les niveaux de partenariat</h2>
+<span style="font-size: 15px; color: #C9D3D8">Contreparties détaillées et tarifs dans le dossier PDF.</span>
+</div>
+<div style="overflow-x: auto; border: 1px solid #152A35; border-radius: 12px">
+<table style="width: 100%; min-width: 720px; border-collapse: collapse; font-size: 16px">
+<thead><tr style="background: #152A35; text-align: left"><th scope="col" style="padding: 16px 24px; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: #C9D3D8">Niveau</th><th scope="col" style="padding: 16px 24px; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: #C9D3D8">Votre rôle</th><th scope="col" style="padding: 16px 24px; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: #C9D3D8">En 2025</th></tr></thead>
+<tbody>
+<sc-for list="{{ tiers }}" as="t" hint-placeholder-count="6">
+<tr style="border-top: 1px solid #152A35"><th scope="row" style="padding: 20px 24px; text-align: left; font-weight: 700; white-space: nowrap">{{ t.n }}</th><td style="padding: 20px 24px; color: #C9D3D8; line-height: 1.5">{{ t.r }}</td><td style="padding: 20px 24px; color: #C9D3D8">{{ t.e }}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 88px 24px 0; display: flex; flex-direction: column; gap: 24px">
+<h2 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 44px; text-transform: uppercase">Ils l'ont fait en 2025</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 16px">
+<article style="display: flex; flex-direction: column; gap: 16px; padding: 36px; border: 1px solid #152A35; border-radius: 12px">
+<div style="height: 64px; width: 180px; display: flex; align-items: center; justify-content: center; background: #152A35; border-radius: 8px; color: #C9D3D8; font-weight: 700">ADN Consulting</div>
+<strong style="font-size: 20px">Offre Contrachap</strong>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #C9D3D8">[Résumé du dispositif : ce que la marque a apporté, comment les finalistes l'ont porté, et le résultat chiffré.]</p>
+<span style="font-size: 14px; color: #8FA0A8">Mission ADN Consulting offerte à une lauréate.</span>
+</article>
+<article style="display: flex; flex-direction: column; gap: 16px; padding: 36px; border: 1px solid #152A35; border-radius: 12px">
+<div style="height: 64px; width: 180px; display: flex; align-items: center; justify-content: center; background: #152A35; border-radius: 8px; color: #C9D3D8; font-weight: 700">Flash · G2I</div>
+<strong style="font-size: 20px">Flash Savon de Marseille</strong>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #C9D3D8">[Résumé du dispositif : produit vendu par les candidates, volumes écoulés, retombées pour la marque.]</p>
+<span style="font-size: 14px; color: #8FA0A8">Produit vendu sur le terrain pendant la prospection.</span>
+</article>
+</div>
+</section>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 88px 24px 0; display: flex; flex-direction: column; gap: 20px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #C9D3D8">Ils en ont parlé en 2025</span>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 12px">
+<sc-for list="{{ media }}" as="m" hint-placeholder-count="5">
+<div style="height: 80px; display: flex; align-items: center; justify-content: center; border: 1px solid #152A35; border-radius: 8px; color: #C9D3D8; font-weight: 700; font-size: 16px">{{ m }}</div>
+</sc-for>
+</div>
+</section>
+
+<section id="formulaire" style="max-width: 1248px; margin: 0 auto; padding: 96px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 48px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<h2 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 48px; line-height: 1.02; text-transform: uppercase">Parlons de votre participation</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #C9D3D8">Nous vous répondons sous 48 h ouvrées. Vous préférez un échange direct ?</p>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<a href="https://wa.me/2250503613767" style="display: inline-flex; align-items: center; gap: 12px; color: #FFFFFF; text-decoration: none; font-size: 17px; font-weight: 600; min-height: 44px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#25D366" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>+225 05 03 61 37 67 (WhatsApp)</a>
+<span style="display: inline-flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF4DA6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>+225 01 71 79 14 75</span>
+</div>
+<a href="#" style="align-self: flex-start; display: flex; gap: 16px; align-items: center; padding: 20px 24px; border: 1px solid #152A35; border-radius: 12px; color: #FFFFFF; text-decoration: none"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FF4DA6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6M9 15l3 3 3-3"/></svg><span style="display: flex; flex-direction: column"><strong style="font-size: 17px">Dossier de partenariat 2026</strong><span style="font-size: 14px; color: #C9D3D8">PDF · [poids] Mo</span></span></a>
+</div>
+
+<sc-if value="{{ showForm }}" hint-placeholder-val="{{ true }}">
+<form style="display: flex; flex-direction: column; gap: 18px; padding: 36px; background: #FFFFFF; color: #111111; border-radius: 12px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600">Organisation *<input type="text" value="" placeholder="Nom de l'entreprise" style="min-height: 48px; padding: 0 14px; border: 2px solid #E6EAEC; border-radius: 8px; font-size: 16px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600">Nom et fonction *<input type="text" placeholder="Ex. Directeur communication" style="min-height: 48px; padding: 0 14px; border: 2px solid #E6EAEC; border-radius: 8px; font-size: 16px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600">E-mail *<input type="email" value="contact@" aria-invalid="{{ err }}" aria-describedby="err-mail" style="{{ mailStyle }}"><sc-if value="{{ err }}" hint-placeholder-val="{{ false }}"><span id="err-mail" style="font-size: 14px; font-weight: 500; color: #B3261E">Cette adresse e-mail est incomplète.</span></sc-if></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600">Téléphone *<input type="tel" placeholder="+225 …" style="min-height: 48px; padding: 0 14px; border: 2px solid #E6EAEC; border-radius: 8px; font-size: 16px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600">Type de partenariat<select style="min-height: 48px; padding: 0 12px; border: 2px solid #E6EAEC; border-radius: 8px; font-size: 16px; background: #FFFFFF"><option>Sponsor d'épreuve</option><option>Sponsor leader</option><option>Institutionnel</option><option>Technique</option><option>Média</option><option>Personnalité</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600">Budget indicatif (facultatif)<select style="min-height: 48px; padding: 0 12px; border: 2px solid #E6EAEC; border-radius: 8px; font-size: 16px; background: #FFFFFF"><option>Je ne sais pas encore</option><option>[Fourchette 1]</option><option>[Fourchette 2]</option><option>[Fourchette 3]</option></select></label>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600">Message<textarea rows="4" placeholder="Vos objectifs, votre calendrier…" style="padding: 12px 14px; border: 2px solid #E6EAEC; border-radius: 8px; font-size: 16px; resize: vertical"></textarea></label>
+<label style="display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.5; color: #3A474E"><input type="checkbox" checked style="width: 22px; height: 22px; margin: 0; accent-color: #C20068; flex: none">J'accepte d'être recontacté(e) par Gouli &amp; Co au sujet de cette demande. *</label>
+<button type="button" onClick="{{ send }}" style="min-height: 56px; border: 0; border-radius: 999px; background: #0B1A22; color: #FFFFFF; font-weight: 700; font-size: 17px">Envoyer ma demande</button>
+<sc-if value="{{ srvErr }}" hint-placeholder-val="{{ false }}"><div role="alert" style="padding: 14px 16px; border-radius: 8px; background: #FCEBEA; color: #8A1C15; font-size: 15px; line-height: 1.5">L'envoi a échoué. Écrivez-nous directement au +225 05 03 61 37 67.</div></sc-if>
+</form>
+</sc-if>
+<sc-if value="{{ ok }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; flex-direction: column; gap: 14px; padding: 48px 36px; background: #FFFFFF; color: #111111; border-radius: 12px">
+<span style="width: 56px; height: 56px; border-radius: 999px; background: #F0FAF5; color: #0E7C4A; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+<strong style="font-size: 24px">Demande bien reçue.</strong>
+<span style="font-size: 17px; line-height: 1.55; color: #3A474E">Nous vous répondons sous 48 h ouvrées. Un accusé de réception vient de vous être envoyé par e-mail.</span>
+</div>
+</sc-if>
+</section>
+
+<dc-import name="Footer" hint-size="100%,560px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"etatFormulaire":{"editor":"enum","options":["repos","erreur_champ","erreur_serveur","succes"],"default":"repos"},"$preview":{"width":1440,"height":4500}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sent: false }; }
+  renderVals() {
+    const e = this.props.etatFormulaire ?? 'repos';
+    const ok = this.state.sent || e === 'succes';
+    const err = e === 'erreur_champ';
+    return {
+      ok, showForm: !ok, err, srvErr: e === 'erreur_serveur',
+      mailStyle: 'min-height: 48px; padding: 0 14px; border: 2px solid ' + (err ? '#B3261E' : '#E6EAEC') + '; border-radius: 8px; font-size: 16px',
+      send: () => this.setState({ sent: true }),
+      stats: [
+        { v: '350', l: 'préinscriptions' },
+        { v: '100', l: 'candidates auditionnées' },
+        { v: '5,5 M FCFA', l: 'de chiffre d’affaires en 25 jours' },
+        { v: '4 M+ *', l: 'femmes touchées' },
+        { v: '3,5 M+ FCFA', l: 'de récompenses' },
+        { v: '7 M FCFA', l: 'financés par l’Agence Emploi Jeunes pour 7 finalistes' }
+      ],
+      tiers: [
+        { n: 'Institutionnel', r: 'Caution publique et soutien au programme d’autonomisation.', e: 'Agence Emploi Jeunes' },
+        { n: 'Sponsor leader', r: 'Partenaire principal, associé à l’édition entière.', e: '—' },
+        { n: 'Sponsor d’épreuve', r: 'Votre marque associée à une étape de la compétition.', e: '[À compléter]' },
+        { n: 'Technique', r: 'Apport en produits, services ou outils.', e: '[À compléter]' },
+        { n: 'Média', r: 'Couverture télévision, radio, presse et web.', e: 'Life TV, Life Radio, AfrikMag, RTI, Educarrière' },
+        { n: 'Personnalité', r: 'Parrain ou mentor de l’édition.', e: '[Parrain et mentor 2025]' }
+      ],
+      media: ['Life TV', 'Life Radio', 'AfrikMag', 'RTI', 'Educarrière']
+    };
+  }
+}
+</script>
+</body>
+</html>

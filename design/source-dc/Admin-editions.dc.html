@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Back-office — éditions</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F5F7F8}
+*{box-sizing:border-box}
+a{color:#C20068}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid #C20068;outline-offset:2px}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 1500px; background: #F5F7F8; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #111111">
+<div style="flex: 1 1 248px; max-width: 100%; background: #0B1A22"><dc-import name="AdminNav" active="editions" hint-size="100%,1000px"></dc-import></div>
+<main style="flex: 999 1 560px; min-width: 0; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 4px"><h1 style="margin: 0; font-size: 28px">Éditions</h1><span style="font-size: 15px; color: #5B6B73">Une édition = une année de compétition, avec ses zones, catégories, prix, règles et jury.</span></div>
+<a href="Admin-nouvelle-edition.dc.html" style="display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 999px; background: #E6007E; color: #FFFFFF; font-weight: 700; font-size: 16px; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Lancer une nouvelle édition</a>
+</div>
+
+<section style="padding: 24px; background: #FFFFFF; border-radius: 12px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap"><h2 style="margin: 0; font-size: 19px">Cycle de vie · Édition 2026</h2><span style="font-size: 14px; color: #5B6B73">Chaque passage est une action manuelle, confirmée et inscrite au journal d'audit.</span></div>
+<ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr)); gap: 0">
+<sc-for list="{{ life }}" as="s" hint-placeholder-count="7">
+<li style="display: flex; flex-direction: column; gap: 10px; padding-right: 8px">
+<span style="display: flex; align-items: center"><span style="width: 34px; height: 34px; flex: none; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; {{ s.dot }}">{{ s.n }}</span><span style="flex: 1; height: 3px; margin-left: 6px; border-radius: 999px; background: {{ s.line }}"></span></span>
+<strong style="font-size: 15px">{{ s.t }}</strong>
+<span style="font-size: 13px; color: #5B6B73; line-height: 1.4">{{ s.d }}</span>
+</li>
+</sc-for>
+</ol>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{ eds }}" as="e" hint-placeholder-count="3">
+<article style="display: flex; flex-wrap: wrap; gap: 24px; align-items: center; padding: 24px; background: #FFFFFF; border-radius: 12px; border: 2px solid {{ e.border }}">
+<span style="font-family: Anton, Impact, sans-serif; font-size: 56px; line-height: 1; color: {{ e.yc }}; width: 120px">{{ e.y }}</span>
+<div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap"><strong style="font-size: 19px">{{ e.title }}</strong><span style="padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; {{ e.badge }}">{{ e.status }}</span></div>
+<span style="font-size: 15px; color: #3A474E">{{ e.meta }}</span>
+<sc-if value="{{ e.hasProgress }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #3A474E"><span style="flex: 0 1 240px; height: 8px; background: #F0F2F3; border-radius: 999px"><span style="display: block; width: {{ e.pct }}; height: 100%; background: #0E7C4A; border-radius: 999px"></span></span>{{ e.progress }}</div>
+</sc-if>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{ e.actions }}" as="a" hint-placeholder-count="2"><a href="{{ a.href }}" style="{{ a.style }}">{{ a.l }}</a></sc-for>
+</div>
+</article>
+</sc-for>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 20px; background: #FFFFFF; border-radius: 12px"><strong style="font-size: 16px">Une seule édition courante</strong><span style="font-size: 14px; line-height: 1.5; color: #3A474E">C'est elle qui pilote la page d'accueil. La suivante peut être préparée en brouillon en parallèle.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 20px; background: #FFFFFF; border-radius: 12px"><strong style="font-size: 16px">Lancer = publier</strong><span style="font-size: 14px; line-height: 1.5; color: #3A474E">Le lancement rend l'édition visible et ouvre les inscriptions. Il exige que tous les contrôles soient au vert.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 20px; background: #FFFFFF; border-radius: 12px"><strong style="font-size: 16px">Clôturée = lecture seule</strong><span style="font-size: 14px; line-height: 1.5; color: #3A474E">Une édition clôturée devient une archive publique. Ses votes et notes ne peuvent plus être modifiés ni supprimés.</span></div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const L = [
+      ['Brouillon', 'Configuration, invisible du public'],
+      ['Lancée', 'Inscriptions ouvertes'],
+      ['Compétition', 'Journées, qualification, prospection'],
+      ['Votes ouverts', 'Finale digitale'],
+      ['Votes clos', 'Gel, jury, calcul'],
+      ['Résultats', 'Palmarès publié'],
+      ['Clôturée', 'Archivée, lecture seule']
+    ];
+    const cur = 3;
+    const btn = 'display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; font-weight: 700; font-size: 15px; text-decoration: none; ';
+    const primary = btn + 'background: #0B1A22; color: #FFFFFF';
+    const ghost = btn + 'border: 2px solid #E6EAEC; color: #111111';
+    const danger = btn + 'border: 2px solid #B3261E; color: #B3261E';
+    return {
+      life: L.map(([t, d], i) => ({ n: String(i + 1), t, d,
+        dot: i < cur ? 'background: #111111; color: #FFFFFF' : i === cur ? 'background: #E6007E; color: #FFFFFF; box-shadow: 0 0 0 5px #FDE7F2' : 'background: #FFFFFF; color: #5B6B73; border: 2px solid #C9D3D8',
+        line: i < cur ? '#111111' : '#E6EAEC' })),
+      eds: [
+        { y: '2027', yc: '#5B6B73', title: 'Édition 2027', status: 'Brouillon', badge: 'background: #F5F7F8; color: #3A474E', border: '#E6EAEC',
+          meta: 'Créée par duplication de 2026 le 7 nov. · Région à l’honneur : [à définir]', hasProgress: true, pct: '45%', progress: 'Configuration : 5 étapes sur 11',
+          actions: [{ l: 'Continuer la configuration', href: 'Admin-nouvelle-edition.dc.html', style: primary }, { l: 'Supprimer le brouillon', href: '#', style: ghost }] },
+        { y: '2026', yc: '#C20068', title: 'Édition 2026 · Le Ghô', status: 'En cours · votes ouverts', badge: 'background: #FDE7F2; color: #9E0055', border: '#E6007E',
+          meta: '2 zones · 2 catégories · 20 finalistes · 6 jurés · clôture des votes le [date]', hasProgress: false,
+          actions: [{ l: 'Paramètres', href: 'Admin-edition.dc.html', style: ghost }, { l: 'Clôturer l’édition…', href: 'Admin-cloture-edition.dc.html', style: danger }] },
+        { y: '2025', yc: '#111111', title: 'Édition 2025', status: 'Clôturée', badge: 'background: #F0FAF5; color: #0E7C4A', border: '#E6EAEC',
+          meta: 'Archivée le [date] · 2 lauréates · racine d’audit publiée', hasProgress: false,
+          actions: [{ l: 'Voir l’archive', href: 'Archives.dc.html', style: ghost }, { l: 'Exporter', href: '#', style: ghost }] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

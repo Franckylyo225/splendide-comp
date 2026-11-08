@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Finalistes mobile — Splendide Compétition</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#fff}
+*{box-sizing:border-box}
+a{color:#C20068}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid #C20068;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 2300px; background: #FFFFFF; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #111111">
+<dc-import name="Header" compact="{{ true }}" show-vote="{{ false }}" hint-size="390px,64px"></dc-import>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: #0B1A22; color: #FFFFFF" role="timer" aria-label="Clôture dans 2 jours 14 heures 32 minutes">
+<span style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #FF4DA6">Clôture dans</span>
+<span style="font-family: Anton, Impact, sans-serif; font-size: 22px; letter-spacing: 1px">02j 14h 32m</span>
+</div>
+
+<section style="padding: 24px 16px 16px; display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-family: Anton, Impact, 'Arial Narrow', sans-serif; font-weight: 400; font-size: 40px; line-height: 1; text-transform: uppercase">Les 20 finalistes</h1>
+<p style="margin: 0; font-size: 16px; color: #3A474E">1 vote par catégorie et par jour. C'est gratuit.</p>
+</section>
+
+<div role="group" aria-label="Catégorie" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 16px">
+<sc-for list="{{ cats }}" as="f" hint-placeholder-count="2">
+<button type="button" onClick="{{ f.pick }}" aria-pressed="{{ f.on }}" style="{{ f.style }}">{{ f.label }}</button>
+</sc-for>
+</div>
+<div role="group" aria-label="Zone" style="display: flex; gap: 8px; padding: 12px 16px 16px; overflow-x: auto">
+<sc-for list="{{ zones }}" as="f" hint-placeholder-count="3">
+<button type="button" onClick="{{ f.pick }}" aria-pressed="{{ f.on }}" style="{{ f.style }}">{{ f.label }}</button>
+</sc-for>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 0 16px">
+<sc-for list="{{ list }}" as="c" hint-placeholder-count="10">
+<dc-import name="CandidateCard" item="{{ c }}" mode="vote" compact="{{ true }}" hint-size="100%,330px"></dc-import>
+</sc-for>
+</div>
+
+<div style="margin: 24px 16px 32px; padding: 16px; background: #F5F7F8; border-radius: 8px; display: flex; gap: 12px; align-items: flex-start">
+<svg style="flex: none" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0E7C4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+<span style="font-size: 15px; line-height: 1.5; color: #3A474E">Vote vérifié par un code WhatsApp. <a href="Reglement.dc.html" style="font-weight: 700">Règlement</a></span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2300}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { cat: 'Autodidacte', zone: 'Toutes' }; }
+  renderVals() {
+    const { cat, zone } = this.state;
+    const all = [];
+    for (let i = 1; i <= 20; i++) {
+      const c = i <= 10 ? 'Autodidacte' : 'Diplômée';
+      const z = i % 3 === 0 ? 'Le Ghô' : 'Abidjan';
+      all.push({ prenom: i === 1 ? 'Sadia' : '[Prénom]', nom: i === 1 ? 'Wongbe' : '[Nom]', num: String(i).padStart(2, '0'), cat: c, zone: i === 1 ? 'Abidjan' : z, href: 'M-Fiche.dc.html', voteHref: 'M-Vote-numero.dc.html' });
+    }
+    const list = all.filter(c => c.cat === cat && (zone === 'Toutes' || c.zone === zone));
+    const tab = (on) => 'min-height: 48px; border-radius: 999px; font-size: 16px; font-weight: 700; ' + (on ? 'background: #E6007E; color: #FFFFFF; border: 2px solid #E6007E' : 'background: #FFFFFF; color: #111111; border: 2px solid #E6EAEC');
+    const chip = (on) => 'flex: none; min-height: 44px; padding: 0 16px; border-radius: 999px; font-size: 15px; font-weight: 700; ' + (on ? 'background: #111111; color: #FFFFFF; border: 2px solid #111111' : 'background: #FFFFFF; color: #111111; border: 2px solid #E6EAEC');
+    return {
+      cats: ['Autodidacte', 'Diplômée'].map(k => ({ label: k, on: k === cat, style: tab(k === cat), pick: () => this.setState({ cat: k }) })),
+      zones: ['Toutes', 'Abidjan', 'Le Ghô'].map(k => ({ label: k, on: k === zone, style: chip(k === zone), pick: () => this.setState({ zone: k }) })),
+      list
+    };
+  }
+}
+</script>
+</body>
+</html>

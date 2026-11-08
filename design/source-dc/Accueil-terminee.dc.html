@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Accueil — compétition terminée</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#fff}
+*{box-sizing:border-box}
+a{color:#C20068}a:hover{color:#9E0055}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid #C20068;outline-offset:2px}
+</style>
+</helmet>
+<div style="background: #FFFFFF; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #111111">
+<dc-import name="Header" active="accueil" show-vote="{{ false }}" hint-size="100%,116px"></dc-import>
+
+<sc-if value="{{ showBanner }}" hint-placeholder-val="{{ true }}">
+<a href="Candidater.dc.html" style="display: flex; justify-content: center; align-items: center; gap: 14px; padding: 14px 24px; background: #0B1A22; color: #FFFFFF; text-decoration: none; font-size: 16px; font-weight: 600; flex-wrap: wrap">
+<span style="padding: 3px 10px; border-radius: 999px; background: #FF4DA6; color: #0B1A22; font-size: 12px; font-weight: 700; letter-spacing: 1px">2027</span>
+<span>{{ banner }}</span>
+<span style="display: inline-flex; align-items: center; gap: 6px; color: #FF4DA6; font-weight: 700">Être prévenue<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+</a>
+</sc-if>
+
+<section style="background: #FDE7F2">
+<div style="max-width: 1248px; margin: 0 auto; padding: 80px 24px 88px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 56px; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 26px">
+<span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 999px; background: #0B1A22; color: #FFFFFF; font-size: 14px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF4DA6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/><path d="M12 15v7"/></svg>{{ hero.eyebrow }}</span>
+<h1 style="margin: 0; font-family: Anton, Impact, 'Arial Narrow', sans-serif; font-weight: 400; font-size: 92px; line-height: 0.95; text-transform: uppercase">{{ hero.l1 }}<br><span style="color: #C20068">{{ hero.accent }}</span></h1>
+<p style="margin: 0; max-width: 520px; font-size: 20px; line-height: 1.55; color: #3A474E">{{ hero.sub }}</p>
+<div style="display: flex; gap: 12px; flex-wrap: wrap">
+<a href="Palmares.dc.html" style="display: inline-flex; align-items: center; gap: 10px; min-height: 60px; padding: 0 32px; border-radius: 999px; background: #E6007E; color: #FFFFFF; font-weight: 700; font-size: 18px; text-decoration: none; text-transform: uppercase; letter-spacing: 0.5px">{{ hero.cta }}</a>
+<a href="#images" style="display: inline-flex; align-items: center; gap: 10px; min-height: 60px; padding: 0 28px; border-radius: 999px; border: 2px solid #111111; color: #111111; font-weight: 700; font-size: 17px; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Revoir la cérémonie</a>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<sc-for list="{{ laureates }}" as="l" hint-placeholder-count="2">
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 12px; padding-top: {{ l.offset }}">
+<div style="position: relative; aspect-ratio: 4 / 5; border-radius: 12px; overflow: hidden; background: repeating-linear-gradient(135deg, #F7E3EC 0 14px, #EFC9DA 14px 28px)">
+<span style="position: absolute; left: 12px; top: 12px; padding: 4px 8px; border-radius: 6px; background: rgba(255,255,255,0.92); font-size: 12px; font-weight: 600; color: #3A474E">PHOTO · chèque, toge et écharpe</span>
+<span style="position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 16px 16px; background: linear-gradient(180deg, rgba(11,26,34,0) 0%, rgba(11,26,34,0.85) 70%); color: #FFFFFF; display: flex; flex-direction: column; gap: 2px"><span style="font-family: Anton, Impact, sans-serif; font-size: 34px; line-height: 1">1 000 000</span><span style="font-size: 13px; font-weight: 700">FCFA</span></span>
+</div>
+<figcaption style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #9E0055">{{ l.prize }}</span><strong style="font-size: 20px">[Nom de la lauréate]</strong><span style="font-size: 15px; color: #3A474E">[Activité] · [Zone]</span></figcaption>
+</figure>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 96px 24px 0; display: flex; flex-direction: column; gap: 32px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #C20068">Bilan · Édition 2026 · Le Ghô</span>
+<h2 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 52px; line-height: 1; text-transform: uppercase">L'édition 2026 en chiffres</h2>
+</div>
+<span style="font-size: 14px; color: #5B6B73">Chiffres gelés à la clôture · <a href="Edition-2026.dc.html" style="font-weight: 700">méthode</a></span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px">
+<sc-for list="{{ stats }}" as="s" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 28px 24px; border: 1px solid #E6EAEC; border-radius: 12px"><span style="font-family: Anton, Impact, sans-serif; font-size: 56px; line-height: 1; color: #C20068">{{ s.v }}</span><span style="font-size: 17px; font-weight: 600">{{ s.l }}</span></div>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 12px">
+<sc-for list="{{ others }}" as="o" hint-placeholder-count="3">
+<a href="Palmares.dc.html" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 20px 24px; background: #F5F7F8; border-radius: 12px; color: #111111; text-decoration: none"><span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #5B6B73">{{ o.p }}</span><strong style="font-size: 17px">[Nom de la lauréate]</strong></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C20068" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+</sc-for>
+</div>
+</section>
+
+<section id="images" style="max-width: 1248px; margin: 0 auto; padding: 96px 24px 0; display: flex; flex-direction: column; gap: 28px">
+<h2 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 52px; line-height: 1; text-transform: uppercase">Retour en images</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 16px">
+<button type="button" aria-label="Lire la vidéo de la cérémonie 2026" style="position: relative; min-height: 420px; border: 0; border-radius: 12px; background: #0B1A22; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 0">
+<span style="width: 88px; height: 88px; border-radius: 999px; background: #E6007E; display: flex; align-items: center; justify-content: center"><svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span>
+<strong style="font-size: 20px">La cérémonie 2026 · [durée]</strong>
+</button>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<sc-for list="{{ gal }}" as="g" hint-placeholder-count="4"><div style="aspect-ratio: 1 / 1; border-radius: 12px; background: repeating-linear-gradient(135deg, #F7E3EC 0 14px, #F1D3E0 14px 28px)"></div></sc-for>
+</div>
+</div>
+<a href="Archives.dc.html" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; min-height: 44px">Toute la galerie 2026<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+</section>
+
+<section style="margin-top: 112px; background: #0B1A22; color: #FFFFFF">
+<div style="max-width: 1248px; margin: 0 auto; padding: 96px 24px; display: flex; flex-direction: column; gap: 48px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 32px; align-items: end">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #FF4DA6">Splendide Compétition, c'est quoi ?</span>
+<h2 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 60px; line-height: 1; text-transform: uppercase">La compétition des femmes qui vendent</h2>
+</div>
+<p style="margin: 0; font-size: 19px; line-height: 1.6; color: #D5DDE1">Chaque année, des vendeuses de 20 à 40 ans se forment, vendent sur le terrain, puis passent devant le public et un jury. Ce n'est pas un concours de beauté : seul le talent de vente compte.</p>
+</div>
+<ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 24px">
+<li style="display: flex; flex-direction: column; gap: 10px; padding-top: 20px; border-top: 2px solid #FF4DA6"><span style="font-family: Anton, Impact, sans-serif; font-size: 44px; line-height: 1; color: #FF4DA6">01</span><strong style="font-size: 20px">Elles s'inscrivent</strong><span style="font-size: 16px; color: #D5DDE1; line-height: 1.5">Gratuitement, par une vidéo de vente sur WhatsApp.</span></li>
+<li style="display: flex; flex-direction: column; gap: 10px; padding-top: 20px; border-top: 2px solid #FF4DA6"><span style="font-family: Anton, Impact, sans-serif; font-size: 44px; line-height: 1; color: #FF4DA6">02</span><strong style="font-size: 20px">Elles se forment et vendent</strong><span style="font-size: 16px; color: #D5DDE1; line-height: 1.5">Journées Splendide, qualification, vente sur le terrain.</span></li>
+<li style="display: flex; flex-direction: column; gap: 10px; padding-top: 20px; border-top: 2px solid #FF4DA6"><span style="font-family: Anton, Impact, sans-serif; font-size: 44px; line-height: 1; color: #FF4DA6">03</span><strong style="font-size: 20px">Le public vote, le jury note</strong><span style="font-size: 16px; color: #D5DDE1; line-height: 1.5">Une finale digitale ouverte à tous, gratuite.</span></li>
+<li style="display: flex; flex-direction: column; gap: 10px; padding-top: 20px; border-top: 2px solid #FF4DA6"><span style="font-family: Anton, Impact, sans-serif; font-size: 44px; line-height: 1; color: #FF4DA6">04</span><strong style="font-size: 20px">Deux femmes gagnent 1 M</strong><span style="font-size: 16px; color: #D5DDE1; line-height: 1.5">Une par catégorie, et d'autres prix pour les finalistes.</span></li>
+</ol>
+<a href="Concept.dc.html" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 56px; padding: 0 28px; border-radius: 999px; border: 2px solid #FFFFFF; color: #FFFFFF; font-weight: 700; font-size: 17px; text-decoration: none">Découvrir le concept</a>
+</div>
+</section>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 112px 24px 0">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 0; border-radius: 12px; overflow: hidden; border: 2px solid #E6007E">
+<div style="display: flex; flex-direction: column; gap: 18px; padding: 48px; background: #E6007E; color: #FFFFFF">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase">Prochaine édition</span>
+<h2 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 64px; line-height: 0.95; text-transform: uppercase">Et si en 2027, c'était toi ?</h2>
+<p style="margin: 0; font-size: 18px; line-height: 1.55">Inscriptions gratuites, avec ou sans diplôme. Laisse ton numéro : on te prévient le jour de l'ouverture.</p>
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<a href="https://wa.me/2250503613767" style="display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 24px; border-radius: 999px; background: #FFFFFF; color: #9E0055; font-weight: 700; font-size: 17px; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>Me prévenir sur WhatsApp</a>
+<a href="Candidater.dc.html" style="display: inline-flex; align-items: center; min-height: 56px; padding: 0 24px; border-radius: 999px; border: 2px solid #FFFFFF; color: #FFFFFF; font-weight: 700; font-size: 17px; text-decoration: none">Est-ce pour moi ?</a>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 40px 48px; background: #FFFFFF">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #5B6B73; margin-bottom: 12px">Calendrier 2027</span>
+<sc-for list="{{ next }}" as="n" hint-placeholder-count="5">
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid #E6EAEC; font-size: 17px"><span style="font-weight: 600">{{ n.e }}</span><span style="color: #5B6B73">{{ n.d }}</span></div>
+</sc-for>
+<span style="margin-top: 12px; font-size: 14px; color: #5B6B73">Région à l'honneur 2027 : [à annoncer]</span>
+</div>
+</div>
+</section>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 112px 24px 0; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap">
+<h2 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 44px; text-transform: uppercase">Merci à nos partenaires 2026</h2>
+<a href="Devenir-partenaire.dc.html" style="font-weight: 700; font-size: 17px; min-height: 44px; display: inline-flex; align-items: center">Devenir partenaire en 2027</a>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 12px">
+<sc-for list="{{ partners }}" as="p" hint-placeholder-count="8">
+<div style="height: 88px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px; border: 1px solid #E6EAEC; border-radius: 8px; color: #5B6B73; font-weight: 600; font-size: 15px">{{ p }}</div>
+</sc-for>
+</div>
+</section>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 96px 24px 112px">
+<blockquote style="margin: 0; padding: 56px; background: #F5F7F8; border-radius: 12px; display: flex; flex-direction: column; gap: 18px; align-items: center; text-align: center">
+<p style="margin: 0; font-family: Anton, Impact, sans-serif; font-size: 48px; line-height: 1.05; text-transform: uppercase; text-wrap: balance">« Celui ou celle qui sait vendre ne peut jamais <span style="color: #C20068">mourir de faim.</span> »</p>
+<span style="font-size: 16px; color: #5B6B73">Programme Splendide · Gouli &amp; Co</span>
+</blockquote>
+</section>
+
+<dc-import name="Footer" hint-size="100%,560px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"etat":{"editor":"enum","options":["resultats","hors_saison"],"default":"resultats","section":"Phase de l&#39;édition"},"bandeau2027":{"editor":"boolean","default":true,"section":"Phase de l&#39;édition"},"$preview":{"width":1440,"height":4900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const etat = this.props.etat ?? 'resultats';
+    const H = {
+      resultats: { eyebrow: 'Résultats de l’édition 2026', l1: 'Bravo à nos', accent: 'Splendides 2026', sub: 'Après des mois de vente, de formation et une finale suivie par des milliers de votants, voici nos deux lauréates.', cta: 'Voir le palmarès 2026' },
+      hors_saison: { eyebrow: 'Édition 2026 terminée', l1: 'Rendez-vous', accent: 'en 2027', sub: 'Splendide Compétition revient. En attendant, découvre nos lauréates 2026 et ce qu’elles ont gagné.', cta: 'Voir le palmarès' }
+    };
+    return {
+      hero: H[etat] || H.resultats,
+      showBanner: this.props.bandeau2027 ?? true,
+      banner: etat === 'resultats' ? 'Inscriptions 2027 : ouverture le [date].' : 'Les inscriptions 2027 ouvrent bientôt. Sois la première informée.',
+      laureates: [
+        { prize: 'Meilleure Splendide Autodidacte', offset: '0px' },
+        { prize: 'Meilleure Splendide Diplômée', offset: '48px' }
+      ],
+      stats: [
+        { v: '[x]', l: 'candidates inscrites' },
+        { v: '[x]', l: 'votants uniques vérifiés' },
+        { v: '[x] FCFA', l: 'de ventes pendant la compétition' },
+        { v: '[x] FCFA', l: 'de récompenses distribuées' }
+      ],
+      others: [{ p: 'Coup de cœur du digital' }, { p: 'Prix de la bonne attitude' }, { p: 'Prix spéciaux des sponsors' }],
+      gal: [1, 2, 3, 4],
+      next: [
+        { e: 'Ouverture des inscriptions', d: '[date]' },
+        { e: 'Journées Splendide', d: 'Dates à venir' },
+        { e: 'Prospection', d: 'Dates à venir' },
+        { e: 'Finale digitale', d: 'Dates à venir' },
+        { e: 'Cérémonie', d: 'Dates à venir' }
+      ],
+      partners: ['Agence Emploi Jeunes', 'ADN Consulting', 'Flash · G2I', 'Life TV', 'Life Radio', 'AfrikMag', 'RTI', 'Educarrière']
+    };
+  }
+}
+</script>
+</body>
+</html>

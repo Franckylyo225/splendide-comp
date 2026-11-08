@@ -1,0 +1,98 @@
+%% Splendide Competition - arborescence du site
+%% Legende : rose = parcours de vote (critique) | bleu nuit = registre partenaires | gris = acces restreint
+graph LR
+  classDef vote fill:#E6007E,stroke:#C20068,color:#FFFFFF,font-weight:bold
+  classDef dark fill:#0B1A22,stroke:#152A35,color:#FFFFFF
+  classDef prive fill:#E6EAEC,stroke:#5B6B73,color:#111111,stroke-dasharray: 4 3
+  classDef legal fill:#FFFFFF,stroke:#E6EAEC,color:#5B6B73
+
+  WA["Lien partage WhatsApp / Facebook"]:::vote
+  HOME["Accueil /<br/>6 etats de phase"]
+
+  %% ---------- SITE PUBLIC ----------
+  subgraph PUBLIC["Site public"]
+    direction LR
+    HOME --> CONCEPT["Le concept<br/>/le-concept"]
+    HOME --> EDITION["L'edition 2026<br/>/edition/2026"]
+    HOME --> FINALISTES
+    HOME --> PALMARES["Palmares<br/>/palmares"]
+    HOME --> CANDIDATER["Candidater<br/>/candidater"]
+    HOME --> PARTENAIRE["Devenir partenaire<br/>/devenir-partenaire"]
+    HOME --> ACTU["Medias et actualites<br/>/actualites"]
+    HOME --> ARCHIVES["Archives<br/>/archives"]
+    HOME --> CONTACT["Contact<br/>/contact"]
+
+    EDITION --> FINALISTES["Finalistes<br/>/edition/2026/finalistes"]:::vote
+    FINALISTES --> FICHE["Fiche candidate<br/>/vote/prenom-nom"]:::vote
+    FICHE --> VOTEFLOW["Parcours de vote<br/>numero puis code puis confirmation"]:::vote
+    VOTEFLOW --> PARTAGE["Partage<br/>WhatsApp / Facebook / copier"]:::vote
+    PARTAGE -.-> WA
+
+    CONCEPT --> GOULICO["Gouli et Co<br/>fondateurs et mission"]
+    PALMARES --> PALM_ED["Palmares par edition<br/>/palmares/2025"]
+    ARCHIVES --> ARCH_ED["Edition passee<br/>/edition/2025"]
+    ARCH_ED --> GALERIE["Galerie photo et video"]
+    CANDIDATER --> ELIG["Auto-test d'eligibilite<br/>3 questions"]
+    CANDIDATER --> WACTA["Inscription WhatsApp<br/>lien wa.me"]
+    CANDIDATER -.-> PREINSCRIPTION["Preinscription en ligne<br/>V2"]:::legal
+    PARTENAIRE:::dark --> DOSSIER["Dossier de partenariat PDF"]:::dark
+    PARTENAIRE --> FORMP["Formulaire partenaire"]:::dark
+    ACTU --> PRESSE["Kit presse<br/>/presse"]:::dark
+    CONTACT --> FAQVOTE["FAQ probleme pour voter"]
+  end
+
+  %% entrees de trafic
+  WA --> HOME
+  WA ==>|parcours critique| FICHE
+
+  %% ---------- PAGES LEGALES ----------
+  subgraph LEGAL["Pages legales"]
+    direction TB
+    REGLEMENT["Reglement des votes"]:::legal
+    CGP["Conditions de participation"]:::legal
+    CONFID["Politique de confidentialite"]:::legal
+    MENTIONS["Mentions legales"]:::legal
+  end
+  FICHE -.-> REGLEMENT
+  FINALISTES -.-> REGLEMENT
+  VOTEFLOW -.-> CONFID
+  HOME -.-> MENTIONS
+  CANDIDATER -.-> CGP
+
+  %% ---------- ESPACE JURY ----------
+  subgraph JURY["Espace jury - prive, non indexe"]
+    direction TB
+    JLOGIN["Connexion /jury<br/>lien magique"]:::prive
+    JLISTE["Finalistes a noter"]:::prive
+    JNOTE["Fiche de notation<br/>video + criteres"]:::prive
+    JVALID["Validation definitive"]:::prive
+    JFIN["Recapitulatif et export"]:::prive
+    JLOGIN --> JLISTE --> JNOTE --> JVALID --> JFIN
+  end
+  HOME -.->|lien pied de page| JLOGIN
+
+  %% ---------- BACK-OFFICE ----------
+  subgraph ADMIN["Back-office - prive, non indexe"]
+    direction TB
+    ALOGIN["Connexion /admin<br/>2 facteurs"]:::prive
+    ADASH["Tableau de bord<br/>phase et interrupteur des votes"]:::prive
+    AEDITIONS["Editions<br/>phases, zones, categories, prix, regles"]:::prive
+    ACAND["Candidates et participations"]:::prive
+    AVOTES["Votes<br/>suivi, anomalies, annulation"]:::prive
+    AJURY["Jury<br/>comptes et avancement"]:::prive
+    ARES["Resultats<br/>calcul, controle, publication"]:::prive
+    APART["Partenaires"]:::prive
+    ACONT["Contenus<br/>pages, actualites, galeries"]:::prive
+    ADEM["Demandes recues"]:::prive
+    AAUDIT["Journal d'audit"]:::prive
+    ALOGIN --> ADASH
+    ADASH --> AEDITIONS
+    ADASH --> ACAND
+    ADASH --> AVOTES
+    ADASH --> AJURY
+    ADASH --> ARES
+    ADASH --> APART
+    ADASH --> ACONT
+    ADASH --> ADEM
+    ADASH --> AAUDIT
+  end

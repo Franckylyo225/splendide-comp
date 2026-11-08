@@ -1,0 +1,476 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Accueil-terminee.dc.html": {
+      "expand": "fill",
+      "h": 5023,
+      "is_interactive": true,
+      "page": "accueil",
+      "title": "Accueil — compétition terminée",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "Actualites.dc.html": {
+      "expand": "fill",
+      "h": 2876,
+      "is_interactive": true,
+      "page": "public",
+      "title": "Médias & actualités — /actualites",
+      "w": 1440,
+      "x": 3040,
+      "y": 4320
+    },
+    "Admin-cloture-edition.dc.html": {
+      "expand": "fill",
+      "h": 2100,
+      "is_interactive": true,
+      "page": "admin",
+      "title": "Back-office — clôturer l'édition",
+      "w": 1440,
+      "x": 3040,
+      "y": 2200
+    },
+    "Admin-edition.dc.html": {
+      "expand": "fill",
+      "h": 1800,
+      "is_interactive": true,
+      "page": "admin",
+      "title": "Back-office — paramètres de l'édition 2026",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "Admin-editions.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "is_interactive": true,
+      "page": "admin",
+      "title": "Back-office — éditions (liste et cycle de vie)",
+      "w": 1440,
+      "x": 0,
+      "y": 2200
+    },
+    "Admin-nouvelle-edition.dc.html": {
+      "expand": "fill",
+      "h": 2100,
+      "is_interactive": true,
+      "page": "admin",
+      "title": "Back-office — lancer une nouvelle édition",
+      "w": 1440,
+      "x": 1520,
+      "y": 2200
+    },
+    "Admin-resultats.dc.html": {
+      "expand": "fill",
+      "h": 1600,
+      "is_interactive": true,
+      "page": "admin",
+      "title": "Back-office — résultats",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "Admin-tableau-de-bord.dc.html": {
+      "expand": "fill",
+      "h": 1600,
+      "is_interactive": true,
+      "page": "admin",
+      "title": "Back-office — tableau de bord",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "Admin-votes.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "is_interactive": true,
+      "page": "admin",
+      "title": "Back-office — votes & anomalies",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "AdminNav.dc.html": {
+      "h": 1000,
+      "page": "composants",
+      "title": "Composant — menu back-office",
+      "w": 248,
+      "x": 380,
+      "y": 960
+    },
+    "Archives.dc.html": {
+      "expand": "fill",
+      "h": 2964,
+      "is_interactive": true,
+      "page": "public",
+      "title": "Archives — /archives · /edition/2025",
+      "w": 1440,
+      "x": 4560,
+      "y": 4320
+    },
+    "CandidateCard.dc.html": {
+      "h": 560,
+      "page": "composants",
+      "title": "Composant — carte candidate",
+      "w": 300,
+      "x": 0,
+      "y": 960
+    },
+    "Candidater.dc.html": {
+      "expand": "fill",
+      "h": 3700,
+      "is_interactive": true,
+      "page": "public",
+      "title": "Candidater — /candidater",
+      "w": 1440,
+      "x": 0,
+      "y": 4320
+    },
+    "Concept.dc.html": {
+      "expand": "fill",
+      "h": 3100,
+      "is_interactive": true,
+      "page": "public",
+      "title": "Le concept — /le-concept",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "Contact.dc.html": {
+      "expand": "fill",
+      "h": 2353,
+      "is_interactive": true,
+      "page": "public",
+      "title": "Contact — /contact",
+      "w": 1440,
+      "x": 6080,
+      "y": 4320
+    },
+    "Devenir-partenaire.dc.html": {
+      "expand": "fill",
+      "h": 4146,
+      "is_interactive": true,
+      "page": "public",
+      "title": "Devenir partenaire — /devenir-partenaire",
+      "w": 1440,
+      "x": 1520,
+      "y": 4320
+    },
+    "Edition-2026.dc.html": {
+      "expand": "fill",
+      "h": 4152,
+      "is_interactive": true,
+      "page": "public",
+      "title": "L'édition 2026 — /edition/2026",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "Fiche-candidate.dc.html": {
+      "expand": "fill",
+      "h": 2700,
+      "is_interactive": true,
+      "page": "public",
+      "title": "Fiche candidate — /vote/sadia-wongbe",
+      "w": 1440,
+      "x": 6080,
+      "y": 0
+    },
+    "Finalistes.dc.html": {
+      "expand": "fill",
+      "h": 2700,
+      "is_interactive": true,
+      "page": "public",
+      "title": "Finalistes — /edition/2026/finalistes",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "Footer.dc.html": {
+      "h": 560,
+      "page": "composants",
+      "title": "Composant — pied de page",
+      "w": 1440,
+      "x": 0,
+      "y": 260
+    },
+    "Header.dc.html": {
+      "h": 116,
+      "page": "composants",
+      "title": "Composant — en-tête",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "Jury-connexion.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "jury",
+      "title": "Jury — connexion /jury",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Jury-liste.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "is_interactive": true,
+      "page": "jury",
+      "title": "Jury — finalistes à noter",
+      "w": 1280,
+      "x": 470,
+      "y": 0
+    },
+    "Jury-notation.dc.html": {
+      "expand": "fill",
+      "h": 2400,
+      "is_interactive": true,
+      "page": "jury",
+      "title": "Jury — fiche de notation",
+      "w": 1280,
+      "x": 1830,
+      "y": 0
+    },
+    "M-Accueil.dc.html": {
+      "h": 3000,
+      "is_interactive": true,
+      "page": "mobile",
+      "title": "Accueil mobile",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "M-Candidater.dc.html": {
+      "h": 2700,
+      "is_interactive": true,
+      "page": "mobile",
+      "title": "Candidater mobile",
+      "w": 390,
+      "x": 3290,
+      "y": 0
+    },
+    "M-Etats-vote.dc.html": {
+      "h": 1700,
+      "page": "mobile",
+      "title": "États du vote et erreurs",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "M-Fiche.dc.html": {
+      "h": 1900,
+      "is_interactive": true,
+      "page": "mobile",
+      "title": "Fiche candidate mobile",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "M-Finalistes.dc.html": {
+      "h": 2300,
+      "is_interactive": true,
+      "page": "mobile",
+      "title": "Finalistes mobile",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "M-Vote-code.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "mobile",
+      "title": "Vote 2 — Code",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "M-Vote-merci.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "mobile",
+      "title": "Vote 3 — Confirmation",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "M-Vote-numero.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "mobile",
+      "title": "Vote 1 — Numéro",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 6363,
+      "is_interactive": true,
+      "page": "accueil",
+      "title": "Accueil — compétition active",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "Palmares.dc.html": {
+      "expand": "fill",
+      "h": 2800,
+      "is_interactive": true,
+      "page": "public",
+      "title": "Palmarès — /palmares",
+      "w": 1440,
+      "x": 7600,
+      "y": 0
+    },
+    "Reglement.dc.html": {
+      "expand": "fill",
+      "h": 2670,
+      "is_interactive": true,
+      "page": "public",
+      "title": "Règlement des votes — /reglement-des-votes",
+      "w": 1440,
+      "x": 7600,
+      "y": 4320
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-07T20:12:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "page": "accueil",
+    "view": "canvas"
+  },
+  "notes": {
+    "t_accueil": {
+      "kind": "title1",
+      "maxW": 2960,
+      "page": "accueil",
+      "text": "Accueil — compétition active / compétition terminée",
+      "w": 240,
+      "x": 0,
+      "y": -320
+    },
+    "t_admin": {
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "admin",
+      "text": "Back-office — privé, deux facteurs",
+      "w": 240,
+      "x": 0,
+      "y": -320
+    },
+    "t_admin2": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "admin",
+      "text": "Cycle de vie d'une édition — lancer, configurer, clôturer",
+      "w": 240,
+      "x": 0,
+      "y": 1880
+    },
+    "t_jury": {
+      "kind": "title1",
+      "maxW": 3110,
+      "page": "jury",
+      "text": "Espace jury — privé, non indexé",
+      "w": 240,
+      "x": 0,
+      "y": -320
+    },
+    "t_mobile": {
+      "kind": "title1",
+      "maxW": 3680,
+      "page": "mobile",
+      "text": "Mobile 390 px — le parcours lien → fiche → vote",
+      "w": 240,
+      "x": 0,
+      "y": -320
+    },
+    "t_public1": {
+      "kind": "title1",
+      "maxW": 8000,
+      "page": "public",
+      "text": "Site public — ordinateur (1440 px)",
+      "w": 240,
+      "x": 1520,
+      "y": -320
+    },
+    "t_public2": {
+      "kind": "title1",
+      "maxW": 8000,
+      "page": "public",
+      "text": "Site public — candidates, partenaires, médias, contact, légal",
+      "w": 240,
+      "x": 0,
+      "y": 4000
+    }
+  },
+  "order": [
+    "Header.dc.html",
+    "Footer.dc.html",
+    "CandidateCard.dc.html",
+    "AdminNav.dc.html",
+    "M-Accueil.dc.html",
+    "M-Finalistes.dc.html",
+    "M-Fiche.dc.html",
+    "M-Vote-numero.dc.html",
+    "M-Vote-code.dc.html",
+    "M-Vote-merci.dc.html",
+    "M-Etats-vote.dc.html",
+    "M-Candidater.dc.html",
+    "Jury-connexion.dc.html",
+    "Jury-liste.dc.html",
+    "Jury-notation.dc.html",
+    "Admin-tableau-de-bord.dc.html",
+    "Admin-edition.dc.html",
+    "Admin-votes.dc.html",
+    "Admin-resultats.dc.html",
+    "Admin-editions.dc.html",
+    "Admin-nouvelle-edition.dc.html",
+    "Admin-cloture-edition.dc.html",
+    "Concept.dc.html",
+    "Edition-2026.dc.html",
+    "Finalistes.dc.html",
+    "Fiche-candidate.dc.html",
+    "Palmares.dc.html",
+    "Candidater.dc.html",
+    "Devenir-partenaire.dc.html",
+    "Actualites.dc.html",
+    "Archives.dc.html",
+    "Contact.dc.html",
+    "Reglement.dc.html",
+    "Main.dc.html",
+    "Accueil-terminee.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "accueil",
+      "name": "Accueil · 2 versions"
+    },
+    {
+      "id": "public",
+      "name": "Site public · ordinateur"
+    },
+    {
+      "id": "mobile",
+      "name": "Mobile & parcours de vote"
+    },
+    {
+      "id": "jury",
+      "name": "Espace jury"
+    },
+    {
+      "id": "admin",
+      "name": "Back-office"
+    },
+    {
+      "id": "composants",
+      "name": "Composants partagés"
+    }
+  ],
+  "title": "Splendide Compétition — Site web"
+}

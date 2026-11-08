@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Candidater — Splendide Compétition</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#fff}
+*{box-sizing:border-box}
+a{color:#C20068}a:hover{color:#9E0055}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid #C20068;outline-offset:2px}
+</style>
+</helmet>
+<div style="background: #FFFFFF; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #111111">
+<dc-import name="Header" active="candidater" show-vote="{{ false }}" hint-size="100%,116px"></dc-import>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 72px 24px 64px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 56px; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; background: #F0FAF5; color: #0E7C4A; font-size: 15px; font-weight: 700"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Inscription 100 % gratuite</span>
+<h1 style="margin: 0; font-family: Anton, Impact, 'Arial Narrow', sans-serif; font-weight: 400; font-size: 80px; line-height: 0.98; text-transform: uppercase">Tu sais vendre ?<br><span style="color: #C20068">Inscris-toi.</span></h1>
+<p style="margin: 0; font-size: 20px; line-height: 1.55; color: #3A474E">Tu as entre 20 et 40 ans ? Pas besoin de diplôme. Il y a une catégorie pour toi.</p>
+<div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center">
+<a href="https://wa.me/2250503613767" style="display: inline-flex; align-items: center; gap: 10px; min-height: 60px; padding: 0 32px; border-radius: 999px; background: #25D366; color: #111111; font-weight: 700; font-size: 19px; text-decoration: none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>M'inscrire sur WhatsApp</a>
+<span style="display: inline-flex; align-items: center; gap: 8px; font-size: 16px; color: #3A474E"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Jusqu'au <strong style="color: #111111">[date limite]</strong></span>
+</div>
+</div>
+<button type="button" aria-label="Regarder la vidéo : comment s'inscrire (60 secondes)" style="position: relative; aspect-ratio: 16 / 10; width: 100%; border: 0; border-radius: 12px; background: #0B1A22; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 16px; color: #FFFFFF; padding: 0">
+<span style="width: 88px; height: 88px; border-radius: 999px; background: #E6007E; display: flex; align-items: center; justify-content: center"><svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span>
+<span style="font-size: 20px; font-weight: 700">Comment s'inscrire, en 60 secondes</span>
+<span style="position: absolute; left: 16px; top: 16px; background: rgba(255,255,255,0.12); border-radius: 6px; padding: 6px 10px; font-size: 13px; font-weight: 600">VIDÉO À FOURNIR</span>
+</button>
+</section>
+
+<section style="background: #FDE7F2">
+<div style="max-width: 1248px; margin: 0 auto; padding: 80px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 48px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #9E0055">Test rapide</span>
+<h2 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 52px; line-height: 1; text-transform: uppercase">Est-ce pour moi ?</h2>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; color: #3A474E">Réponds à 3 questions. Tu as la réponse tout de suite.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 24px; padding: 36px; background: #FFFFFF; border-radius: 12px">
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px">
+<legend style="font-size: 19px; font-weight: 700; padding: 0; margin-bottom: 12px">1. Tu as entre 20 et 40 ans ?</legend>
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<sc-for list="{{ qAge }}" as="o" hint-placeholder-count="2"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for>
+</div>
+</fieldset>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px">
+<legend style="font-size: 19px; font-weight: 700; padding: 0; margin-bottom: 12px">2. Où vends-tu ?</legend>
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<sc-for list="{{ qZone }}" as="o" hint-placeholder-count="3"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for>
+</div>
+</fieldset>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px">
+<legend style="font-size: 19px; font-weight: 700; padding: 0; margin-bottom: 12px">3. Tu as un diplôme ?</legend>
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<sc-for list="{{ qNiv }}" as="o" hint-placeholder-count="2"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for>
+</div>
+</fieldset>
+<div role="status" style="{{ result.box }}">
+<strong style="font-size: 20px">{{ result.title }}</strong>
+<span style="font-size: 17px; line-height: 1.5">{{ result.text }}</span>
+<sc-if value="{{ result.ok }}" hint-placeholder-val="{{ false }}">
+<a href="https://wa.me/2250503613767" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: 999px; background: #25D366; color: #111111; font-weight: 700; font-size: 17px; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>M'inscrire sur WhatsApp</a>
+</sc-if>
+</div>
+</div>
+</div>
+</section>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 88px 24px 0; display: flex; flex-direction: column; gap: 28px">
+<h2 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 48px; text-transform: uppercase">Ce qu'il faut préparer</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 14px; padding: 32px; border: 1px solid #E6EAEC; border-radius: 12px"><span style="width: 64px; height: 64px; border-radius: 999px; background: #FDE7F2; color: #C20068; display: flex; align-items: center; justify-content: center"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></span><strong style="font-size: 20px">Une vidéo de 3 minutes</strong><span style="font-size: 17px; line-height: 1.5; color: #3A474E">Tu vends un produit, comme à un vrai client. Un téléphone suffit.</span></div>
+<div style="display: flex; flex-direction: column; gap: 14px; padding: 32px; border: 1px solid #E6EAEC; border-radius: 12px"><span style="width: 64px; height: 64px; border-radius: 999px; background: #FDE7F2; color: #C20068; display: flex; align-items: center; justify-content: center"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M14 10h4M14 14h4"/></svg></span><strong style="font-size: 20px">Une pièce d'identité valide</strong><span style="font-size: 17px; line-height: 1.5; color: #3A474E">Elle sert à vérifier ton âge. Elle n'est jamais publiée.</span></div>
+<div style="display: flex; flex-direction: column; gap: 14px; padding: 32px; border: 1px solid #E6EAEC; border-radius: 12px"><span style="width: 64px; height: 64px; border-radius: 999px; background: #FDE7F2; color: #C20068; display: flex; align-items: center; justify-content: center"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/></svg></span><strong style="font-size: 20px">Accepter les conditions</strong><span style="font-size: 17px; line-height: 1.5; color: #3A474E"><a href="Reglement.dc.html">Lire les conditions de participation</a></span></div>
+</div>
+</section>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 88px 24px 0; display: flex; flex-direction: column; gap: 28px">
+<h2 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 48px; text-transform: uppercase">Comment ça se passe</h2>
+<ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px">
+<sc-for list="{{ steps }}" as="s" hint-placeholder-count="4">
+<li style="display: flex; flex-direction: column; gap: 12px">
+<div style="aspect-ratio: 4 / 3; border-radius: 8px; background: repeating-linear-gradient(135deg, #F7E3EC 0 14px, #F1D3E0 14px 28px); display: flex; align-items: flex-start; padding: 14px"><span style="width: 44px; height: 44px; border-radius: 999px; background: #E6007E; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: Anton, Impact, sans-serif; font-size: 22px">{{ s.n }}</span></div>
+<strong style="font-size: 19px">{{ s.t }}</strong>
+<span style="font-size: 16px; line-height: 1.5; color: #3A474E">{{ s.d }}</span>
+</li>
+</sc-for>
+</ol>
+</section>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 88px 24px 0; display: flex; flex-direction: column; gap: 28px">
+<h2 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 48px; text-transform: uppercase">Ce que tu y gagnes</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 28px; background: #F5F7F8; border-radius: 12px"><strong style="font-size: 20px">Des formations</strong><span style="font-size: 16px; color: #3A474E; line-height: 1.5">Pour mieux vendre, même sans diplôme.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 28px; background: #F5F7F8; border-radius: 12px"><strong style="font-size: 20px">De la visibilité</strong><span style="font-size: 16px; color: #3A474E; line-height: 1.5">Télé, radio, réseaux : on parle de toi.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 28px; background: #F5F7F8; border-radius: 12px"><strong style="font-size: 20px">Des financements</strong><span style="font-size: 16px; color: #3A474E; line-height: 1.5">En 2025, 7 finalistes ont été financées.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 28px; background: #E6007E; color: #FFFFFF; border-radius: 12px"><strong style="font-size: 20px">1 000 000 FCFA</strong><span style="font-size: 16px; line-height: 1.5">Pour la gagnante de chaque catégorie.</span></div>
+</div>
+</section>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 96px 24px">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 64px 32px; background: #0B1A22; color: #FFFFFF; border-radius: 12px; text-align: center">
+<h2 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 52px; line-height: 1; text-transform: uppercase">Prête ? <span style="color: #FF4DA6">C'est gratuit.</span></h2>
+<p style="margin: 0; font-size: 18px; color: #C9D3D8">Inscriptions ouvertes jusqu'au [date limite].</p>
+<div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center">
+<a href="https://wa.me/2250503613767" style="display: inline-flex; align-items: center; gap: 10px; min-height: 60px; padding: 0 32px; border-radius: 999px; background: #25D366; color: #111111; font-weight: 700; font-size: 19px; text-decoration: none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>M'inscrire sur WhatsApp</a>
+<a href="https://wa.me/2250503613767" style="display: inline-flex; align-items: center; min-height: 60px; padding: 0 28px; border-radius: 999px; border: 2px solid #FFFFFF; color: #FFFFFF; font-weight: 700; font-size: 17px; text-decoration: none">Poser une question</a>
+</div>
+</div>
+</section>
+
+<dc-import name="Footer" hint-size="100%,560px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3700}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { age: 'oui', zone: 'abidjan', niv: null }; }
+  renderVals() {
+    const { age, zone, niv } = this.state;
+    const btn = (on) => 'min-height: 52px; padding: 0 22px; border-radius: 999px; font-size: 17px; font-weight: 700; ' + (on ? 'background: #111111; color: #FFFFFF; border: 2px solid #111111' : 'background: #FFFFFF; color: #111111; border: 2px solid #C9D3D8');
+    const opts = (key, list) => list.map(([v, label]) => ({ label, on: this.state[key] === v, style: btn(this.state[key] === v), pick: () => this.setState({ [key]: v }) }));
+    let r;
+    if (age === 'non') r = { ok: false, tone: 'n', title: 'Pas cette année.', text: 'Il faut avoir entre 20 et 40 ans. Parle de Splendide à une amie !' };
+    else if (zone === 'autre') r = { ok: false, tone: 'n', title: 'Pas cette année, mais bientôt.', text: 'L’édition 2026 concerne Abidjan et le Ghô. Écris-nous sur WhatsApp pour l’édition suivante.' };
+    else if (!age || !zone || !niv) r = { ok: false, tone: 'w', title: 'Encore une réponse…', text: 'Réponds aux 3 questions pour connaître ta catégorie.' };
+    else r = { ok: true, tone: 'y', title: 'Oui, tu peux t’inscrire !', text: 'Ta catégorie : ' + (niv === 'oui' ? 'Diplômée' : 'Autodidacte') + '. Prépare ta vidéo et ta pièce d’identité.' };
+    const box = { y: 'background: #F0FAF5; color: #0B4F30', n: 'background: #FDE7F2; color: #6B0039', w: 'background: #F5F7F8; color: #3A474E' }[r.tone];
+    return {
+      qAge: opts('age', [['oui', 'Oui'], ['non', 'Non']]),
+      qZone: opts('zone', [['abidjan', 'Abidjan'], ['gho', 'Le Ghô'], ['autre', 'Ailleurs']]),
+      qNiv: opts('niv', [['non', 'Non, pas de diplôme'], ['oui', 'Oui, j’ai un diplôme']]),
+      result: { ...r, box: 'display: flex; flex-direction: column; gap: 10px; padding: 20px 24px; border-radius: 8px; ' + box },
+      steps: [
+        { n: '1', t: 'Envoie ta vidéo', d: 'Sur WhatsApp, avec ta pièce d’identité.' },
+        { n: '2', t: 'Journées Splendide', d: 'Formations et auditions.' },
+        { n: '3', t: 'Vends sur le terrain', d: 'Tes ventes réelles comptent.' },
+        { n: '4', t: 'Finale et cérémonie', d: 'Le public vote, le jury note.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

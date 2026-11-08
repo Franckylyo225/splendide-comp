@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Carte candidate</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<article style="font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #111111; background: #FFFFFF; border: 1px solid #E6EAEC; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; box-sizing: border-box; height: 100%; opacity: {{ opacity }}">
+<a href="{{ c.href }}" aria-label="Voir la fiche de {{ c.prenom }} {{ c.nom }}" style="position: relative; display: block; aspect-ratio: 4 / 5; background: repeating-linear-gradient(135deg, #F7E3EC 0 14px, #F1D3E0 14px 28px); text-decoration: none">
+<span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: Anton, Impact, sans-serif; font-size: {{ numSize }}; color: #C20068; opacity: 0.35">{{ c.num }}</span>
+<span style="position: absolute; left: 10px; top: 10px; background: rgba(255,255,255,0.92); border-radius: 6px; padding: 4px 8px; font-size: 12px; font-weight: 600; color: #3A474E">PHOTO 4:5</span>
+</a>
+<div style="display: flex; flex-direction: column; gap: {{ gap }}; padding: {{ pad }}; flex: 1">
+<span style="font-size: {{ nameSize }}; font-weight: 700; line-height: 1.25">{{ c.prenom }} {{ c.nom }}</span>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<span style="display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; background: #FDE7F2; color: #9E0055; font-size: 13px; font-weight: 700">{{ c.cat }}</span>
+<span style="display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; border: 1px solid #C9D3D8; color: #3A474E; font-size: 13px; font-weight: 600">{{ c.zone }}</span>
+</div>
+<sc-if value="{{ full }}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 15px; color: #5B6B73; line-height: 1.4">{{ c.activite }}</span>
+</sc-if>
+<div style="flex: 1"></div>
+<sc-if value="{{ isVote }}" hint-placeholder-val="{{ true }}">
+<a href="{{ c.voteHref }}" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 999px; background: #E6007E; color: #FFFFFF; font-weight: 700; font-size: 16px; text-decoration: none; letter-spacing: 0.5px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>VOTER</a>
+</sc-if>
+<sc-if value="{{ isFiche }}" hint-placeholder-val="{{ false }}">
+<a href="{{ c.href }}" style="display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 999px; border: 2px solid #111111; color: #111111; font-weight: 700; font-size: 16px; text-decoration: none">Voir la fiche</a>
+</sc-if>
+<sc-if value="{{ isClos }}" hint-placeholder-val="{{ false }}">
+<span style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 999px; background: #F5F7F8; color: #3A474E; font-weight: 700; font-size: 15px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Votes clos</span>
+</sc-if>
+<sc-if value="{{ isDeja }}" hint-placeholder-val="{{ false }}">
+<span style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 999px; background: #F0FAF5; color: #0E7C4A; font-weight: 700; font-size: 15px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Déjà voté aujourd'hui</span>
+</sc-if>
+<sc-if value="{{ isRetiree }}" hint-placeholder-val="{{ false }}">
+<span style="display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 8px; background: #F5F7F8; color: #3A474E; font-weight: 600; font-size: 14px; text-align: center; padding: 0 8px">Ne participe plus à la finale</span>
+</sc-if>
+</div>
+</article>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"item":{"editor":null},"mode":{"editor":"enum","options":["vote","fiche","clos","deja","retiree"],"default":"vote"},"compact":{"editor":"boolean","default":false},"$preview":{"width":300,"height":560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const c = this.props.item ?? { prenom: 'Sadia', nom: 'Wongbe', num: '01', cat: 'Autodidacte', zone: 'Abidjan', activite: 'Commerçante et transporteuse', href: 'Fiche-candidate.dc.html' };
+    const mode = this.props.mode ?? 'vote';
+    const compact = this.props.compact ?? false;
+    return {
+      c: { ...c, voteHref: c.voteHref ?? c.href },
+      isVote: mode === 'vote', isFiche: mode === 'fiche', isClos: mode === 'clos', isDeja: mode === 'deja', isRetiree: mode === 'retiree',
+      opacity: mode === 'retiree' ? '0.7' : '1',
+      full: !compact,
+      gap: compact ? '8px' : '10px',
+      pad: compact ? '12px' : '16px',
+      nameSize: compact ? '16px' : '18px',
+      numSize: compact ? '56px' : '96px'
+    };
+  }
+}
+</script>
+</body>
+</html>

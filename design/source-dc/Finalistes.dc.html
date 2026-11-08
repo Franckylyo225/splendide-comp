@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Les finalistes 2026 — Splendide Compétition</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#fff}
+*{box-sizing:border-box}
+a{color:#C20068}a:hover{color:#9E0055}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid #C20068;outline-offset:2px}
+</style>
+</helmet>
+<div style="background: #FFFFFF; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #111111">
+<dc-import name="Header" active="edition" show-vote="{{ open }}" hint-size="100%,116px"></dc-import>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 64px 24px 32px; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<nav aria-label="Fil d'Ariane" style="font-size: 14px; color: #5B6B73; display: flex; gap: 8px"><a href="Main.dc.html" style="color: #5B6B73">Accueil</a><span aria-hidden="true">/</span><a href="Edition-2026.dc.html" style="color: #5B6B73">Édition 2026</a><span aria-hidden="true">/</span><span>Finalistes</span></nav>
+<h1 style="margin: 0; font-family: Anton, Impact, 'Arial Narrow', sans-serif; font-weight: 400; font-size: 72px; line-height: 1; text-transform: uppercase">Les 20 finalistes</h1>
+<p style="margin: 0; font-size: 18px; color: #3A474E">Choisis ta Splendide. Le vote est gratuit et vérifié par un code WhatsApp.</p>
+</div>
+<sc-if value="{{ open }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 16px; padding: 14px 20px; background: #0B1A22; color: #FFFFFF; border-radius: 12px" role="timer" aria-label="Clôture des votes dans 2 jours 14 heures 32 minutes">
+<span style="display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #FF4DA6">Clôture dans</span><span style="font-size: 13px; color: #C9D3D8">[date], heure d'Abidjan</span></span>
+<span style="font-family: Anton, Impact, sans-serif; font-size: 36px; line-height: 1; letter-spacing: 1px">02j 14h 32m</span>
+</div>
+</sc-if>
+<sc-if value="{{ closed }}" hint-placeholder-val="{{ false }}">
+<span style="display: inline-flex; align-items: center; gap: 10px; padding: 14px 20px; background: #F5F7F8; border-radius: 12px; font-weight: 700"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Votes clos · résultats le [date]</span>
+</sc-if>
+</section>
+
+<sc-if value="{{ published }}" hint-placeholder-val="{{ true }}">
+<section style="max-width: 1248px; margin: 0 auto; padding: 0 24px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 16px 0; border-top: 1px solid #E6EAEC; border-bottom: 1px solid #E6EAEC">
+<div role="group" aria-label="Catégorie" style="display: flex; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{ cats }}" as="f" hint-placeholder-count="2">
+<button type="button" onClick="{{ f.pick }}" aria-pressed="{{ f.on }}" style="{{ f.style }}">{{ f.label }}</button>
+</sc-for>
+</div>
+<div role="group" aria-label="Zone" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+<span style="font-size: 14px; color: #5B6B73; margin-right: 4px">Zone</span>
+<sc-for list="{{ zones }}" as="f" hint-placeholder-count="3">
+<button type="button" onClick="{{ f.pick }}" aria-pressed="{{ f.on }}" style="{{ f.style }}">{{ f.label }}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 16px">
+<strong>{{ countLabel }}</strong>
+<span style="display: inline-flex; align-items: center; gap: 8px; color: #3A474E"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C20068" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>1 vote par catégorie et par jour</span>
+</div>
+<sc-if value="{{ hasResults }}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 20px">
+<sc-for list="{{ list }}" as="c" hint-placeholder-count="8">
+<dc-import name="CandidateCard" item="{{ c }}" mode="{{ cardMode }}" hint-size="100%,540px"></dc-import>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 64px 24px; background: #F5F7F8; border-radius: 12px; text-align: center">
+<strong style="font-size: 20px">Aucune finaliste dans cette zone.</strong>
+<button type="button" onClick="{{ reset }}" style="min-height: 48px; padding: 0 24px; border-radius: 999px; border: 2px solid #111111; background: #FFFFFF; font-weight: 700; font-size: 16px">Réinitialiser les filtres</button>
+</div>
+</sc-if>
+</section>
+</sc-if>
+
+<sc-if value="{{ unpublished }}" hint-placeholder-val="{{ false }}">
+<section style="max-width: 1248px; margin: 0 auto; padding: 0 24px">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 96px 24px; background: #FDE7F2; border-radius: 12px; text-align: center">
+<span style="font-family: Anton, Impact, sans-serif; font-size: 40px; text-transform: uppercase">Les finalistes seront annoncées le [date]</span>
+<p style="margin: 0; font-size: 18px; color: #3A474E">Reviens ici dès l'annonce pour voter.</p>
+</div>
+</section>
+</sc-if>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 56px 24px 96px">
+<div style="display: flex; gap: 20px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 24px 28px; background: #F5F7F8; border-radius: 12px">
+<div style="display: flex; gap: 16px; align-items: center">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0E7C4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+<span style="font-size: 16px; line-height: 1.5; color: #3A474E"><strong style="color: #111111">Vote gratuit et vérifié.</strong> Un numéro = 1 vote par catégorie et par jour. Les compteurs restent masqués jusqu'aux résultats.</span>
+</div>
+<a href="Reglement.dc.html" style="font-weight: 700; font-size: 16px; min-height: 44px; display: inline-flex; align-items: center">Règlement des votes</a>
+</div>
+</section>
+
+<dc-import name="Footer" hint-size="100%,560px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"etat":{"editor":"enum","options":["votes_ouverts","votes_clos","non_publiee"],"default":"votes_ouverts"},"$preview":{"width":1440,"height":2700}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { cat: 'Autodidacte', zone: 'Toutes' }; }
+  renderVals() {
+    const etat = this.props.etat ?? 'votes_ouverts';
+    const { cat, zone } = this.state;
+    const all = [];
+    for (let i = 1; i <= 20; i++) {
+      const c = i <= 10 ? 'Autodidacte' : 'Diplômée';
+      const z = i % 3 === 0 ? 'Le Ghô' : 'Abidjan';
+      all.push(i === 1
+        ? { prenom: 'Sadia', nom: 'Wongbe', num: '01', cat: c, zone: 'Abidjan', activite: 'Commerçante et transporteuse', href: 'Fiche-candidate.dc.html' }
+        : { prenom: '[Prénom]', nom: '[Nom]', num: String(i).padStart(2, '0'), cat: c, zone: z, activite: '[Activité en une ligne]', href: 'Fiche-candidate.dc.html' });
+    }
+    const list = all.filter(c => c.cat === cat && (zone === 'Toutes' || c.zone === zone));
+    const chip = (on) => 'min-height: 44px; padding: 0 18px; border-radius: 999px; font-size: 15px; font-weight: 700; ' + (on ? 'background: #111111; color: #FFFFFF; border: 2px solid #111111' : 'background: #FFFFFF; color: #111111; border: 2px solid #E6EAEC');
+    const tab = (on) => 'min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 16px; font-weight: 700; ' + (on ? 'background: #E6007E; color: #FFFFFF; border: 2px solid #E6007E' : 'background: #FFFFFF; color: #111111; border: 2px solid #E6EAEC');
+    return {
+      open: etat === 'votes_ouverts', closed: etat === 'votes_clos',
+      published: etat !== 'non_publiee', unpublished: etat === 'non_publiee',
+      cardMode: etat === 'votes_ouverts' ? 'vote' : 'fiche',
+      cats: ['Autodidacte', 'Diplômée'].map(k => ({ label: k + ' · 10', on: k === cat, style: tab(k === cat), pick: () => this.setState({ cat: k }) })),
+      zones: ['Toutes', 'Abidjan', 'Le Ghô'].map(k => ({ label: k, on: k === zone, style: chip(k === zone), pick: () => this.setState({ zone: k }) })),
+      list, hasResults: list.length > 0, empty: list.length === 0,
+      countLabel: list.length + (list.length > 1 ? ' finalistes ' : ' finaliste ') + cat + (zone === 'Toutes' ? '' : ' · ' + zone),
+      reset: () => this.setState({ zone: 'Toutes' })
+    };
+  }
+}
+</script>
+</body>
+</html>

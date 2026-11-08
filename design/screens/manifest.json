@@ -1,0 +1,452 @@
+[
+  {
+    "name": "Accueil-terminee--hors-saison",
+    "source": "Accueil-terminee.dc.html",
+    "title": "Accueil — compétition terminée",
+    "width": 1440,
+    "height": 5023,
+    "page": "accueil",
+    "variant": "hors-saison",
+    "renderedHeight": 4966
+  },
+  {
+    "name": "Accueil-terminee",
+    "source": "Accueil-terminee.dc.html",
+    "title": "Accueil — compétition terminée",
+    "width": 1440,
+    "height": 5023,
+    "page": "accueil",
+    "variant": null,
+    "renderedHeight": 5018
+  },
+  {
+    "name": "Actualites",
+    "source": "Actualites.dc.html",
+    "title": "Médias et actualités — Splendide Compétition",
+    "width": 1440,
+    "height": 2876,
+    "page": "public",
+    "variant": null,
+    "renderedHeight": 2877
+  },
+  {
+    "name": "Admin-cloture-edition",
+    "source": "Admin-cloture-edition.dc.html",
+    "title": "Back-office — clôturer l'édition 2026",
+    "width": 1440,
+    "height": 2100,
+    "page": "admin",
+    "variant": null,
+    "renderedHeight": 2100
+  },
+  {
+    "name": "Admin-edition",
+    "source": "Admin-edition.dc.html",
+    "title": "Back-office — édition 2026",
+    "width": 1440,
+    "height": 1800,
+    "page": "admin",
+    "variant": null,
+    "renderedHeight": 1800
+  },
+  {
+    "name": "Admin-editions",
+    "source": "Admin-editions.dc.html",
+    "title": "Back-office — éditions",
+    "width": 1440,
+    "height": 1500,
+    "page": "admin",
+    "variant": null,
+    "renderedHeight": 1500
+  },
+  {
+    "name": "Admin-nouvelle-edition--identite",
+    "source": "Admin-nouvelle-edition.dc.html",
+    "title": "Back-office — lancer une nouvelle édition",
+    "width": 1440,
+    "height": 2100,
+    "page": "admin",
+    "variant": "identite",
+    "renderedHeight": 2100
+  },
+  {
+    "name": "Admin-nouvelle-edition--lancement",
+    "source": "Admin-nouvelle-edition.dc.html",
+    "title": "Back-office — lancer une nouvelle édition",
+    "width": 1440,
+    "height": 2100,
+    "page": "admin",
+    "variant": "lancement",
+    "renderedHeight": 2100
+  },
+  {
+    "name": "Admin-nouvelle-edition",
+    "source": "Admin-nouvelle-edition.dc.html",
+    "title": "Back-office — lancer une nouvelle édition",
+    "width": 1440,
+    "height": 2100,
+    "page": "admin",
+    "variant": null,
+    "renderedHeight": 2100
+  },
+  {
+    "name": "Admin-resultats",
+    "source": "Admin-resultats.dc.html",
+    "title": "Back-office — résultats",
+    "width": 1440,
+    "height": 1600,
+    "page": "admin",
+    "variant": null,
+    "renderedHeight": 1600
+  },
+  {
+    "name": "Admin-tableau-de-bord",
+    "source": "Admin-tableau-de-bord.dc.html",
+    "title": "Back-office — tableau de bord",
+    "width": 1440,
+    "height": 1600,
+    "page": "admin",
+    "variant": null,
+    "renderedHeight": 1600
+  },
+  {
+    "name": "Admin-votes",
+    "source": "Admin-votes.dc.html",
+    "title": "Back-office — votes et anomalies",
+    "width": 1440,
+    "height": 1500,
+    "page": "admin",
+    "variant": null,
+    "renderedHeight": 1500
+  },
+  {
+    "name": "AdminNav",
+    "source": "AdminNav.dc.html",
+    "title": "Menu du back-office",
+    "width": 248,
+    "height": 1000,
+    "page": "composants",
+    "variant": null,
+    "renderedHeight": 1000
+  },
+  {
+    "name": "Archives",
+    "source": "Archives.dc.html",
+    "title": "Archives — Splendide Compétition",
+    "width": 1440,
+    "height": 2964,
+    "page": "public",
+    "variant": null,
+    "renderedHeight": 2967
+  },
+  {
+    "name": "CandidateCard",
+    "source": "CandidateCard.dc.html",
+    "title": "Carte candidate",
+    "width": 300,
+    "height": 560,
+    "page": "composants",
+    "variant": null,
+    "renderedHeight": 844
+  },
+  {
+    "name": "Candidater",
+    "source": "Candidater.dc.html",
+    "title": "Candidater — Splendide Compétition",
+    "width": 1440,
+    "height": 3700,
+    "page": "public",
+    "variant": null,
+    "renderedHeight": 3681
+  },
+  {
+    "name": "Concept",
+    "source": "Concept.dc.html",
+    "title": "Le concept — Splendide Compétition",
+    "width": 1440,
+    "height": 3100,
+    "page": "public",
+    "variant": null,
+    "renderedHeight": 3267
+  },
+  {
+    "name": "Contact",
+    "source": "Contact.dc.html",
+    "title": "Contact — Splendide Compétition",
+    "width": 1440,
+    "height": 2353,
+    "page": "public",
+    "variant": null,
+    "renderedHeight": 2352
+  },
+  {
+    "name": "Devenir-partenaire--succes",
+    "source": "Devenir-partenaire.dc.html",
+    "title": "Devenir partenaire — Splendide Compétition",
+    "width": 1440,
+    "height": 4146,
+    "page": "public",
+    "variant": "succes",
+    "renderedHeight": 3906
+  },
+  {
+    "name": "Devenir-partenaire",
+    "source": "Devenir-partenaire.dc.html",
+    "title": "Devenir partenaire — Splendide Compétition",
+    "width": 1440,
+    "height": 4146,
+    "page": "public",
+    "variant": null,
+    "renderedHeight": 4136
+  },
+  {
+    "name": "Edition-2026",
+    "source": "Edition-2026.dc.html",
+    "title": "L'édition 2026 — Splendide Compétition",
+    "width": 1440,
+    "height": 4152,
+    "page": "public",
+    "variant": null,
+    "renderedHeight": 4322
+  },
+  {
+    "name": "Fiche-candidate--deja-vote",
+    "source": "Fiche-candidate.dc.html",
+    "title": "Vote pour Sadia — Splendide Compétition",
+    "width": 1440,
+    "height": 2700,
+    "page": "public",
+    "variant": "deja-vote",
+    "renderedHeight": 2968
+  },
+  {
+    "name": "Fiche-candidate--votes-clos",
+    "source": "Fiche-candidate.dc.html",
+    "title": "Vote pour Sadia — Splendide Compétition",
+    "width": 1440,
+    "height": 2700,
+    "page": "public",
+    "variant": "votes-clos",
+    "renderedHeight": 2968
+  },
+  {
+    "name": "Fiche-candidate",
+    "source": "Fiche-candidate.dc.html",
+    "title": "Vote pour Sadia — Splendide Compétition",
+    "width": 1440,
+    "height": 2700,
+    "page": "public",
+    "variant": null,
+    "renderedHeight": 2968
+  },
+  {
+    "name": "Finalistes--non-publiee",
+    "source": "Finalistes.dc.html",
+    "title": "Les finalistes 2026 — Splendide Compétition",
+    "width": 1440,
+    "height": 2700,
+    "page": "public",
+    "variant": "non-publiee",
+    "renderedHeight": 1520
+  },
+  {
+    "name": "Finalistes",
+    "source": "Finalistes.dc.html",
+    "title": "Les finalistes 2026 — Splendide Compétition",
+    "width": 1440,
+    "height": 2700,
+    "page": "public",
+    "variant": null,
+    "renderedHeight": 3053
+  },
+  {
+    "name": "Footer",
+    "source": "Footer.dc.html",
+    "title": "Pied de page du site",
+    "width": 1440,
+    "height": 560,
+    "page": "composants",
+    "variant": null,
+    "renderedHeight": 900
+  },
+  {
+    "name": "Header",
+    "source": "Header.dc.html",
+    "title": "En-tête du site",
+    "width": 1440,
+    "height": 116,
+    "page": "composants",
+    "variant": null,
+    "renderedHeight": 900
+  },
+  {
+    "name": "Jury-connexion",
+    "source": "Jury-connexion.dc.html",
+    "title": "Espace jury — connexion",
+    "width": 390,
+    "height": 844,
+    "page": "jury",
+    "variant": null,
+    "renderedHeight": 844
+  },
+  {
+    "name": "Jury-liste",
+    "source": "Jury-liste.dc.html",
+    "title": "Jury — finalistes à noter",
+    "width": 1280,
+    "height": 1300,
+    "page": "jury",
+    "variant": null,
+    "renderedHeight": 1300
+  },
+  {
+    "name": "Jury-notation",
+    "source": "Jury-notation.dc.html",
+    "title": "Jury — fiche de notation",
+    "width": 1280,
+    "height": 2400,
+    "page": "jury",
+    "variant": null,
+    "renderedHeight": 2400
+  },
+  {
+    "name": "M-Accueil",
+    "source": "M-Accueil.dc.html",
+    "title": "Accueil mobile — Splendide Compétition",
+    "width": 390,
+    "height": 3000,
+    "page": "mobile",
+    "variant": null,
+    "renderedHeight": 4227
+  },
+  {
+    "name": "M-Candidater",
+    "source": "M-Candidater.dc.html",
+    "title": "Candidater mobile — Splendide Compétition",
+    "width": 390,
+    "height": 2700,
+    "page": "mobile",
+    "variant": null,
+    "renderedHeight": 3216
+  },
+  {
+    "name": "M-Etats-vote",
+    "source": "M-Etats-vote.dc.html",
+    "title": "États du vote et messages d'erreur",
+    "width": 390,
+    "height": 1700,
+    "page": "mobile",
+    "variant": null,
+    "renderedHeight": 2018
+  },
+  {
+    "name": "M-Fiche",
+    "source": "M-Fiche.dc.html",
+    "title": "Vote pour Sadia — fiche mobile",
+    "width": 390,
+    "height": 1900,
+    "page": "mobile",
+    "variant": null,
+    "renderedHeight": 1900
+  },
+  {
+    "name": "M-Finalistes",
+    "source": "M-Finalistes.dc.html",
+    "title": "Finalistes mobile — Splendide Compétition",
+    "width": 390,
+    "height": 2300,
+    "page": "mobile",
+    "variant": null,
+    "renderedHeight": 2434
+  },
+  {
+    "name": "M-Vote-code",
+    "source": "M-Vote-code.dc.html",
+    "title": "Vote étape 2 — le code",
+    "width": 390,
+    "height": 844,
+    "page": "mobile",
+    "variant": null,
+    "renderedHeight": 844
+  },
+  {
+    "name": "M-Vote-merci",
+    "source": "M-Vote-merci.dc.html",
+    "title": "Vote enregistré — merci",
+    "width": 390,
+    "height": 844,
+    "page": "mobile",
+    "variant": null,
+    "renderedHeight": 844
+  },
+  {
+    "name": "M-Vote-numero",
+    "source": "M-Vote-numero.dc.html",
+    "title": "Vote étape 1 — ton numéro",
+    "width": 390,
+    "height": 844,
+    "page": "mobile",
+    "variant": null,
+    "renderedHeight": 844
+  },
+  {
+    "name": "Accueil-active--competition-en-cours",
+    "source": "Main.dc.html",
+    "title": "Accueil — compétition active",
+    "width": 1440,
+    "height": 6363,
+    "page": "accueil",
+    "variant": "competition-en-cours",
+    "renderedHeight": 6157
+  },
+  {
+    "name": "Accueil-active--inscriptions-ouvertes",
+    "source": "Main.dc.html",
+    "title": "Accueil — compétition active",
+    "width": 1440,
+    "height": 6363,
+    "page": "accueil",
+    "variant": "inscriptions-ouvertes",
+    "renderedHeight": 5854
+  },
+  {
+    "name": "Accueil-active--votes-clos",
+    "source": "Main.dc.html",
+    "title": "Accueil — compétition active",
+    "width": 1440,
+    "height": 6363,
+    "page": "accueil",
+    "variant": "votes-clos",
+    "renderedHeight": 6172
+  },
+  {
+    "name": "Accueil-active",
+    "source": "Main.dc.html",
+    "title": "Accueil — compétition active",
+    "width": 1440,
+    "height": 6363,
+    "page": "accueil",
+    "variant": null,
+    "renderedHeight": 6362
+  },
+  {
+    "name": "Palmares",
+    "source": "Palmares.dc.html",
+    "title": "Palmarès — Splendide Compétition",
+    "width": 1440,
+    "height": 2800,
+    "page": "public",
+    "variant": null,
+    "renderedHeight": 2541
+  },
+  {
+    "name": "Reglement",
+    "source": "Reglement.dc.html",
+    "title": "Règlement des votes — Splendide Compétition",
+    "width": 1440,
+    "height": 2670,
+    "page": "public",
+    "variant": null,
+    "renderedHeight": 2660
+  }
+]

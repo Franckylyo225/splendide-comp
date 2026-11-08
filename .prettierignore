@@ -1,0 +1,5 @@
+design/
+docs/
+.next/
+pnpm-lock.yaml
+public/fonts/

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Médias et actualités — Splendide Compétition</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#fff}
+*{box-sizing:border-box}
+a{color:#C20068}a:hover{color:#9E0055}
+:focus-visible{outline:2px solid #C20068;outline-offset:2px}
+</style>
+</helmet>
+<div style="background: #FFFFFF; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #111111">
+<dc-import name="Header" active="autre" show-vote="{{ true }}" hint-size="100%,116px"></dc-import>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 72px 24px 40px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #C20068">Médias &amp; actualités</span>
+<h1 style="margin: 0; font-family: Anton, Impact, 'Arial Narrow', sans-serif; font-weight: 400; font-size: 72px; line-height: 1; text-transform: uppercase">On en parle</h1>
+</section>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 24px">
+<sc-for list="{{ news }}" as="n" hint-placeholder-count="3">
+<article style="display: flex; flex-direction: column; gap: 14px">
+<a href="#" style="display: block; aspect-ratio: 16 / 9; border-radius: 8px; background: repeating-linear-gradient(135deg, #F7E3EC 0 14px, #F1D3E0 14px 28px)" aria-label="{{ n.t }}"></a>
+<span style="font-size: 14px; color: #5B6B73">{{ n.d }}</span>
+<h2 style="margin: 0; font-size: 22px; line-height: 1.3"><a href="#" style="color: #111111; text-decoration: none">{{ n.t }}</a></h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.55; color: #3A474E">[Extrait de deux lignes.]</p>
+</article>
+</sc-for>
+</section>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 88px 24px 0; display: flex; flex-direction: column; gap: 24px">
+<h2 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 40px; text-transform: uppercase">À la télé et à la radio</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px">
+<sc-for list="{{ tv }}" as="v" hint-placeholder-count="4">
+<a href="#" style="display: flex; gap: 16px; align-items: center; padding: 16px; border: 1px solid #E6EAEC; border-radius: 8px; color: #111111; text-decoration: none">
+<span style="width: 120px; aspect-ratio: 16 / 9; flex: none; border-radius: 6px; background: #0B1A22; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span>
+<span style="display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 16px">{{ v.m }}</strong><span style="font-size: 14px; color: #5B6B73">[Émission] · [date]</span></span>
+</a>
+</sc-for>
+</div>
+</section>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 88px 24px 0; display: flex; flex-direction: column; gap: 24px">
+<h2 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 40px; text-transform: uppercase">Galerie</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px">
+<sc-for list="{{ gal }}" as="g" hint-placeholder-count="8">
+<div style="aspect-ratio: 1 / 1; border-radius: 8px; background: repeating-linear-gradient(135deg, #EEF1F3 0 14px, #E2E7EA 14px 28px)"></div>
+</sc-for>
+</div>
+</section>
+
+<section id="presse" style="max-width: 1248px; margin: 0 auto; padding: 88px 24px 96px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 40px; padding: 48px; background: #0B1A22; color: #FFFFFF; border-radius: 12px">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #FF4DA6">Espace presse</span>
+<h2 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 44px; line-height: 1.05; text-transform: uppercase">Kit presse</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #C9D3D8">Tout ce qu'il faut pour écrire sur Splendide Compétition, sans attendre notre réponse.</p>
+<span style="font-size: 16px; color: #FFFFFF"><strong>Contact presse :</strong> [Nom] · [e-mail] · +225 05 03 61 37 67</span>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+<sc-for list="{{ kit }}" as="k" hint-placeholder-count="5">
+<li style="border-bottom: 1px solid #152A35"><a href="#" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; color: #FFFFFF; text-decoration: none; min-height: 44px"><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 17px">{{ k.t }}</strong><span style="font-size: 14px; color: #C9D3D8">{{ k.f }}</span></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF4DA6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg></a></li>
+</sc-for>
+</ul>
+</div>
+</section>
+
+<dc-import name="Footer" hint-size="100%,560px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      news: [1, 2, 3].map(() => ({ t: '[Titre de l’actualité]', d: '[Date]' })),
+      tv: ['Life TV', 'Life Radio', 'RTI', 'AfrikMag'].map(m => ({ m })),
+      gal: [1, 2, 3, 4, 5, 6, 7, 8],
+      kit: [
+        { t: 'Communiqué de presse 2026', f: 'PDF' },
+        { t: 'Logos Splendide et Gouli & Co', f: 'ZIP · SVG et PNG' },
+        { t: 'Photos haute définition', f: 'ZIP · [nombre] photos' },
+        { t: 'Chiffres clés 2025', f: 'PDF · sources incluses' },
+        { t: 'Biographies des fondateurs', f: 'PDF' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

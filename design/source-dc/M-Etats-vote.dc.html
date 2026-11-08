@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>États du vote et messages d'erreur</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#fff}
+*{box-sizing:border-box}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1700px; background: #FFFFFF; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #111111; padding: 24px 16px; display: flex; flex-direction: column; gap: 28px">
+<h1 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 30px; text-transform: uppercase">États du bouton Voter</h1>
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{ states }}" as="s" hint-placeholder-count="7">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #5B6B73">{{ s.k }}</span>
+<button type="button" disabled="{{ s.dis }}" style="{{ s.style }}"><sc-if value="{{ s.spin }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9" opacity="1"/></svg></sc-if><sc-if value="{{ s.check }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></sc-if>{{ s.l }}</button>
+<sc-if value="{{ s.hasSub }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #3A474E; text-align: center">{{ s.sub }}</span></sc-if>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #5B6B73">Code faux · secousse 200 ms</span>
+<div role="group" aria-label="Code erroné" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ digits }}" as="d" hint-placeholder-count="6"><span style="height: 56px; display: flex; align-items: center; justify-content: center; border: 2px solid #B3261E; background: #FCEBEA; border-radius: 8px; font-size: 24px; font-weight: 700">{{ d }}</span></sc-for>
+</div>
+<span role="alert" style="font-size: 15px; font-weight: 600; color: #B3261E">Ce code n'est pas le bon. Il te reste 2 essais.</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #5B6B73">Hors ligne</span>
+<div role="alert" style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 8px; background: #B3261E; color: #FFFFFF"><strong style="font-size: 16px">Connexion perdue. Ton vote n'est pas encore enregistré.</strong><button type="button" style="align-self: flex-start; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 2px solid #FFFFFF; background: transparent; color: #FFFFFF; font-weight: 700; font-size: 15px">Réessayer</button></div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #5B6B73">Messages du parcours</span>
+<sc-for list="{{ msgs }}" as="m" hint-placeholder-count="6">
+<div style="display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 8px; {{ m.box }}">
+<svg style="flex: none; margin-top: 1px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.85">{{ m.k }}</span><span style="font-size: 15px; line-height: 1.45">{{ m.t }}</span></span>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 16px; background: #F0FAF5; border-radius: 8px; color: #0B4F30">
+<strong style="font-size: 16px">Session active (30 jours)</strong>
+<span style="font-size: 15px; line-height: 1.5">Numéro déjà vérifié : les étapes numéro et code sautent. Un appui sur Voter suffit.</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1700}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const base = 'width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; border-radius: 999px; font-weight: 700; font-size: 17px; border: 0; ';
+    const st = [
+      { k: 'Repos', l: 'VOTER POUR SADIA', style: base + 'background: #E6007E; color: #FFFFFF' },
+      { k: 'Appui / survol', l: 'VOTER POUR SADIA', style: base + 'background: #C20068; color: #FFFFFF' },
+      { k: 'Chargement', l: 'Vote en cours…', spin: true, dis: true, style: base + 'background: #E6007E; color: #FFFFFF; opacity: 0.85' },
+      { k: 'Succès · 1,5 s', l: 'Vote enregistré', check: true, style: base + 'background: #0E7C4A; color: #FFFFFF' },
+      { k: 'Déjà voté aujourd’hui', l: 'Tu as déjà voté aujourd’hui', dis: true, sub: 'Reviens demain à 00 h 00. En attendant, partage !', style: base + 'background: #F0FAF5; color: #0E7C4A' },
+      { k: 'Pas encore ouvert', l: 'Les votes ouvrent le [date]', dis: true, style: base + 'background: #F5F7F8; color: #3A474E' },
+      { k: 'Votes clos', l: 'Votes clos', dis: true, sub: 'Résultats le [date]', style: base + 'background: #F5F7F8; color: #3A474E' },
+      { k: 'Candidate retirée', l: 'Ne participe plus à la finale', dis: true, style: base + 'background: #FFFFFF; color: #3A474E; border: 2px dashed #C9D3D8' }
+    ].map(s => ({ ...s, dis: !!s.dis, spin: !!s.spin, check: !!s.check, hasSub: !!s.sub }));
+    const warn = 'background: #FFF4E5; color: #6B3A00', err = 'background: #FCEBEA; color: #8A1C15', info = 'background: #F5F7F8; color: #3A474E';
+    return {
+      states: st,
+      digits: ['4', '8', '1', '2', '0', '9'],
+      msgs: [
+        { k: 'Numéro incomplet', t: 'Ce numéro ne semble pas complet.', box: err },
+        { k: 'Indicatif non autorisé', t: 'Les votes sont ouverts aux numéros de Côte d’Ivoire et de la diaspora.', box: warn },
+        { k: 'Code expiré', t: 'Ce code a expiré. On t’en envoie un nouveau.', box: info },
+        { k: 'Déjà voté dans la catégorie', t: 'Tu as déjà voté pour une Autodidacte aujourd’hui. Reviens demain !', box: info },
+        { k: 'Votes fermés pendant le parcours', t: 'Les votes viennent de fermer. Merci d’avoir participé !', box: info },
+        { k: 'Trop de demandes', t: 'Trop de demandes depuis cette connexion. Réessaie dans quelques minutes.', box: warn },
+        { k: 'Service indisponible', t: 'On rencontre un souci technique. Réessaie dans 2 minutes.', box: err }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

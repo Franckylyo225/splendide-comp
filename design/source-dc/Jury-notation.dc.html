@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Jury — fiche de notation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F5F7F8}
+*{box-sizing:border-box}
+a{color:#C20068}
+button,textarea{font-family:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:2px solid #C20068;outline-offset:2px}
+</style>
+</helmet>
+<div style="position: relative; background: #F5F7F8; min-height: 2400px; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #111111">
+<header style="background: #0B1A22; color: #FFFFFF">
+<div style="max-width: 1120px; margin: 0 auto; padding: 0 24px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+<a href="Jury-liste.dc.html" style="display: inline-flex; align-items: center; gap: 8px; color: #FFFFFF; font-weight: 600; text-decoration: none; min-height: 44px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Liste des finalistes</a>
+<div style="display: flex; align-items: center; gap: 8px">
+<button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #2A4250; background: transparent; color: #FFFFFF; font-weight: 600">‹ Précédente</button>
+<span style="font-size: 15px; color: #C9D3D8; padding: 0 8px">5 / 10</span>
+<button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #2A4250; background: transparent; color: #FFFFFF; font-weight: 600">Suivante ›</button>
+</div>
+</div>
+</header>
+
+<main style="max-width: 1120px; margin: 0 auto; padding: 32px 24px 160px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+<div style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 700; color: #9E0055; text-transform: uppercase; letter-spacing: 1px">Autodidacte · Abidjan</span>
+<h1 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 48px; line-height: 1; text-transform: uppercase">[Prénom Nom]</h1>
+<span style="font-size: 15px; color: #5B6B73">Finaliste n° 05 · [Activité]</span>
+</div>
+<button type="button" aria-label="Lire la vidéo de vente" style="position: relative; aspect-ratio: 16 / 9; width: 100%; border: 0; border-radius: 12px; background: #0B1A22; display: flex; align-items: center; justify-content: center; padding: 0">
+<span style="width: 80px; height: 80px; border-radius: 999px; background: #E6007E; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span>
+<span style="position: absolute; left: 12px; bottom: 12px; right: 12px; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.2)"><span style="display: block; width: 38%; height: 100%; border-radius: 999px; background: #FF4DA6"></span></span>
+<span style="position: absolute; right: 12px; top: 12px; background: rgba(255,255,255,0.14); color: #FFFFFF; border-radius: 6px; padding: 4px 8px; font-size: 13px; font-weight: 600">Reprise à 1:08</span>
+</button>
+<label style="display: flex; flex-direction: column; gap: 8px; padding: 20px; background: #FFFFFF; border-radius: 12px; font-size: 16px; font-weight: 700">Commentaire global (facultatif)<textarea rows="4" placeholder="Votre impression d'ensemble…" style="padding: 12px 14px; border: 2px solid #E6EAEC; border-radius: 8px; font-size: 16px; font-weight: 400; resize: vertical"></textarea></label>
+</div>
+
+<div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 0 4px">
+<strong style="font-size: 18px">Grille de notation</strong>
+<span style="font-size: 15px; color: #3A474E">{{ filled }} / 6 critères · total {{ total }} / 20</span>
+</div>
+<sc-for list="{{ crit }}" as="c" hint-placeholder-count="6">
+<fieldset style="margin: 0; border: 0; padding: 20px; background: #FFFFFF; border-radius: 12px; display: flex; flex-direction: column; gap: 12px">
+<legend style="float: left; width: 100%; padding: 0; display: flex; justify-content: space-between; gap: 12px; font-size: 17px; font-weight: 700"><span>{{ c.nom }}</span><span style="font-size: 14px; font-weight: 600; color: #5B6B73">Coefficient {{ c.poids }}</span></legend>
+<span style="font-size: 15px; color: #3A474E">{{ c.aide }}</span>
+<div role="radiogroup" aria-label="{{ c.nom }}, note sur 10" style="display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{ c.opts }}" as="o" hint-placeholder-count="11"><button type="button" role="radio" aria-checked="{{ o.on }}" onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.v }}</button></sc-for>
+</div>
+<details style="font-size: 15px"><summary style="color: #C20068; font-weight: 600; min-height: 32px; display: flex; align-items: center; cursor: pointer">Ajouter un commentaire</summary><textarea rows="2" style="margin-top: 8px; width: 100%; padding: 10px 12px; border: 2px solid #E6EAEC; border-radius: 8px; font-size: 15px"></textarea></details>
+</fieldset>
+</sc-for>
+</div>
+</main>
+
+<div style="position: sticky; bottom: 0; background: #FFFFFF; border-top: 1px solid #E6EAEC; box-shadow: 0 -6px 20px rgba(0,0,0,0.06)">
+<div style="max-width: 1120px; margin: 0 auto; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap">
+<sc-if value="{{ notDone }}" hint-placeholder-val="{{ true }}">
+<span style="display: inline-flex; align-items: center; gap: 8px; font-size: 15px; color: #3A474E"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E7C4A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Brouillon enregistré automatiquement à 21:42</span>
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<button type="button" style="min-height: 52px; padding: 0 22px; border-radius: 999px; border: 2px solid #111111; background: #FFFFFF; font-weight: 700; font-size: 16px">Enregistrer le brouillon</button>
+<button type="button" onClick="{{ ask }}" disabled="{{ cannot }}" aria-describedby="hint-valider" style="{{ validStyle }}">Valider définitivement</button>
+</div>
+<sc-if value="{{ cannot }}" hint-placeholder-val="{{ true }}"><span id="hint-valider" style="width: 100%; text-align: right; font-size: 14px; color: #5B6B73">Renseignez les 6 critères pour valider.</span></sc-if>
+</sc-if>
+<sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+<span role="status" style="display: inline-flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; color: #0E7C4A"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Notes validées le 7 nov. à 21:45 · lecture seule</span>
+<a href="Jury-liste.dc.html" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 22px; border-radius: 999px; background: #E6007E; color: #FFFFFF; font-weight: 700; font-size: 16px; text-decoration: none">Finaliste suivante</a>
+</sc-if>
+</div>
+</div>
+
+<sc-if value="{{ modal }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(11,26,34,0.72); display: flex; justify-content: center; align-items: flex-start; padding: 240px 24px">
+<div role="alertdialog" aria-modal="true" aria-labelledby="conf-t" style="width: 100%; max-width: 480px; background: #FFFFFF; border-radius: 12px; padding: 32px; display: flex; flex-direction: column; gap: 18px; box-shadow: 0 24px 64px rgba(0,0,0,0.25)">
+<span style="width: 52px; height: 52px; border-radius: 999px; background: #FFF4E5; color: #6B3A00; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg></span>
+<h2 id="conf-t" style="margin: 0; font-size: 24px">Valider définitivement ?</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.55; color: #3A474E">Vos notes pour cette finaliste seront définitives. Vous ne pourrez plus les modifier.</p>
+<div style="display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap">
+<button type="button" onClick="{{ cancel }}" style="min-height: 52px; padding: 0 22px; border-radius: 999px; border: 2px solid #E6EAEC; background: #FFFFFF; font-weight: 700; font-size: 16px">Annuler</button>
+<button type="button" onClick="{{ confirm }}" style="min-height: 52px; padding: 0 22px; border-radius: 999px; border: 0; background: #0B1A22; color: #FFFFFF; font-weight: 700; font-size: 16px">Je valide</button>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2400}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { n: [7, 8, 6, 5, null, null], modal: false, done: false }; }
+  renderVals() {
+    const C = [
+      ['Présentation du produit', 4, 'Le produit est montré, décrit, son usage est clair.'],
+      ['Argumentaire commercial', 5, 'Bénéfices, prix, objections anticipées.'],
+      ['Force de persuasion', 4, 'Conviction, posture, regard, énergie.'],
+      ['Créativité de la vidéo', 3, 'Idée, mise en scène, originalité avec peu de moyens.'],
+      ['Appel à l’action', 2, 'On sait quoi faire pour acheter.'],
+      ['Qualité de l’expression', 2, 'Clarté du propos, maîtrise du temps imparti.']
+    ];
+    const { n, done } = this.state;
+    const lock = done;
+    const crit = C.map(([nom, poids, aide], i) => ({
+      nom, poids, aide,
+      opts: Array.from({ length: 11 }, (_, v) => {
+        const on = n[i] === v;
+        return { v, on, pick: () => { if (lock) return; const m = n.slice(); m[i] = v; this.setState({ n: m }); },
+          style: 'min-height: 44px; padding: 0; border-radius: 8px; font-size: 15px; font-weight: 700; ' + (on ? 'background: #111111; color: #FFFFFF; border: 2px solid #111111' : 'background: #FFFFFF; color: #111111; border: 2px solid #E6EAEC') + (lock && !on ? '; opacity: 0.5' : '') };
+      })
+    }));
+    const filled = n.filter(x => x !== null).length;
+    const total = C.reduce((s, c, i) => s + (n[i] === null ? 0 : (n[i] / 10) * c[1]), 0);
+    const cannot = filled < 6;
+    return {
+      crit, filled, total: total.toFixed(1).replace('.', ','),
+      cannot, notDone: !done, done,
+      validStyle: 'min-height: 52px; padding: 0 22px; border-radius: 999px; border: 0; font-weight: 700; font-size: 16px; ' + (cannot ? 'background: #E6EAEC; color: #5B6B73' : 'background: #0B1A22; color: #FFFFFF'),
+      modal: this.state.modal,
+      ask: () => { if (!cannot) this.setState({ modal: true }); },
+      cancel: () => this.setState({ modal: false }),
+      confirm: () => this.setState({ modal: false, done: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

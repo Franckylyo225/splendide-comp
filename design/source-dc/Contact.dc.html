@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Contact — Splendide Compétition</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#fff}
+*{box-sizing:border-box}
+a{color:#C20068}a:hover{color:#9E0055}
+button{font-family:inherit;cursor:pointer}
+input,textarea{font-family:inherit}
+:focus-visible{outline:2px solid #C20068;outline-offset:2px}
+details summary{cursor:pointer}
+</style>
+</helmet>
+<div style="background: #FFFFFF; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #111111">
+<dc-import name="Header" active="autre" show-vote="{{ true }}" hint-size="100%,116px"></dc-import>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 72px 24px 40px; display: flex; flex-direction: column; gap: 24px">
+<h1 style="margin: 0; font-family: Anton, Impact, 'Arial Narrow', sans-serif; font-weight: 400; font-size: 72px; line-height: 1; text-transform: uppercase">Écris-nous</h1>
+<p style="margin: 0; font-size: 19px; color: #3A474E">Le plus rapide : WhatsApp. Choisis d'abord ce qui t'amène.</p>
+<div role="group" aria-label="Motif du contact" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px">
+<sc-for list="{{ motifs }}" as="m" hint-placeholder-count="4">
+<button type="button" aria-pressed="{{ m.on }}" onClick="{{ m.pick }}" style="{{ m.style }}"><strong style="font-size: 18px">{{ m.t }}</strong><span style="font-size: 15px; font-weight: 400; line-height: 1.4">{{ m.d }}</span></button>
+</sc-for>
+</div>
+</section>
+
+<sc-if value="{{ isVote }}" hint-placeholder-val="{{ true }}">
+<section style="max-width: 1248px; margin: 0 auto; padding: 16px 24px 0">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 32px; padding: 40px; background: #FDE7F2; border-radius: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0 0 12px; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 36px; text-transform: uppercase">J'ai un problème pour voter</h2>
+<details open style="border-bottom: 1px solid #F1C3D9; padding: 14px 0"><summary style="font-size: 17px; font-weight: 700; min-height: 32px">Je n'ai pas reçu le code</summary><p style="margin: 10px 0 0; font-size: 16px; line-height: 1.55; color: #3A474E">Attends 30 secondes, puis appuie sur « Recevoir par SMS ». Vérifie aussi que ton numéro est bien écrit.</p></details>
+<details style="border-bottom: 1px solid #F1C3D9; padding: 14px 0"><summary style="font-size: 17px; font-weight: 700; min-height: 32px">Mon numéro n'est pas ivoirien</summary></details>
+<details style="border-bottom: 1px solid #F1C3D9; padding: 14px 0"><summary style="font-size: 17px; font-weight: 700; min-height: 32px">Le bouton dit « déjà voté »</summary></details>
+<details style="border-bottom: 1px solid #F1C3D9; padding: 14px 0"><summary style="font-size: 17px; font-weight: 700; min-height: 32px">Le vote est-il payant ?</summary></details>
+</div>
+<div style="display: flex; flex-direction: column; gap: 16px; justify-content: center; align-items: flex-start">
+<strong style="font-size: 20px">Toujours bloqué(e) ?</strong>
+<span style="font-size: 17px; line-height: 1.5; color: #3A474E">Envoie-nous une capture d'écran sur WhatsApp. On te répond pendant toute la finale.</span>
+<a href="https://wa.me/2250503613767" style="display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 28px; border-radius: 999px; background: #25D366; color: #111111; font-weight: 700; font-size: 18px; text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>Écrire au support</a>
+</div>
+</div>
+</section>
+</sc-if>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 64px 24px 96px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 48px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 28px">
+<a href="https://wa.me/2250503613767" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 32px; border-radius: 999px; background: #25D366; color: #111111; font-weight: 700; font-size: 19px; text-decoration: none"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>+225 05 03 61 37 67</a>
+<span style="display: inline-flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C20068" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>+225 01 71 79 14 75</span>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 24px; background: #F5F7F8; border-radius: 8px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C20068" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><strong style="font-size: 17px">Abidjan Yopougon</strong><span style="font-size: 15px; color: #3A474E">Ananeraie Antenne</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 24px; background: #F5F7F8; border-radius: 8px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C20068" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><strong style="font-size: 17px">Gagnoa</strong><span style="font-size: 15px; color: #3A474E">Hévéa 3, carrefour Onybabré</span></div>
+</div>
+<a href="https://goulico.ci" style="font-weight: 700; font-size: 16px">goulico.ci</a>
+</div>
+<form style="display: flex; flex-direction: column; gap: 18px; padding: 36px; border: 1px solid #E6EAEC; border-radius: 12px">
+<strong style="font-size: 20px">Ou laisse-nous un message</strong>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600">Ton nom<input type="text" style="min-height: 52px; padding: 0 14px; border: 2px solid #E6EAEC; border-radius: 8px; font-size: 17px"></label>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px"><legend style="font-size: 15px; font-weight: 600; padding: 0; margin-bottom: 8px">On te répond par</legend>
+<div style="display: flex; gap: 16px; flex-wrap: wrap">
+<label style="display: inline-flex; align-items: center; gap: 8px; font-size: 16px; min-height: 44px"><input type="radio" name="canal" checked style="width: 20px; height: 20px; accent-color: #C20068">WhatsApp</label>
+<label style="display: inline-flex; align-items: center; gap: 8px; font-size: 16px; min-height: 44px"><input type="radio" name="canal" style="width: 20px; height: 20px; accent-color: #C20068">Appel</label>
+<label style="display: inline-flex; align-items: center; gap: 8px; font-size: 16px; min-height: 44px"><input type="radio" name="canal" style="width: 20px; height: 20px; accent-color: #C20068">E-mail</label>
+</div></fieldset>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600">Numéro ou e-mail<input type="text" style="min-height: 52px; padding: 0 14px; border: 2px solid #E6EAEC; border-radius: 8px; font-size: 17px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600">Message<textarea rows="4" style="padding: 12px 14px; border: 2px solid #E6EAEC; border-radius: 8px; font-size: 17px; resize: vertical"></textarea></label>
+<button type="button" style="min-height: 56px; border: 0; border-radius: 999px; background: #E6007E; color: #FFFFFF; font-weight: 700; font-size: 18px">Envoyer</button>
+</form>
+</section>
+
+<dc-import name="Footer" hint-size="100%,560px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2400}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { m: 'vote' }; }
+  renderVals() {
+    const cur = this.state.m;
+    const list = [
+      ['vote', 'Problème pour voter', 'Code non reçu, bouton bloqué…'],
+      ['candidate', 'Je veux participer', 'Inscription, conditions, dates'],
+      ['partenaire', 'Je suis une entreprise', 'Partenariat, sponsoring'],
+      ['presse', 'Je suis journaliste', 'Interviews, kit presse']
+    ];
+    return {
+      isVote: cur === 'vote',
+      motifs: list.map(([k, t, d]) => ({ t, d, on: k === cur, pick: () => this.setState({ m: k }),
+        style: 'display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; padding: 20px 22px; min-height: 96px; border-radius: 12px; ' + (k === cur ? 'border: 2px solid #E6007E; background: #FDE7F2; color: #111111' : 'border: 2px solid #E6EAEC; background: #FFFFFF; color: #111111') }))
+    };
+  }
+}
+</script>
+</body>
+</html>

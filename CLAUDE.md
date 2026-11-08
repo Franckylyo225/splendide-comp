@@ -1,0 +1,49 @@
+# Splendide Compétition — instructions de dépôt
+
+Site de **Splendide Compétition**, la compétition commerciale féminine portée par **Gouli & Co** (Côte d'Ivoire). Le cœur du site est la **finale digitale** : une fiche par finaliste, sa vidéo de vente, et un vote gratuit vérifié par un code reçu sur WhatsApp.
+
+## À lire avant de coder
+
+| Besoin | Fichier |
+| --- | --- |
+| Règles métier, parcours, microcopie, conformité | `docs/DESIGN_BRIEF.md` — **source de vérité fonctionnelle** |
+| Architecture technique, adaptateurs, chemin du vote | `docs/ARCHITECTURE.md` |
+| Lots, calendrier, jalons, périmètre | `docs/PLAN_DEV.md` |
+| Tables, champs, contraintes PostgreSQL | `docs/data-model.md` |
+| Arborescence et routes | `docs/sitemap.mmd` |
+| **Tout ce qui concerne l'interface** | `design/CLAUDE.md`, puis `design/docs/SCREENS.md` et `design/docs/COMPONENTS.md` |
+
+`design/` est le dossier du designer, en **lecture seule** : captures, HTML rendu, sources de maquette, tokens, polices, logos. On n'y écrit pas.
+
+## Règles du dépôt
+
+- **Français partout** : code, commentaires, messages de commit, noms de tables et d'énumérations. Tutoiement pour le grand public et les candidates, vouvoiement pour les partenaires, le jury et le back-office.
+- **Rien de métier en dur.** Zones, catégories, prix, pondérations, règles de vote, textes de phase : en base. Un `[date]` ou `[Montant]` de maquette est une donnée, et un champ vide masque son bloc.
+- **Aucun appel externe hors de `src/lib/adapters/`.** Vérifié par `pnpm verif-adapters`. C'est ce qui permet de tout faire tourner en local sans aucun compte.
+- **Le métier n'importe jamais React.** Dépendances : `app → modules → db/lib`. `ui` ne connaît pas `db`.
+- **L'unicité du vote est garantie par la base**, par un index unique partiel, jamais par du code applicatif. Les votes ne sont jamais supprimés, seulement invalidés avec motif. Le journal d'audit est en ajout seul, chaîné par hachage.
+- **Le vote fonctionne sans JavaScript.** Le bouton Voter est un lien vers une page de saisie, que le script transforme en modale.
+- **Un écran n'est fini qu'à 360 px.** Les maquettes sont à 1440 px ; la recette mobile fait partie de l'étape.
+- **Accessibilité AA** : vrais `<button>`, `<a>`, `<label>`, cibles ≥ 44 px (48 px sur les pages candidates), focus visible, icône toujours accompagnée d'un mot, jamais de texte courant sous 16 px.
+- Les couleurs et les tailles viennent des tokens (`design/tokens/`). Ne jamais écrire un hex en dur dans un composant.
+
+## Commandes
+
+```bash
+pnpm dev            # développement, http://localhost:3000
+pnpm verif          # typecheck + lint + tests + règle des adaptateurs
+pnpm test           # tests de domaine (Vitest)
+pnpm e2e            # parcours (Playwright, mobile + ordinateur)
+pnpm build          # production
+pnpm budget         # budget de performance par route, échoue si dépassé
+pnpm db:migrate     # migrations SQL
+pnpm db:seed        # jeu de données de développement
+pnpm verif-audit    # vérifie la chaîne de hachage du journal d'audit
+```
+
+## État d'avancement
+
+- **Lot 0 — socle : fait.** Next 15.5 + TypeScript strict, Tailwind 3 branché sur le preset du design, polices Anton et Inter servies localement, PostgreSQL 16 local, Vitest, Playwright, budget de performance, règle des adaptateurs. Page vivante du design system : `/socle`.
+- **Lot 1 — modèle de données et socle métier** : à faire. Voir `docs/PLAN_DEV.md`.
+
+Next.js reste en **15.5.x** pendant toute la préparation de la finale : la version 16 renomme `middleware.ts` en `proxy.ts` et remplace `unstable_cache` par `use cache`, deux API sur lesquelles repose la stratégie de cache. Migration prévue après la finale, avec le codemod officiel.

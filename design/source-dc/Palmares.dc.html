@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Palmarès — Splendide Compétition</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#fff}
+*{box-sizing:border-box}
+a{color:#C20068}a:hover{color:#9E0055}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid #C20068;outline-offset:2px}
+</style>
+</helmet>
+<div style="background: #FFFFFF; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #111111">
+<dc-import name="Header" active="palmares" show-vote="{{ true }}" hint-size="100%,116px"></dc-import>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 72px 24px 40px; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #C20068">Palmarès</span>
+<h1 style="margin: 0; font-family: Anton, Impact, 'Arial Narrow', sans-serif; font-weight: 400; font-size: 72px; line-height: 1; text-transform: uppercase">Elles ont gagné</h1>
+<p style="margin: 0; font-size: 18px; color: #3A474E; max-width: 560px">Des prix réels, remis devant tout le monde. Voici les lauréates, édition par édition.</p>
+</div>
+<div role="tablist" aria-label="Choisir une édition" style="display: flex; gap: 4px; padding: 4px; background: #F5F7F8; border-radius: 999px">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2">
+<button type="button" role="tab" aria-selected="{{ t.on }}" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button>
+</sc-for>
+</div>
+</section>
+
+<sc-if value="{{ is2026 }}" hint-placeholder-val="{{ false }}">
+<section style="max-width: 1248px; margin: 0 auto; padding: 0 24px 96px">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 96px 24px; background: #FDE7F2; border-radius: 12px; text-align: center">
+<span style="font-family: Anton, Impact, sans-serif; font-size: 48px; text-transform: uppercase">Résultats 2026 le [date]</span>
+<p style="margin: 0; font-size: 18px; color: #3A474E">La finale digitale est en cours. Ton vote compte pour 30 % du classement.</p>
+<a href="Finalistes.dc.html" style="display: inline-flex; align-items: center; min-height: 56px; padding: 0 32px; border-radius: 999px; background: #E6007E; color: #FFFFFF; font-weight: 700; font-size: 18px; text-decoration: none">Voter pour les finalistes</a>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{ is2025 }}" hint-placeholder-val="{{ true }}">
+<section style="max-width: 1248px; margin: 0 auto; padding: 0 24px; display: flex; flex-direction: column; gap: 20px">
+<sc-for list="{{ winners }}" as="w" hint-placeholder-count="2">
+<article style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 0; border: 1px solid #E6EAEC; border-radius: 12px; overflow: hidden">
+<div style="min-height: 380px; background: repeating-linear-gradient(135deg, #F7E3EC 0 14px, #F1D3E0 14px 28px); display: flex; align-items: flex-end; padding: 16px"><span style="background: rgba(255,255,255,0.92); border-radius: 6px; padding: 6px 10px; font-size: 13px; font-weight: 600; color: #3A474E">PHOTO — remise du chèque, toge noire et écharpe rose</span></div>
+<div style="display: flex; flex-direction: column; gap: 14px; padding: 40px; justify-content: center">
+<span style="display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #C20068"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/><path d="M12 15v7"/></svg>{{ w.prize }}</span>
+<span style="font-family: Anton, Impact, sans-serif; font-size: 56px; line-height: 1">{{ w.amount }}</span>
+<strong style="font-size: 24px">[Nom de la lauréate]</strong>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><span style="padding: 4px 12px; border-radius: 999px; background: #FDE7F2; color: #9E0055; font-size: 14px; font-weight: 700">{{ w.cat }}</span><span style="padding: 3px 12px; border-radius: 999px; border: 1px solid #C9D3D8; font-size: 14px; font-weight: 600; color: #3A474E">[Zone]</span></div>
+<p style="margin: 0; font-size: 17px; line-height: 1.55; color: #3A474E">[Profil en une ligne : ce qu'elle vend et où.]</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-top: 14px; border-top: 1px solid #E6EAEC">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #5B6B73">Chiffre d'affaires en compétition</span><strong style="font-size: 18px">[Montant] FCFA</strong></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #5B6B73">Niveau d'études</span><strong style="font-size: 18px">[Niveau]</strong></span>
+</div>
+<span style="font-size: 13px; color: #5B6B73">Chiffre d'affaires et niveau d'études publiés avec son accord écrit.</span>
+</div>
+</article>
+</sc-for>
+</section>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 72px 24px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 32px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 40px; text-transform: uppercase">Autres récompenses 2025</h2>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+<sc-for list="{{ awards }}" as="a" hint-placeholder-count="6">
+<li style="display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid #E6EAEC; font-size: 17px"><span style="font-weight: 600">{{ a.name }}</span><span style="color: #3A474E; text-align: right">{{ a.who }}</span></li>
+</sc-for>
+</ul>
+</div>
+<div style="display: flex; flex-direction: column; gap: 16px; padding: 40px; background: #0B1A22; color: #FFFFFF; border-radius: 12px">
+<span style="font-size: 14px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #FF4DA6">Total distribué en 2025</span>
+<span style="font-family: Anton, Impact, sans-serif; font-size: 64px; line-height: 1">3,5 M+ FCFA</span>
+<span style="font-size: 17px; color: #C9D3D8">de récompenses</span>
+<div style="height: 1px; background: #152A35"></div>
+<span style="font-family: Anton, Impact, sans-serif; font-size: 44px; line-height: 1">7 M FCFA</span>
+<span style="font-size: 17px; color: #C9D3D8">de financement de l'Agence Emploi Jeunes pour 7 finalistes</span>
+</div>
+</section>
+</sc-if>
+
+<section style="max-width: 1248px; margin: 0 auto; padding: 56px 24px 96px">
+<a href="Edition-2026.dc.html" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 24px 28px; border: 1px solid #E6EAEC; border-radius: 12px; text-decoration: none; color: #111111">
+<span style="display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 18px">Comment le classement est calculé</strong><span style="font-size: 15px; color: #5B6B73">Jury, vote du public et ventes réelles, normalisés par catégorie.</span></span>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C20068" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+</a>
+</section>
+
+<dc-import name="Footer" hint-size="100%,560px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2800}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { ed: '2025' }; }
+  renderVals() {
+    const ed = this.state.ed;
+    const st = (on) => 'min-height: 48px; padding: 0 28px; border: 0; border-radius: 999px; font-size: 17px; font-weight: 700; ' + (on ? 'background: #111111; color: #FFFFFF' : 'background: transparent; color: #111111');
+    return {
+      tabs: ['2025', '2026'].map(k => ({ label: 'Édition ' + k, on: k === ed, style: st(k === ed), pick: () => this.setState({ ed: k }) })),
+      is2025: ed === '2025', is2026: ed === '2026',
+      winners: [
+        { prize: 'Meilleure Splendide Autodidacte', amount: '1 000 000 FCFA', cat: 'Autodidacte' },
+        { prize: 'Meilleure Splendide Diplômée', amount: '1 000 000 FCFA', cat: 'Diplômée' }
+      ],
+      awards: [
+        { name: 'Coup de cœur du digital', who: '[Lauréate] · [montant]' },
+        { name: 'Prix de la bonne attitude', who: '[Lauréate] · [montant]' },
+        { name: 'Prime de participation', who: 'Chaque finaliste · [montant]' },
+        { name: 'Lots des sponsors', who: '[Détail des lots]' },
+        { name: 'Mission ADN Consulting', who: '[Lauréate]' },
+        { name: 'Offre d’emploi de la mentor', who: '[Lauréate]' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

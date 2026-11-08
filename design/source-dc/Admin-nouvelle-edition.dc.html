@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Back-office — lancer une nouvelle édition</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F5F7F8}
+*{box-sizing:border-box}
+a{color:#C20068}
+button,input,select,textarea{font-family:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:2px solid #C20068;outline-offset:2px}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 2100px; background: #F5F7F8; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #111111">
+<div style="flex: 1 1 248px; max-width: 100%; background: #0B1A22"><dc-import name="AdminNav" active="editions" hint-size="100%,1000px"></dc-import></div>
+<main style="flex: 999 1 560px; min-width: 0; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 4px"><a href="Admin-editions.dc.html" style="font-size: 14px; color: #5B6B73">Éditions /</a><h1 style="margin: 0; font-size: 28px">Nouvelle édition · 2027</h1></div>
+<span style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 8px; background: #F5F7F8; border: 1px solid #E6EAEC; font-size: 14px; font-weight: 600; color: #3A474E"><span style="width: 8px; height: 8px; border-radius: 999px; background: #5B6B73"></span>Brouillon · invisible du public · enregistré à 20:41</span>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<nav aria-label="Étapes de configuration" style="flex: 1 1 260px; max-width: 100%; padding: 12px; background: #FFFFFF; border-radius: 12px; display: flex; flex-direction: column; gap: 2px">
+<sc-for list="{{ nav }}" as="s" hint-placeholder-count="11">
+<button type="button" onClick="{{ s.go }}" aria-current="{{ s.cur }}" style="{{ s.style }}"><span style="width: 28px; height: 28px; flex: none; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; {{ s.dot }}">{{ s.mark }}</span><span style="display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left"><span style="font-size: 15px; font-weight: 600">{{ s.t }}</span><span style="font-size: 12px; color: #5B6B73">{{ s.hint }}</span></span></button>
+</sc-for>
+</nav>
+
+<section style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="padding: 28px; background: #FFFFFF; border-radius: 12px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #C20068">Étape {{ stepN }} sur 11</span>
+<h2 style="margin: 0; font-size: 24px">{{ cur.t }}</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3A474E">{{ cur.intro }}</p>
+</div>
+
+<sc-if value="{{ isStart }}" hint-placeholder-val="{{ false }}">
+<div role="radiogroup" aria-label="Point de départ" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px">
+<button type="button" role="radio" aria-checked="true" style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 20px; border-radius: 12px; border: 2px solid #E6007E; background: #FDE7F2; text-align: left"><strong style="font-size: 17px">Dupliquer l'édition 2026</strong><span style="font-size: 14px; line-height: 1.5; color: #3A474E">Copie : zones, catégories, prix, phases (sans dates), règles de vote, pondération, critères du jury, partenaires, textes. Ne copie pas : candidates, votes, notes, jurés.</span></button>
+<button type="button" role="radio" aria-checked="false" style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 20px; border-radius: 12px; border: 2px solid #E6EAEC; background: #FFFFFF; text-align: left"><strong style="font-size: 17px">Partir de zéro</strong><span style="font-size: 14px; line-height: 1.5; color: #3A474E">Édition vide avec les valeurs recommandées : 1 vote par jour et par catégorie, OTP WhatsApp, compteurs masqués, pondération 50/30/20.</span></button>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasFields }}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px">
+<sc-for list="{{ cur.fields }}" as="f" hint-placeholder-count="6">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; grid-column: {{ f.col }}">{{ f.l }}
+<sc-if value="{{ f.isInput }}" hint-placeholder-val="{{ true }}"><input type="{{ f.type }}" value="{{ f.v }}" placeholder="{{ f.ph }}" style="min-height: 46px; padding: 0 12px; border: 2px solid #E6EAEC; border-radius: 8px; font-size: 15px; font-weight: 400"></sc-if>
+<sc-if value="{{ f.isSelect }}" hint-placeholder-val="{{ false }}"><select style="min-height: 46px; padding: 0 10px; border: 2px solid #E6EAEC; border-radius: 8px; font-size: 15px; font-weight: 400; background: #FFFFFF"><sc-for list="{{ f.opts }}" as="o" hint-placeholder-count="3"><option>{{ o }}</option></sc-for></select></sc-if>
+<sc-if value="{{ f.isArea }}" hint-placeholder-val="{{ false }}"><textarea rows="3" placeholder="{{ f.ph }}" style="padding: 10px 12px; border: 2px solid #E6EAEC; border-radius: 8px; font-size: 15px; font-weight: 400; resize: vertical">{{ f.v }}</textarea></sc-if>
+<sc-if value="{{ f.hasHelp }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 400; color: #5B6B73">{{ f.help }}</span></sc-if>
+</label>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-for list="{{ cur.tables }}" as="tb" hint-placeholder-count="1">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><strong style="font-size: 16px">{{ tb.title }}</strong><span style="font-size: 13px; color: #5B6B73">{{ tb.note }}</span></div>
+<div style="overflow-x: auto; border: 1px solid #E6EAEC; border-radius: 8px">
+<table style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14px">
+<thead><tr style="background: #F5F7F8; text-align: left"><sc-for list="{{ tb.cols }}" as="c" hint-placeholder-count="4"><th scope="col" style="padding: 10px 12px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: #5B6B73">{{ c }}</th></sc-for><th scope="col" style="width: 52px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Actions</span></th></tr></thead>
+<tbody>
+<sc-for list="{{ tb.rows }}" as="r" hint-placeholder-count="3">
+<tr style="border-top: 1px solid #F0F2F3"><sc-for list="{{ r }}" as="cell" hint-placeholder-count="4"><td style="padding: 6px 8px"><input type="text" value="{{ cell }}" aria-label="{{ cell }}" style="width: 100%; min-width: 80px; min-height: 40px; padding: 0 10px; border: 1px solid transparent; border-radius: 6px; background: #FAFBFB; font-size: 14px"></td></sc-for><td style="padding: 6px 8px"><button type="button" aria-label="Retirer la ligne" style="width: 40px; height: 40px; border: 0; border-radius: 8px; background: transparent; color: #5B6B73; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<button type="button" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 2px dashed #C9D3D8; background: #FFFFFF; font-weight: 700; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>{{ tb.add }}</button>
+</div>
+</sc-for>
+
+<sc-for list="{{ cur.toggles }}" as="tg" hint-placeholder-count="2">
+<label style="display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.5; min-height: 44px"><input type="checkbox" checked="{{ tg.on }}" style="width: 20px; height: 20px; margin-top: 2px; accent-color: #C20068; flex: none"><span><strong>{{ tg.l }}</strong><br><span style="color: #5B6B73; font-size: 14px">{{ tg.d }}</span></span></label>
+</sc-for>
+
+<sc-if value="{{ isLaunch }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 10px">
+<sc-for list="{{ checks }}" as="c" hint-placeholder-count="10">
+<button type="button" onClick="{{ c.go }}" style="display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 8px; border: 1px solid #E6EAEC; background: #FFFFFF; text-align: left"><span style="width: 22px; height: 22px; flex: none; border-radius: 999px; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; background: {{ c.col }}">{{ c.i }}</span><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px">{{ c.t }}</strong><span style="font-size: 13px; color: #5B6B73">{{ c.d }}</span></span></button>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px; padding: 20px; background: #F5F7F8; border-radius: 12px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Lancement<select style="min-height: 46px; padding: 0 10px; border: 2px solid #E6EAEC; border-radius: 8px; font-size: 15px; background: #FFFFFF"><option>Programmé à l'ouverture des inscriptions</option><option>Immédiat</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Date et heure (Abidjan)<input type="text" value="[date] · 08:00" style="min-height: 46px; padding: 0 12px; border: 2px solid #E6EAEC; border-radius: 8px; font-size: 15px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Devient l'édition courante<select style="min-height: 46px; padding: 0 10px; border: 2px solid #E6EAEC; border-radius: 8px; font-size: 15px; background: #FFFFFF"><option>Après la clôture de 2026</option><option>Tout de suite (2026 passe en bandeau secondaire)</option></select></label>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 20px; border: 2px solid #0B1A22; border-radius: 12px">
+<strong style="font-size: 17px">Ce que fait le lancement</strong>
+<span style="font-size: 14px; line-height: 1.6; color: #3A474E">Publie la page /edition/2027 · passe l'accueil en « Inscriptions ouvertes » · active le lien WhatsApp d'inscription · verrouille l'année, le slug et les catégories · inscrit l'action à votre nom au journal d'audit.</span>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Tapez LANCER 2027 pour confirmer<input type="text" value="{{ txt }}" onInput="{{ onTxt }}" autocomplete="off" style="max-width: 320px; min-height: 48px; padding: 0 12px; border: 2px solid #E6EAEC; border-radius: 8px; font-size: 17px; font-weight: 700; letter-spacing: 1px"></label>
+<sc-if value="{{ launched }}" hint-placeholder-val="{{ false }}"><span role="status" style="padding: 12px 14px; border-radius: 8px; background: #F0FAF5; color: #0B4F30; font-size: 15px; font-weight: 600">Édition 2027 programmée. Elle s'ouvrira le [date] à 08:00.</span></sc-if>
+</div>
+</div>
+</sc-if>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 20px; background: #FFFFFF; border-radius: 12px">
+<button type="button" onClick="{{ prev }}" disabled="{{ isFirst }}" style="min-height: 48px; padding: 0 20px; border-radius: 999px; border: 2px solid #E6EAEC; background: #FFFFFF; font-weight: 700; font-size: 15px">Précédent</button>
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<button type="button" style="min-height: 48px; padding: 0 20px; border-radius: 999px; border: 2px solid #E6EAEC; background: #FFFFFF; font-weight: 700; font-size: 15px">Enregistrer le brouillon</button>
+<sc-if value="{{ notLast }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ next }}" style="min-height: 48px; padding: 0 22px; border-radius: 999px; border: 0; background: #0B1A22; color: #FFFFFF; font-weight: 700; font-size: 15px">Suivant : {{ nextT }}</button></sc-if>
+<sc-if value="{{ isLaunch }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ launch }}" disabled="{{ cannotLaunch }}" style="{{ launchStyle }}">Lancer l'édition 2027</button></sc-if>
+</div>
+</div>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"etape":{"editor":"int","min":1,"max":11,"default":5,"section":"Assistant"},"$preview":{"width":1440,"height":2100}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { step: (p.etape ?? 5) - 1, txt: '', launched: false }; }
+  renderVals() {
+    const F = (l, v, o = {}) => ({ l, v: v ?? '', type: o.type ?? 'text', ph: o.ph ?? '', opts: o.opts ?? [], help: o.help ?? '', hasHelp: !!o.help, col: o.wide ? '1 / -1' : 'auto', isInput: !o.opts && !o.area, isSelect: !!o.opts, isArea: !!o.area });
+    const S = [
+      { t: 'Point de départ', hint: 'Dupliquer ou partir de zéro', intro: 'Gagnez du temps : reprenez la configuration de l’année précédente, puis ajustez.' },
+      { t: 'Identité de l’édition', hint: 'Année, région, cérémonie', intro: 'Ces informations apparaissent sur la page de l’édition et dans les partages.',
+        fields: [F('Année', '2027', { type: 'number' }), F('Libellé public', 'Édition 2027'), F('Adresse de la page', '/edition/2027', { help: 'Figée au lancement.' }), F('Région à l’honneur', '', { ph: 'Ex. le Ghô' }), F('Lieu de la cérémonie', '', { ph: '[Lieu]' }), F('Date de la cérémonie', '', { ph: 'jj/mm/aaaa', help: 'Laisser vide : le site affiche « Dates à venir ».' }), F('Chapô de l’édition', '', { area: true, wide: true, ph: 'Trois lignes : ce qui change cette année.' })] },
+      { t: 'Zones', hint: 'Où se déroule la compétition', intro: 'Une candidate appartient à une seule zone. Le test d’éligibilité de la page Candidater utilise cette liste.',
+        tables: [{ title: 'Zones 2027', note: 'Au moins une zone', cols: ['Nom', 'Adresse', 'Qualifiées', 'Prospection (diplômées)', 'Ordre'], rows: [['Abidjan', 'abidjan', '40', '20', '1'], ['Le Ghô', 'le-gho', '40', '20', '2']], add: 'Ajouter une zone' }] },
+      { t: 'Catégories', hint: 'Autodidacte, Diplômée…', intro: 'Le vote et le classement se font par catégorie. Écrivez la description en mots très simples : elle s’affiche sur la page Candidater.',
+        tables: [{ title: 'Catégories 2027', note: 'Au moins une catégorie', cols: ['Code', 'Nom', 'Description simple', 'Niveau minimum', 'Finalistes'], rows: [['autodidacte', 'Autodidacte', 'Pas besoin de diplôme.', 'Aucun', '10'], ['diplomee', 'Diplômée', 'Tu as un diplôme.', '[à préciser]', '10']], add: 'Ajouter une catégorie' }] },
+      { t: 'Calendrier et phases', hint: 'Dates de chaque étape', intro: 'Une étape sans date affiche « Dates à venir ». Une étape désactivée disparaît de la frise publique.',
+        tables: [{ title: 'Étapes', note: 'Dates au fuseau d’Abidjan', cols: ['Étape', 'Début', 'Fin', 'Durée affichée', 'Catégories', 'Active'], rows: [['Inscription', '[date]', '[date]', '6 semaines', 'Toutes', 'Oui'], ['Journées Splendide', '[date]', '[date]', '2 jours', 'Toutes', 'Oui'], ['Qualification', '[date]', '[date]', 'À confirmer', 'Toutes', 'Oui'], ['Prospection', '[date]', '[date]', '25 jours', 'Toutes', 'Oui'], ['Demi-finale de vente publique', '', '', 'À confirmer', 'Toutes', 'Non'], ['Finale digitale', '[date]', '[date]', '10 jours', 'Toutes', 'Oui'], ['Cérémonie', '[date]', '', '1 soirée', 'Toutes', 'Oui']], add: 'Ajouter une étape' }] },
+      { t: 'Prix', hint: 'Montants et mode d’attribution', intro: 'Chaque prix a son mode d’attribution : score global, vote du public seul, jury seul ou décision de l’organisateur.',
+        tables: [{ title: 'Prix 2027', note: 'Montants en FCFA', cols: ['Nom', 'Montant', 'Catégorie', 'Attribution', 'Lauréates'], rows: [['Meilleure Splendide Autodidacte', '1 000 000', 'Autodidacte', 'Score global', '1'], ['Meilleure Splendide Diplômée', '1 000 000', 'Diplômée', 'Score global', '1'], ['Coup de cœur du digital', '[montant]', 'Toutes', 'Vote du public seul', '1'], ['Prix de la bonne attitude', '[montant]', 'Toutes', 'Organisateur', '1']], add: 'Ajouter un prix' }] },
+      { t: 'Vote et règlement', hint: 'Fenêtre, OTP, anti-fraude', intro: 'Ces règles sont appliquées par la base de données. Le règlement doit être publié avant l’ouverture des votes.',
+        fields: [F('Ouverture des votes', '[date] · 08:00'), F('Clôture des votes', '[date] · 23:59'), F('Votes autorisés', '', { opts: ['1 par numéro, par catégorie et par jour', '1 par numéro et par jour'] }), F('Portée', '', { opts: ['Par catégorie', 'Globale'] }), F('Envoi du code', '', { opts: ['WhatsApp, puis SMS', 'SMS seul'] }), F('Session vérifiée (jours)', '30', { type: 'number' }), F('Compteurs publics', '', { opts: ['Masqués', 'Visibles', 'Masqués le dernier jour'] }), F('Validité du code (secondes)', '300', { type: 'number' }), F('Tentatives par code', '3', { type: 'number' }), F('Codes par IP et par heure', '5', { type: 'number' }), F('Votes par IP et par jour', '', { ph: 'À fixer après le 1er jour' }), F('Budget OTP maximal (FCFA)', '', { ph: '[montant]', help: 'Alerte à 70 %, bascule WhatsApp seul au plafond.' }), F('Indicatifs autorisés', '225, 33, 1, 39, 34, 32, 49, 44, 212, 226, 223, 221, 233', { wide: true }), F('Règlement des votes', 'v1 du [date]', { help: 'Joindre le PDF validé par le juriste.' }), F('Conservation des numéros chiffrés', '6 mois après la proclamation')] },
+      { t: 'Classement et jury', hint: 'Pondération, critères, jurés', intro: 'La somme des poids doit faire 100 %. Les critères se verrouillent dès la première note.',
+        fields: [F('Poids du jury (%)', '50', { type: 'number' }), F('Poids du public (%)', '30', { type: 'number' }), F('Poids du chiffre d’affaires (%)', '20', { type: 'number' }), F('Date limite de notation', '[date] · 23:59')],
+        tables: [{ title: 'Critères du jury', note: 'Total des coefficients : 20', cols: ['Critère', 'Aide (une ligne)', 'Coefficient', 'Note max'], rows: [['Présentation du produit', 'Le produit est montré, décrit…', '4', '10'], ['Argumentaire commercial', 'Bénéfices, prix, objections', '5', '10'], ['Force de persuasion', 'Conviction, posture, énergie', '4', '10'], ['Créativité de la vidéo', 'Idée, mise en scène', '3', '10'], ['Appel à l’action', 'On sait quoi faire pour acheter', '2', '10'], ['Qualité de l’expression', 'Clarté, maîtrise du temps', '2', '10']], add: 'Ajouter un critère' },
+          { title: 'Jurés', note: 'Invités par lien magique', cols: ['Nom', 'Fonction', 'E-mail', 'Catégories', 'Publié'], rows: [['[Nom]', '[Fonction]', '[e-mail]', 'Autodidacte', 'Oui'], ['[Nom]', '[Fonction]', '[e-mail]', 'Diplômée', 'Oui']], add: 'Inviter un juré' }] },
+      { t: 'Garants et partenaires', hint: 'Parrain, mentor, sponsors', intro: 'Les partenaires sont partagés entre éditions. Choisissez leur niveau et leur rôle affiché pour 2027.',
+        tables: [{ title: 'Partenaires 2027', note: 'Ordre = ordre d’affichage', cols: ['Partenaire', 'Type', 'Niveau', 'Rôle affiché', 'Ordre'], rows: [['[Nom du parrain]', 'Personnalité', '—', 'Parrain', '1'], ['[Nom de la mentor]', 'Personnalité', '—', 'Mentor', '2'], ['Agence Emploi Jeunes', 'Institutionnel', 'Institutionnel', '', '3'], ['Life TV', 'Média', 'Média', '', '4']], add: 'Ajouter un partenaire' }] },
+      { t: 'Textes et accueil', hint: 'Ce que dit la page d’accueil', intro: 'L’accueil change selon la phase. Rédigez le titre et le bouton de chaque phase. Phrases courtes, tutoiement.',
+        tables: [{ title: 'Accueil par phase', note: '', cols: ['Phase', 'Titre', 'Sous-titre', 'Bouton'], rows: [['Inscriptions ouvertes', 'Tu sais vendre ? Gagne 1 000 000 FCFA', 'Inscription gratuite…', 'M’inscrire sur WhatsApp'], ['Compétition en cours', 'Elles vendent sur le terrain', 'Suis-les étape après étape', 'Suivre la compétition'], ['Votes ouverts', 'Quelle vendeuse remportera 1 000 000 FCFA ?', 'Vote gratuit…', 'Voter maintenant'], ['Votes clos', 'Merci pour tes votes', 'Résultats le [date]', 'Revoir les finalistes'], ['Résultats', 'Bravo à nos Splendides 2027', '', 'Voir le palmarès']], add: 'Ajouter un texte' }],
+        toggles: [{ l: 'Bandeau secondaire', d: 'Afficher une deuxième information quand deux phases se chevauchent (ex. inscriptions 2028 pendant les résultats 2027).', on: false }, { l: 'Lien d’inscription WhatsApp', d: 'wa.me/2250503613767 avec message prérempli « Je veux m’inscrire à Splendide 2027 ».', on: true }] },
+      { t: 'Vérification et lancement', hint: 'Contrôles, puis lancer', intro: 'Le lancement n’est possible que si tous les contrôles bloquants sont au vert. Cliquez sur un contrôle pour corriger.' }
+    ];
+    const step = this.state.step;
+    const done = [0, 1, 2, 3];
+    const nav = S.map((s, i) => {
+      const on = i === step, d = done.includes(i) && !on;
+      return { t: s.t, hint: s.hint, mark: d ? '✓' : String(i + 1), cur: on ? 'step' : 'false', go: () => this.setState({ step: i }),
+        dot: on ? 'background: #E6007E; color: #FFFFFF' : d ? 'background: #0E7C4A; color: #FFFFFF' : 'background: #F5F7F8; color: #5B6B73; border: 1px solid #C9D3D8',
+        style: 'display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 10px; border: 0; border-radius: 8px; color: #111111; background: ' + (on ? '#FDE7F2' : 'transparent') };
+    });
+    const cur = { fields: [], tables: [], toggles: [], ...S[step] };
+    const g = '#0E7C4A', o = '#B35C00', r = '#B3261E';
+    const checks = [
+      ['Identité complète', 'Année, adresse, région', g, '✓', 1], ['Zones', '2 zones', g, '✓', 2], ['Catégories', '2 catégories, 10 finalistes chacune', g, '✓', 3],
+      ['Dates ordonnées', 'Cérémonie sans date : « Dates à venir »', o, '!', 4], ['Prix', '2 montants à saisir', o, '!', 5],
+      ['Règlement des votes', 'PDF non joint · bloquant avant les votes', r, '×', 6], ['Pondération', '50 + 30 + 20 = 100 %', g, '✓', 7], ['Critères du jury', 'Total 20', g, '✓', 7],
+      ['Partenaires', '4 rattachés', g, '✓', 8], ['Textes d’accueil', '5 phases rédigées', g, '✓', 9]
+    ].map(c => ({ t: c[0], d: c[1], col: c[2], i: c[3], go: () => this.setState({ step: c[4] }) }));
+    const ok = this.state.txt.trim().toUpperCase() === 'LANCER 2027';
+    return {
+      nav, cur, stepN: step + 1, checks,
+      isStart: step === 0, isLaunch: step === 10, notLast: step < 10, isFirst: step === 0,
+      hasFields: cur.fields.length > 0,
+      nextT: step < 10 ? S[step + 1].t : '',
+      prev: () => this.setState({ step: Math.max(0, step - 1) }),
+      next: () => this.setState({ step: Math.min(10, step + 1) }),
+      txt: this.state.txt, onTxt: (e) => this.setState({ txt: e.target.value }),
+      cannotLaunch: !ok, launched: this.state.launched,
+      launch: () => { if (ok) this.setState({ launched: true }); },
+      launchStyle: 'min-height: 48px; padding: 0 22px; border-radius: 999px; border: 0; font-weight: 700; font-size: 15px; ' + (ok ? 'background: #E6007E; color: #FFFFFF' : 'background: #E6EAEC; color: #5B6B73')
+    };
+  }
+}
+</script>
+</body>
+</html>

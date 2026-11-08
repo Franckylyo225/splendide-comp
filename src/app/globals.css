@@ -1,0 +1,75 @@
+/* Feuille de style racine.
+   Ordre volontaire : tokens du design, puis polices, puis Tailwind, puis les bases.
+   Les tokens sont lus directement dans design/tokens/tokens.css : un seul exemplaire,
+   qui reste la propriété du dossier de design. */
+@import '../../design/tokens/tokens.css';
+@import './fonts.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--blanc);
+    color: var(--noir);
+    font-family: var(--font-sans);
+    font-size: var(--fs-corps-m);
+    line-height: var(--lh-corps);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Les titres display sont toujours en capitales (règle du design system) */
+  .font-display {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    line-height: var(--lh-display);
+    letter-spacing: 0.01em;
+  }
+
+  /* Cible tactile minimale : 44 px partout, 48 px sur les pages candidates et de vote */
+  button,
+  [role='button'],
+  a[data-cta] {
+    min-height: var(--cible-min);
+  }
+
+  ::selection {
+    background: var(--rose-500);
+    color: var(--blanc);
+  }
+}
+
+@layer components {
+  /* Conteneur de page : 1200 px de contenu, marge mobile de 16 px, gouttière de 24 px */
+  .conteneur {
+    width: 100%;
+    max-width: calc(var(--contenu-max) + 2 * var(--gouttiere));
+    margin-inline: auto;
+    padding-inline: var(--marge-mobile);
+  }
+
+  @media (min-width: 768px) {
+    .conteneur {
+      padding-inline: var(--gouttiere);
+    }
+  }
+
+  /* Largeur de lecture confortable pour les textes longs */
+  .mesure {
+    max-width: var(--texte-max);
+  }
+
+  /* Sur-titre en capitales espacées, présent sur presque tous les écrans */
+  .surtitre {
+    font-size: var(--fs-petit);
+    font-weight: 700;
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+  }
+}
