@@ -111,7 +111,7 @@ Lien magique, liste avec progression et filtres, fiche de notation (vidéo à re
 
 ---
 
-## Lot 5 — Back-office (9 j)
+## Lot 5 — Back-office (9 j) · ⬣ en grande partie fait le 8 novembre 2026
 
 | Étape | Détail |
 | --- | --- |
@@ -124,7 +124,11 @@ Lien magique, liste avec progression et filtres, fiche de notation (vidéo à re
 | 5.7 | Clôture d'édition en 8 étapes séquentielles (saisie `CLOTURER 2026`), suppression des pièces d'identité, archivage |
 | 5.8 | Écrans non maquettés (brief §8.2) : candidates et participations, jury, partenaires, contenus, demandes, journal d'audit |
 
-**Vérification** : un parcours complet « lancer 2027 → changer de phase → ouvrir les votes → invalider un lot → clôturer → publier » exécuté de bout en bout, avec le journal d'audit vérifiable après coup.
+**Fait** : 5.1 (connexion mot de passe + second facteur, navigation, rôles), 5.2 (tableau de bord et interrupteur des votes), 5.4 (paramètres de l'édition : pondération contrôlée, fenêtre de vote, compteurs, étapes activables), 5.5 (votes, anomalies, invalidation motivée par lot, export CSV), 5.6 (calcul, contrôle et publication des résultats), plus les écrans Candidates et Jury.
+
+**Reste** : 5.3, l'assistant de lancement d'une édition en 11 étapes, et 5.7, la séquence de clôture en 8 étapes. Ils ne servent pas avant la finale : on lance l'édition 2027 et on clôture 2026 **en février**. Les écrans 5.8 (partenaires, contenus, demandes, journal) restent au périmètre d'après la finale, comme prévu.
+
+**Vérification** : faite, onze parcours. Aucune page du back-office n'est atteignable sans session. Le mot de passe seul ne suffit pas : le second facteur est exigé et un code faux est refusé. Fermer les votes sans saisir CLOTURER ne change rien ; avec le mot exact, le site public bascule immédiatement, parce que l'écriture invalide le cache. Un vote invalidé reste en base, marqué et motivé, et le compteur suit. L'export CSV ne contient aucun numéro complet. La publication des résultats est bloquée tant que les trois conditions ne sont pas remplies. Clore la notation verrouille les notes validées — et le déclencheur refuse ensuite de les rouvrir, y compris à un administrateur. Un éditeur de contenus ne peut pas changer la phase.
 
 ---
 

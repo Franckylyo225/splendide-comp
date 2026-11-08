@@ -18,6 +18,11 @@ const REEL = process.argv.includes('--reel');
 const OUVERTURE_REELLE = new Date('2027-01-20T00:00:00Z');
 const FERMETURE_REELLE = new Date('2027-02-03T23:59:59Z');
 
+/** Identifiants de développement, volontairement fixes et documentés : ils
+ *  ne fonctionnent que sur une base locale. */
+const MOT_DE_PASSE_DEV = 'splendide-dev-2026';
+const SECRET_TOTP_DEV = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
+
 const INDICATIFS = ['225', '33', '1', '39', '34', '32', '49', '44', '212', '226', '223', '221', '233'];
 
 /** Textes de bandeau par phase — reprise de l'objet `H` de
@@ -140,13 +145,18 @@ async function main() {
     /* ---------------------------------------------------------------- */
     /* Comptes du back-office                                            */
     /* ---------------------------------------------------------------- */
-    // Les mots de passe ne sont pas encore hachés : l'authentification arrive au
-    // lot 5. Ces comptes servent à peupler les écrans, pas à se connecter.
+    // Comptes de développement. Le mot de passe et le secteur TOTP sont fixes
+    // et connus : ils ne servent qu'en local, et le contrôle de `env.ts` refuse
+    // de démarrer en production avec des valeurs de développement.
+    const { hacherMotDePasse } = await import('../src/modules/admin/auth');
+    const empreinte = await hacherMotDePasse(MOT_DE_PASSE_DEV);
+
     await sql`
-      insert into utilisateurs (nom, email, role, mot_de_passe_hash) values
-        ('Équipe Gouli & Co', 'admin@goulico.ci', 'super_admin', 'a-definir-lot-5'),
-        ('Éditrice contenus', 'contenus@goulico.ci', 'editeur', 'a-definir-lot-5'),
-        ('Modération des votes', 'votes@goulico.ci', 'moderateur', 'a-definir-lot-5')`;
+      insert into utilisateurs (nom, email, role, mot_de_passe_hash, deux_facteurs_actif,
+                                deux_facteurs_secret) values
+        ('Awa K.', 'admin@goulico.ci', 'super_admin', ${empreinte}, true, ${SECRET_TOTP_DEV}),
+        ('Éditrice contenus', 'contenus@goulico.ci', 'editeur', ${empreinte}, false, null),
+        ('Modération des votes', 'votes@goulico.ci', 'moderateur', ${empreinte}, true, ${SECRET_TOTP_DEV})`;
     const [admin] = await sql`select id from utilisateurs where role = 'super_admin'`;
 
     /* ---------------------------------------------------------------- */
@@ -298,6 +308,10 @@ async function main() {
                   },
                 ],
               })}, now())`;
+
+    console.log(
+      `Comptes du back-office : admin@goulico.ci / ${MOT_DE_PASSE_DEV} · second facteur TOTP`,
+    );
 
     console.log('Édition 2025 : palmarès réel installé (3 lauréates, 5 prix, 14 partenaires, 4 chiffres).');
 

@@ -1,5 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import {
+  COOKIE_ADMIN,
+  optionsCookieAdmin,
+  signerSessionAdmin,
+  verifierSessionAdmin,
+} from '@/modules/admin/jeton-session';
+import {
   COOKIE_JURY,
   optionsCookieJury,
   signerSession,
@@ -14,7 +20,12 @@ import {
  *      passe.
  *  Les en-têtes de sécurité sont posés pour tout le site. */
 
-const PUBLIQUES = ['/jury', '/jury/acces', '/jury/demander'];
+const JURY_PUBLIQUES = ['/jury', '/jury/acces', '/jury/demander'];
+const ADMIN_PUBLIQUES = [
+  '/admin/connexion',
+  '/admin/connexion/verifier',
+  '/admin/connexion/code',
+];
 
 export async function middleware(requete: NextRequest) {
   const chemin = requete.nextUrl.pathname;
@@ -24,26 +35,45 @@ export async function middleware(requete: NextRequest) {
   reponse.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   reponse.headers.set('X-Frame-Options', 'DENY');
 
-  if (!chemin.startsWith('/jury') || PUBLIQUES.includes(chemin)) return reponse;
-
   const secret = process.env.SESSION_SECRET ?? '';
-  const session = await verifierSession(requete.cookies.get(COOKIE_JURY)?.value, secret);
+  const production = process.env.NODE_ENV === 'production';
 
-  if (!session) {
-    const vers = requete.nextUrl.clone();
-    vers.pathname = '/jury';
-    vers.search = '';
-    return NextResponse.redirect(vers);
+  if (chemin.startsWith('/jury') && !JURY_PUBLIQUES.includes(chemin)) {
+    const session = await verifierSession(requete.cookies.get(COOKIE_JURY)?.value, secret);
+    if (!session) return versConnexion(requete, '/jury');
+
+    // Session glissante : deux heures à partir de cette page, pas de la connexion.
+    reponse.cookies.set(
+      COOKIE_JURY,
+      await signerSession(session, secret),
+      optionsCookieJury(production),
+    );
+    return reponse;
   }
 
-  // Session glissante : deux heures à partir de cette page, pas de la connexion.
-  reponse.cookies.set(
-    COOKIE_JURY,
-    await signerSession(session, secret),
-    optionsCookieJury(process.env.NODE_ENV === 'production'),
-  );
+  if (chemin.startsWith('/admin') && !ADMIN_PUBLIQUES.includes(chemin)) {
+    const session = await verifierSessionAdmin(requete.cookies.get(COOKIE_ADMIN)?.value, secret);
+    if (!session) return versConnexion(requete, '/admin/connexion');
+
+    reponse.cookies.set(
+      COOKIE_ADMIN,
+      await signerSessionAdmin(session, secret),
+      optionsCookieAdmin(production),
+    );
+    // Le back-office ne doit jamais être indexé ni mis en cache.
+    reponse.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    reponse.headers.set('Cache-Control', 'no-store, private');
+    return reponse;
+  }
 
   return reponse;
+}
+
+function versConnexion(requete: NextRequest, chemin: string) {
+  const vers = requete.nextUrl.clone();
+  vers.pathname = chemin;
+  vers.search = '';
+  return NextResponse.redirect(vers);
 }
 
 export const config = {
