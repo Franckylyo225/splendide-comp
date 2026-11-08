@@ -111,16 +111,6 @@ export function PhaseHero({
               <p className="mt-s-3 text-petit text-gris-400">
                 Clôture le {dateHeure(new Date(fermeture))}, heure d’Abidjan.
               </p>
-
-              <p className="mt-s-8 inline-flex items-baseline gap-s-3 rounded-bloc bg-white px-s-5 py-s-4 text-noir">
-                <span className="font-display text-display-s text-rose-600">100 %</span>
-                <span>
-                  gratuit.
-                  <span className="block text-petit text-gris-600">
-                    1 vote par catégorie et par jour.
-                  </span>
-                </span>
-              </p>
             </div>
           )}
         </div>
