@@ -809,6 +809,7 @@ Les pages concernées par le registre sombre : *Devenir partenaire*, kit presse,
 | 10 | Textes légaux : conditions de participation, confidentialité, mentions | Word | **MVP** | Juriste |
 | 11 | Règlement des votes validé | Word | **MVP** | Juriste |
 | 12 | Photos 2025 (20 à 30 sélectionnées) | JPG haute définition | MVP | Communication |
+| 12 ter | **Portrait détouré pour le bandeau d'accueil** — reçu le 8 novembre 2026, intégré. En prévoir un par édition, sur fond uni pour le détourage. | PNG détouré ≥ 1200 px de haut | Fait | Communication |
 | 12 bis | **Photo de bandeau par page secondaire** (8 photos) : concept, édition, palmarès, archives, contact, candidater, partenaires, médias. Le descriptif attendu s'affiche sur chaque bandeau en développement. | JPG ≥ 2400 px de large, cadrage 16:7 | MVP | Communication |
 | 13 | Vidéo explicative « Comment s'inscrire » (60 s) | MP4 ou YouTube | V2 | Communication |
 | 14 | Communiqué de presse et kit presse | PDF + ZIP | V2 | Communication |

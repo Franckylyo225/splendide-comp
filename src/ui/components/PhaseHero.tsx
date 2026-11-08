@@ -1,12 +1,9 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import clsx from 'clsx';
 import { Heart } from 'lucide-react';
 import { dateHeure } from '@/lib/format/date';
-import type { CarteFinaliste } from '@/modules/candidates/requetes';
 import type { TextePhase } from '@/modules/edition/accueil';
-import { BadgeCategorie } from '@/ui/primitives/Badge';
 import { Countdown } from './Countdown';
-import { PhotoCandidate } from './PhotoCandidate';
 
 type Props = {
   texte: TextePhase;
@@ -15,24 +12,57 @@ type Props = {
   avecCoeur?: boolean;
   actionSecondaire?: { libelle: string; href: string };
   fermeture?: string | null;
-  vedettes?: CarteFinaliste[];
+  /** Portrait détouré posé à droite du bandeau. */
+  photo?: { src: string; alt: string } | null;
 };
 
 /** Bandeau principal de l'accueil.
+ *
  *  Son contenu vient entièrement de `contenus` (type `texte_phase`) : changer
- *  de phase en back-office change le bandeau, sans déploiement. */
+ *  de phase en back-office change le bandeau, sans déploiement (brief §4).
+ *
+ *  Le fond reprend le halo rose des supports de Gouli & Co, posé sur le bleu
+ *  nuit du site : le dégradé reste sombre à gauche, là où se trouve le texte,
+ *  pour que le contraste du titre ne dépende pas de l'image. */
 export function PhaseHero({
   texte,
   actionHref,
   avecCoeur,
   actionSecondaire,
   fermeture,
-  vedettes = [],
+  photo,
 }: Props) {
   return (
-    <section className="bg-nuit-900 py-s-12 text-white md:py-s-20">
-      <div className="conteneur grid gap-s-12 md:grid-cols-12 md:items-center">
-        <div className="md:col-span-7">
+    <section className="relative overflow-hidden bg-nuit-900 text-white">
+      <div
+        aria-hidden="true"
+        className="absolute inset-0"
+        style={{
+          background: [
+            'radial-gradient(70% 90% at 78% 55%, rgba(230,0,126,0.55) 0%, rgba(230,0,126,0) 72%)',
+            'radial-gradient(38% 46% at 92% 10%, rgba(255,77,166,0.30) 0%, rgba(255,77,166,0) 70%)',
+            'radial-gradient(45% 55% at 62% 100%, rgba(158,0,85,0.45) 0%, rgba(158,0,85,0) 70%)',
+          ].join(', '),
+        }}
+      />
+
+      {/* Le portrait est posé au ras du bas, comme sur l'affiche. */}
+      {photo && (
+        <div className="pointer-events-none absolute bottom-0 right-0 hidden h-[64%] select-none md:block lg:right-[4%] lg:h-[86%]">
+          <Image
+            src={photo.src}
+            alt={photo.alt}
+            width={452}
+            height={782}
+            priority
+            sizes="(min-width: 1024px) 420px, 340px"
+            className="h-full w-auto object-contain object-bottom"
+          />
+        </div>
+      )}
+
+      <div className="conteneur relative py-s-12 md:py-s-20">
+        <div className="md:max-w-[58%]">
           <p className="inline-flex items-center gap-s-2 rounded-pilule bg-rose-500 px-s-4 py-s-2">
             <span aria-hidden="true" className="h-2 w-2 rounded-pilule bg-white" />
             <span className="surtitre">{texte.surtitre}</span>
@@ -81,36 +111,31 @@ export function PhaseHero({
               <p className="mt-s-3 text-petit text-gris-400">
                 Clôture le {dateHeure(new Date(fermeture))}, heure d’Abidjan.
               </p>
+
+              <p className="mt-s-8 inline-flex items-baseline gap-s-3 rounded-bloc bg-white px-s-5 py-s-4 text-noir">
+                <span className="font-display text-display-s text-rose-600">100 %</span>
+                <span>
+                  gratuit.
+                  <span className="block text-petit text-gris-600">
+                    1 vote par catégorie et par jour.
+                  </span>
+                </span>
+              </p>
             </div>
           )}
         </div>
 
-        {vedettes.length > 0 && (
-          <div className="grid grid-cols-2 gap-s-4 md:col-span-5" aria-hidden="true">
-            {vedettes.slice(0, 2).map((v, i) => (
-              <div key={v.slug} className={clsx(i === 1 && 'mt-s-10')}>
-                <div className="aspect-[4/5] overflow-hidden rounded-bloc">
-                  <PhotoCandidate
-                    photoUrl={v.photoUrl}
-                    alt=""
-                    numero={v.numero}
-                    sombre
-                    tailles="(max-width: 768px) 45vw, 240px"
-                  />
-                </div>
-                <div className="mt-s-3 flex flex-wrap items-center justify-between gap-s-2">
-                  <span className="font-bold">
-                    {v.prenom} {v.nom}
-                  </span>
-                  <BadgeCategorie surSombre>{v.categorie.nom}</BadgeCategorie>
-                </div>
-              </div>
-            ))}
-
-            <div className="col-span-2 rounded-bloc bg-white p-s-5 text-noir">
-              <p className="font-display text-display-s text-rose-600">100 %</p>
-              <p className="mt-s-1">gratuit. Vérifié par un code WhatsApp.</p>
-            </div>
+        {/* Sur mobile, le portrait passe sous le texte plutôt que derrière. */}
+        {photo && (
+          <div className="mt-s-10 flex justify-center md:hidden">
+            <Image
+              src={photo.src}
+              alt={photo.alt}
+              width={452}
+              height={782}
+              sizes="260px"
+              className="h-[260px] w-auto object-contain"
+            />
           </div>
         )}
       </div>

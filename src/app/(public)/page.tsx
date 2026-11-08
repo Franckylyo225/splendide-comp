@@ -65,10 +65,6 @@ export default async function Accueil() {
     finalistes.length > 0 &&
     (phase === 'competition_en_cours' || phase === 'votes_ouverts' || phase === 'votes_clos');
 
-  const vedettes = donnees.categories
-    .map((c) => finalistes.find((f) => f.categorie.id === c.id))
-    .filter((f): f is NonNullable<typeof f> => Boolean(f));
-
   const categoriePremiere = donnees.categories[0];
   const apercu = finalistes.filter((f) => f.categorie.id === categoriePremiere?.id).slice(0, 4);
 
@@ -94,7 +90,10 @@ export default async function Accueil() {
         avecCoeur={action.coeur}
         actionSecondaire={{ libelle: 'Comment ça marche', href: '/le-concept' }}
         fermeture={votesOuverts ? edition.fermeture : null}
-        vedettes={vedettes}
+        photo={{
+          src: '/accueil/hero-splendide.webp',
+          alt: 'Une candidate de Splendide Compétition en t-shirt rose, bras croisés.',
+        }}
       />
 
       <BandeauRose
