@@ -20,6 +20,8 @@ export const MESSAGES = {
   libelleNumero: 'Numéro de téléphone',
   aideGratuite:
     'Gratuit. On t’envoie un code à 6 chiffres pour vérifier que tu es bien une personne.',
+  /** Édition sans vérification par code : on ne promet pas un code qui n'arrivera pas. */
+  aideSansCode: 'Gratuit. Ton numéro sert uniquement à vérifier que tu ne votes qu’une fois.',
   actionRecevoirCode: 'Recevoir mon code',
   pourquoiNumero: 'Pourquoi mon numéro ?',
   reponsePourquoiNumero:

@@ -197,6 +197,23 @@ export default async function PageEditions({
                       <option value="masques_derniere_journee">Masqués la dernière journée</option>
                     </select>
                   </div>
+                  <div className="sm:col-span-2">
+                    <label className="flex min-h-cible items-center gap-s-3">
+                      <input
+                        type="checkbox"
+                        name="exigeOtp"
+                        defaultChecked={reglesCourantes?.exigeOtp ?? true}
+                        className="h-5 w-5"
+                      />
+                      <span>
+                        <span className="font-bold">Vérifier le vote par un code</span>
+                        <span className="block text-petit text-gris-600">
+                          Décoché, la saisie du numéro suffit à voter : pratique pour les essais,
+                          indéfendable pour une finale dotée d’un million de francs.
+                        </span>
+                      </span>
+                    </label>
+                  </div>
                   <div>
                     <label htmlFor="plafondOtp" className="block font-bold">
                       Demandes de code par heure et par connexion

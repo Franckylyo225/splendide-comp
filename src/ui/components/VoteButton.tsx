@@ -17,6 +17,8 @@ type Props = {
   dateOuverture?: string;
   dateResultats?: string;
   taille?: 'principal' | 'collant' | 'carte';
+  /** Faux pendant la recette : la saisie du numéro vaut vote. */
+  exigeCode?: boolean;
 };
 
 /** Bouton Voter.
@@ -37,6 +39,7 @@ export function VoteButton({
   dateOuverture,
   dateResultats,
   taille = 'principal',
+  exigeCode = true,
 }: Props) {
   const [etat, setEtat] = useState<EtatFiche | 'vient_de_voter'>(etatInitial);
   const [sessionVerifiee, setSessionVerifiee] = useState(false);
@@ -130,6 +133,7 @@ export function VoteButton({
           categorie={categorie}
           lienPartage={lienPartage}
           sessionVerifiee={sessionVerifiee}
+          exigeCode={exigeCode}
           onFermer={() => setModaleOuverte(false)}
           onVoteEnregistre={() => {
             setSucces(true);

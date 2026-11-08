@@ -2,6 +2,9 @@ import { expect, test, type Page } from '@playwright/test';
 import {
   changerPhase,
   ipUnique,
+  lireExigeOtp,
+  rechauffer,
+  reglerExigeOtp,
   dernierCode,
   expirerCode,
   fermerBase,
@@ -25,13 +28,24 @@ test.describe.configure({ mode: 'serial' });
 let auto: string;
 let dipl: string;
 
+let exigeOtpInitial = true;
+
 test.beforeAll(async () => {
+  // Ces parcours testent la vérification par code : on l'exige, quel que soit
+  // le réglage de recette en cours, et on le remet ensuite comme on l'a trouvé.
+  exigeOtpInitial = await lireExigeOtp();
+  await reglerExigeOtp(true);
+
   const finalistes = await slugsFinalistes();
   auto = finalistes.find((f) => f.categorie === 'autodidacte')!.slug;
   dipl = finalistes.find((f) => f.categorie === 'diplomee')!.slug;
+  await rechauffer(`/vote/${auto}`);
 });
 
-test.afterAll(fermerBase);
+test.afterAll(async () => {
+  await reglerExigeOtp(exigeOtpInitial);
+  await fermerBase();
+});
 
 /** Ouvre la fiche avec sa propre adresse IP, puis la modale. */
 async function ouvrirModale(page: Page, slug: string, ip = ipUnique()) {
@@ -359,4 +373,81 @@ test('14 · un code faux sans JavaScript revient sur la page avec le message exa
     await supprimerVotant(numero);
     await contexte.close();
   }
+});
+
+test.describe('recette simplifiée : vote sans code', () => {
+  test.beforeAll(async () => {
+    await reglerExigeOtp(false);
+    await rechauffer(`/vote/${auto}`);
+  });
+  test.afterAll(async () => {
+    await reglerExigeOtp(true);
+    await rechauffer(`/vote/${auto}`);
+  });
+
+  test('15 · deux interactions suffisent, et aucun code n’est envoyé', async ({ page }) => {
+    const numero = numeroUnique();
+    try {
+      await ouvrirModale(page, auto);
+      // Le texte ne promet pas un code qui n'arrivera jamais.
+      // Formulation propre à l'édition sans code : on ne promet pas un code
+      // qui n'arrivera jamais.
+      await expect(page.getByRole('dialog')).toContainText('que tu ne votes qu’une fois');
+      await expect(page.getByRole('button', { name: 'Recevoir mon code' })).toHaveCount(0);
+
+      await page.getByLabel('Numéro de téléphone').fill(numero);
+      // En mode simplifié, le bouton de la modale porte le même libellé que
+      // celui de la fiche : on vise celui de la modale.
+      await page.getByRole('dialog').getByRole('button', { name: /^voter pour/i }).click();
+
+      await expect(page.getByRole('heading', { name: 'Merci !' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Entre le code reçu' })).toHaveCount(0);
+      expect(await nombreDeVotes(numero)).toBe(1);
+    } finally {
+      await supprimerVotant(numero);
+    }
+  });
+
+  test('16 · la règle d’unicité tient toujours, sans code', async ({ page }) => {
+    const numero = numeroUnique();
+    try {
+      const ip = await ouvrirModale(page, auto);
+      await page.getByLabel('Numéro de téléphone').fill(numero);
+      await page.getByRole('dialog').getByRole('button', { name: /^voter pour/i }).click();
+      await expect(page.getByRole('heading', { name: 'Merci !' })).toBeVisible();
+
+      const reponse = await page.request.post('/api/vote/otp', {
+        data: { slug: auto, numero },
+        headers: { 'x-forwarded-for': ip },
+      });
+      expect(reponse.status()).toBe(400);
+      expect((await reponse.json()).message).toMatch(/déjà voté/i);
+      expect(await nombreDeVotes(numero)).toBe(1);
+    } finally {
+      await supprimerVotant(numero);
+    }
+  });
+
+  test('17 · sans JavaScript non plus, la saisie du numéro vaut vote', async ({ browser }) => {
+    const numero = numeroUnique();
+    const contexte = await browser.newContext({
+      javaScriptEnabled: false,
+      extraHTTPHeaders: { 'x-forwarded-for': ipUnique() },
+    });
+    const page = await contexte.newPage();
+    try {
+      await page.goto(`/vote/${auto}`);
+      await page.getByRole('button', { name: /^voter pour/i }).first().click();
+      await expect(page).toHaveURL(new RegExp(`/vote/${auto}/numero`));
+
+      await page.getByLabel('Numéro de téléphone').fill(numero);
+      await page.getByRole('button', { name: /^voter pour/i }).first().click();
+
+      await expect(page).toHaveURL(new RegExp(`/vote/${auto}/merci`));
+      expect(await nombreDeVotes(numero)).toBe(1);
+    } finally {
+      await supprimerVotant(numero);
+      await contexte.close();
+    }
+  });
 });

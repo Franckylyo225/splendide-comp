@@ -67,6 +67,7 @@ pnpm verif-audit    # vérifie la chaîne de hachage du journal d'audit
 - Un cookie ne peut pas être posé pendant le rendu d'une page : la session glissante du jury est renouvelée dans `src/middleware.ts`. Le middleware tourne sur Edge, donc il n'importe que `modules/jury/jeton-session.ts` (jose seulement, jamais `node:crypto`).
 - Toute écriture du back-office qui change l'affichage public appelle `invaliderEdition()` : sans cela, l'équipe changerait la phase et ne verrait rien bouger pendant une minute.
 - Une note verrouillée ne se déverrouille pas, même par un administrateur : le déclencheur `notes_definitives` l'interdit. C'est voulu.
+- **Recette simplifiée, en cours.** Le code de vote (`regles_de_vote.exige_otp`) et le second facteur du back-office (`utilisateurs.deux_facteurs_actif`) sont **désactivés**. Le tableau de bord l'affiche en permanence. `pnpm db:seed --securise` rallume les deux ; ils doivent l'être avant l'ouverture des votes. Les parcours de test posent eux-mêmes le réglage dont ils ont besoin et le remettent ensuite.
 - Les actions irréversibles exigent la saisie d'un mot : `CLOTURER` pour fermer les votes ou clore la notation, `PUBLIER` pour proclamer.
 - `pnpm budget` construit dans `.next-budget/` : sinon il écrase le `.next` du serveur de développement, qui tombe en plein travail.
 - `pnpm e2e` lance son propre serveur sur le port 3010 avec `CACHE_TTL=1` : il ne touche pas au `pnpm dev` de la personne. La suite est sérialisée (`workers: 1`) parce que plusieurs fichiers écrivent dans la même base.

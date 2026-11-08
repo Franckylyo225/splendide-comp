@@ -81,3 +81,14 @@ export async function rouvrirNotation(annee = 2026) {
               ${n.commentaire}, 'validee', ${n.validee_le})`;
   }
 }
+
+/** Le second facteur est un réglage par compte : les parcours qui le testent
+ *  l'allument eux-mêmes, et le remettent comme ils l'ont trouvé. */
+export async function lireDeuxFacteurs(email: string): Promise<boolean> {
+  const [l] = await base()`select deux_facteurs_actif from utilisateurs where email = ${email}`;
+  return Boolean(l.deux_facteurs_actif);
+}
+
+export async function reglerDeuxFacteurs(email: string, valeur: boolean) {
+  await base()`update utilisateurs set deux_facteurs_actif = ${valeur} where email = ${email}`;
+}

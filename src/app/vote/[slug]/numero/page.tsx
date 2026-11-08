@@ -54,9 +54,11 @@ export default async function PageNumero({
           />
         </div>
         <p className="mt-s-3 text-petit text-gris-600">
-          {canal === 'sms'
-            ? 'Gratuit. On t’envoie un code à 6 chiffres par SMS.'
-            : MESSAGES.aideGratuite}
+          {!fiche.edition.exigeOtp
+            ? MESSAGES.aideSansCode
+            : canal === 'sms'
+              ? 'Gratuit. On t’envoie un code à 6 chiffres par SMS.'
+              : MESSAGES.aideGratuite}
         </p>
 
         <button
@@ -64,7 +66,7 @@ export default async function PageNumero({
           data-cta
           className="mt-s-5 flex min-h-vote w-full items-center justify-center rounded-pilule bg-rose-500 font-bold uppercase tracking-wide text-white"
         >
-          {MESSAGES.actionRecevoirCode}
+          {fiche.edition.exigeOtp ? MESSAGES.actionRecevoirCode : MESSAGES.voterPour(fiche.prenom)}
         </button>
       </form>
 

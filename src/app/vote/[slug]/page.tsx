@@ -92,6 +92,7 @@ export default async function FicheCandidatePage({
     categorie: fiche.categorie.nom,
     lienPartage: lien,
     etatInitial: etat,
+    exigeCode: fiche.edition.exigeOtp,
     dateOuverture: fiche.edition.ouverture
       ? dateLongue(new Date(fiche.edition.ouverture))
       : undefined,

@@ -14,6 +14,8 @@ type Props = {
   lienPartage: string;
   /** Vrai si le numéro est déjà vérifié : on saute les deux premières étapes. */
   sessionVerifiee: boolean;
+  /** Faux pendant la recette : la saisie du numéro vaut vote. */
+  exigeCode: boolean;
   onFermer: () => void;
   onVoteEnregistre: () => void;
 };
@@ -26,6 +28,7 @@ export function VoteFlow({
   categorie,
   lienPartage,
   sessionVerifiee,
+  exigeCode,
   onFermer,
   onVoteEnregistre,
 }: Props) {
@@ -84,6 +87,15 @@ export function VoteFlow({
     const r = await appeler('/api/vote/otp', { slug, numero, sms: forcerSms });
     setOccupe(false);
     if (!r.ok) return setErreur(String(r.message));
+
+    // Édition sans code : le vote est déjà enregistré côté serveur.
+    if (r.voteDirect) {
+      setAutreCategorie((r.autreCategorie as { nom: string; code: string } | null) ?? null);
+      setEtape('merci');
+      onVoteEnregistre();
+      return;
+    }
+
     setNumeroMasque(String(r.numeroMasque ?? ''));
     setCanal((r.canal as 'whatsapp' | 'sms') ?? 'whatsapp');
     setRenvoiDans(DUREE_RENVOI);
@@ -171,14 +183,20 @@ export function VoteFlow({
                 className="min-h-[56px] w-full rounded-champ bg-transparent pr-s-4 text-corps-l outline-none"
               />
             </div>
-            <p className="mt-s-3 text-petit text-gris-600">{MESSAGES.aideGratuite}</p>
+            <p className="mt-s-3 text-petit text-gris-600">
+              {exigeCode ? MESSAGES.aideGratuite : MESSAGES.aideSansCode}
+            </p>
 
             <button
               type="submit"
               disabled={occupe || numero.replace(/\D/g, '').length < 8}
               className="mt-s-5 flex min-h-vote w-full items-center justify-center rounded-pilule bg-rose-500 font-bold uppercase tracking-wide text-white disabled:bg-gris-200 disabled:text-gris-600"
             >
-              {occupe ? MESSAGES.voteEnCours : MESSAGES.actionRecevoirCode}
+              {occupe
+                ? MESSAGES.voteEnCours
+                : exigeCode
+                  ? MESSAGES.actionRecevoirCode
+                  : MESSAGES.voterPour(prenom)}
             </button>
 
             <details className="mt-s-4 text-petit">

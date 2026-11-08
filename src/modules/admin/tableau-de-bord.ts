@@ -199,3 +199,34 @@ export async function demandesNonTraitees() {
   );
   return Number(l?.n ?? 0);
 }
+
+/** Garde-fous désactivés pour la recette. Tant qu'il en reste un, le
+ *  back-office l'affiche en haut du tableau de bord : on ne doit pas
+ *  découvrir le soir de l'ouverture que le vote n'est pas vérifié. */
+export async function gardeFousDesactives(editionId: string) {
+  const [regles] = await db
+    .select({ exigeOtp: reglesDeVote.exigeOtp })
+    .from(reglesDeVote)
+    .where(eq(reglesDeVote.editionId, editionId))
+    .limit(1);
+
+  const comptes = await db.execute<{ email: string; role: string }>(raw`
+    select email, role from utilisateurs
+    where desactive_le is null and deux_facteurs_actif = false
+      and role in ('super_admin', 'moderateur')`);
+
+  const manques: string[] = [];
+  if (regles && !regles.exigeOtp) {
+    manques.push(
+      'Le vote ne demande aucun code : n’importe quel numéro, même pas le sien, permet de voter.',
+    );
+  }
+  if (comptes.length > 0) {
+    manques.push(
+      `${comptes.length} compte(s) sensible(s) sans second facteur : ${comptes
+        .map((c) => c.email)
+        .join(', ')}.`,
+    );
+  }
+  return manques;
+}

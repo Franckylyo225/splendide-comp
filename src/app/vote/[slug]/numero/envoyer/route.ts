@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { contexteRequete } from '@/modules/vote/requete';
 import { demanderCode } from '@/modules/vote/service';
-import { poserIntention } from '@/modules/vote/session';
+import { poserIntention, poserSessionVotant } from '@/modules/vote/session';
 import { ficheParSlug } from '@/modules/candidates/requetes';
 
 /** Étape 1 sans JavaScript : le formulaire poste ici, on redirige vers l'étape
@@ -23,6 +23,11 @@ export async function POST(requete: Request, { params }: { params: Promise<{ slu
   });
 
   if (!resultat.ok) redirect(`/vote/${slug}/numero?e=${resultat.code}`);
+
+  if ('voteDirect' in resultat) {
+    await poserSessionVotant(resultat.votantId, resultat.dureeSessionJours);
+    redirect(`/vote/${slug}/merci`);
+  }
 
   const fiche = await ficheParSlug(slug);
   await poserIntention({

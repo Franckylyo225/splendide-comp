@@ -37,6 +37,8 @@ export type FicheCandidate = {
     /** En ISO : `unstable_cache` sérialise en JSON, une Date n'y survit pas. */
     ouverture: string | null;
     fermeture: string | null;
+    /** Faux pendant la recette : le numéro suffit, aucun code n'est envoyé. */
+    exigeOtp: boolean;
   };
   consentements: Record<string, boolean>;
 };
@@ -110,6 +112,7 @@ async function lireFiche(slug: string): Promise<FicheCandidate | null> {
       phase: ligne.edition.phaseCourante,
       ouverture: ligne.regles?.ouverture?.toISOString() ?? null,
       fermeture: ligne.regles?.fermeture?.toISOString() ?? null,
+      exigeOtp: ligne.regles?.exigeOtp ?? true,
     },
     consentements: accords,
   };

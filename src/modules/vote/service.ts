@@ -15,7 +15,16 @@ import { etatDuCode, refusAvantEnvoi, type RefusVote } from './regles';
  *  les deux : la logique du vote n'existe qu'ici. */
 
 export type Echec = { ok: false; code: RefusVote | 'erreur_technique' | 'code_faux' | 'code_expire' | 'code_epuise' | 'intention_inconnue'; message: string; essaisRestants?: number };
-export type SuccesDemande = { ok: true; demandeId: string; canal: 'whatsapp' | 'sms'; numeroMasque: string };
+export type SuccesDemande = {
+  ok: true;
+  demandeId: string;
+  canal: 'whatsapp' | 'sms';
+  numeroMasque: string;
+};
+
+/** Quand l'édition n'exige pas de code, la saisie du numéro vaut vote :
+ *  il n'y a pas d'étape 2. */
+export type SuccesVoteDirect = SuccesVote & { voteDirect: true };
 export type SuccesVote = {
   ok: true;
   prenom: string;
@@ -104,7 +113,7 @@ export async function demanderCode(entree: {
   empreinte: string | null;
   jetonCaptcha: string | null;
   forcerSms?: boolean;
-}): Promise<SuccesDemande | Echec> {
+}): Promise<SuccesDemande | SuccesVoteDirect | Echec> {
   const maintenant = horloge.maintenant();
   const fiche = await ficheParSlug(entree.slug);
   if (!fiche) return { ok: false, code: 'candidate_indisponible', message: MESSAGES.candidateRetiree };
@@ -156,6 +165,38 @@ export async function demanderCode(entree: {
 
   if (!(await captcha.verifier(entree.jetonCaptcha, entree.ip ?? undefined))) {
     return { ok: false, code: 'trop_de_demandes', message: MESSAGES.tropDeDemandes };
+  }
+
+  // Édition sans vérification par code : le numéro suffit à identifier la
+  // votante, et c'est lui qui porte l'unicité. Aucun code n'est envoyé, donc
+  // rien n'est dépensé — mais rien n'empêche non plus d'utiliser un numéro
+  // qui n'est pas le sien. Ce réglage est fait pour la recette, pas pour une
+  // finale dotée d'un million de francs (brief §6.1).
+  if (!regles.exigeOtp) {
+    const existant = await votantParHash(telephoneHash);
+    const votantId =
+      existant?.id ??
+      (
+        await db
+          .insert(votants)
+          .values({
+            telephoneHash,
+            telephone4: numero.numero.quatreDerniers,
+            indicatifPays: numero.numero.indicatif,
+          })
+          .returning({ id: votants.id })
+      )[0].id;
+
+    const vote = await enregistrerVote({
+      fiche,
+      votantId,
+      ip: entree.ip,
+      empreinte: entree.empreinte,
+      source: null,
+      pays: numero.numero.indicatif === '225' ? 'CI' : null,
+    });
+
+    return vote.ok ? { ...vote, voteDirect: true } : vote;
   }
 
   const code = genererCodeOtp();

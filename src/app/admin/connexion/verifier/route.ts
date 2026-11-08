@@ -4,11 +4,10 @@ import { rateLimiter } from '@/lib/adapters';
 import { env } from '@/lib/env';
 import { tronquerIp } from '@/lib/securite/hachage';
 import {
-  ROLES_AVEC_DEUX_FACTEURS,
+  exigeDeuxFacteurs,
   motDePasseCorrect,
   ouvrirSessionAdmin,
   utilisateurParEmail,
-  type Role,
 } from '@/modules/admin/auth';
 import {
   COOKIE_PRE_ADMIN,
@@ -32,10 +31,7 @@ export async function POST(requete: Request) {
     redirect('/admin/connexion?e=identifiants');
   }
 
-  const exigeDeuxFacteurs = ROLES_AVEC_DEUX_FACTEURS.includes(utilisateur.role as Role);
-
-  if (exigeDeuxFacteurs) {
-    if (!utilisateur.deuxFacteursSecret) redirect('/admin/connexion?e=secret_manquant');
+  if (exigeDeuxFacteurs(utilisateur)) {
     (await cookies()).set(
       COOKIE_PRE_ADMIN,
       await signerPreSession(utilisateur.id, env.SESSION_SECRET),

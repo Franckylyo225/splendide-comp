@@ -250,6 +250,15 @@ Ce que cela veut dire concrètement : le **20 janvier, on peut voter, le jury pe
 | **J7** | **mercredi 20 janvier** | **Ouverture des votes.** Astreinte en place | Finalistes publiées |
 | **J8** | mercredi 3 février | Clôture, gel, vérification, puis proclamation | — |
 
+### Réglages de recette à rallumer avant l'ouverture
+
+| Réglage | Où | État |
+| --- | --- | --- |
+| Vérification du vote par code | `regles_de_vote.exige_otp`, écran Éditions | **désactivé** |
+| Second facteur du back-office | `utilisateurs.deux_facteurs_actif` | **désactivé** |
+
+Le tableau de bord affiche un encart tant que l'un des deux est éteint. `pnpm db:seed --securise` rétablit les deux d'un coup. Sans eux, n'importe quel numéro — même pas le sien — permet de voter : c'est tenable pour des essais, pas pour une finale dotée d'un million de francs.
+
 ### Les trois choses qui doivent partir cette semaine
 
 1. **Validation du compte WhatsApp Business** : c'est le délai externe le plus long et il ne dépend pas du code. S'il n'aboutit pas avant le 13 janvier, le SMS devient le canal primaire — à budgéter différemment.

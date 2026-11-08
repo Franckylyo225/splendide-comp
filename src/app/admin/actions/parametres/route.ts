@@ -51,6 +51,7 @@ export async function POST(requete: Request) {
         f.get('affichageCompteurs') ?? 'masques',
       ) as 'masques' | 'visibles' | 'masques_derniere_journee',
       plafondOtpParIpHeure: Number(f.get('plafondOtp') ?? 5),
+      exigeOtp: f.get('exigeOtp') === 'on',
     })
     .where(eq(reglesDeVote.editionId, editionId));
 

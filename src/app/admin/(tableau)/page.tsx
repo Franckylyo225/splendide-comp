@@ -8,6 +8,7 @@ import {
   avancementJury,
   demandesNonTraitees,
   editionPilotee,
+  gardeFousDesactives,
   indicateurs,
   topParCategorie,
   votesParHeure,
@@ -42,13 +43,14 @@ export default async function PageTableauDeBord({
   }
 
   const edition = pilotee.edition;
-  const [chiffres, heures, tops, anomalies, jury, demandes] = await Promise.all([
+  const [chiffres, heures, tops, anomalies, jury, demandes, manques] = await Promise.all([
     indicateurs(edition.id),
     votesParHeure(edition.id),
     topParCategorie(edition.id),
     anomaliesOuvertes(edition.id),
     avancementJury(edition.id),
     demandesNonTraitees(),
+    gardeFousDesactives(edition.id),
   ]);
 
   const maxHeure = Math.max(1, ...heures.map((h) => h.n));
@@ -80,6 +82,28 @@ export default async function PageTableauDeBord({
               : ''
           }`}
         />
+
+        {/* Avertissement permanent : ce n'est pas une alerte au sens ARIA,
+            qui sert aux messages transitoires. Le titre suffit à l'annoncer. */}
+        {manques.length > 0 && (
+          <section
+            aria-labelledby="garde-fous"
+            className="mt-s-6 rounded-bloc border-2 border-avert-500 bg-avert-50 p-s-5"
+          >
+            <h2 id="garde-fous" className="font-bold text-avert-900">
+              Garde-fous désactivés pour la recette
+            </h2>
+            <ul className="mt-s-3 list-disc space-y-s-1 pl-s-6 text-avert-900">
+              {manques.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+            <p className="mt-s-3 text-petit text-avert-900">
+              À rallumer avant l’ouverture des votes : réglage « vérification par code » dans
+              Éditions, et second facteur sur chaque compte sensible.
+            </p>
+          </section>
+        )}
 
         {e && MESSAGES[e] && (
           <p role="alert" className="mt-s-5 rounded-champ bg-alerte-50 p-s-4 text-alerte-900">

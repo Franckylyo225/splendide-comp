@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { MESSAGES } from '@/modules/vote/messages';
 import { contexteRequete } from '@/modules/vote/requete';
 import { demanderCode } from '@/modules/vote/service';
-import { poserIntention } from '@/modules/vote/session';
+import { poserIntention, poserSessionVotant } from '@/modules/vote/session';
 import { ficheParSlug } from '@/modules/candidates/requetes';
 
 const schema = z.object({
@@ -32,6 +32,18 @@ export async function POST(requete: Request) {
   if (!resultat.ok) {
     const statut = resultat.code === 'trop_de_demandes' ? 429 : 400;
     return NextResponse.json({ ok: false, code: resultat.code, message: resultat.message }, { status: statut });
+  }
+
+  // Édition sans code : le vote est déjà enregistré, on ouvre la session et
+  // le client passe directement à la confirmation.
+  if ('voteDirect' in resultat) {
+    await poserSessionVotant(resultat.votantId, resultat.dureeSessionJours);
+    return NextResponse.json({
+      ok: true,
+      voteDirect: true,
+      prenom: resultat.prenom,
+      autreCategorie: resultat.autreCategorie,
+    });
   }
 
   const fiche = await ficheParSlug(corps.data.slug);

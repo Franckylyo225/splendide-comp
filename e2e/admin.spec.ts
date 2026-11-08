@@ -1,8 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { changerPhase, fermerBase } from './aide-vote';
+import { changerPhase, fermerBase, ipUnique } from './aide-vote';
 import {
   COMPTES,
   connecterAdmin,
+  lireDeuxFacteurs,
+  reglerDeuxFacteurs,
   etatDuVote,
   phaseDe,
   revaliderVote,
@@ -15,6 +17,13 @@ import {
  *  écrite. */
 
 test.describe.configure({ mode: 'serial' });
+
+/** La connexion est limitée à dix tentatives par quart d'heure et par
+ *  connexion : sans adresse propre à chaque test, la suite finirait par se
+ *  bloquer elle-même au bout de quelques exécutions. */
+test.beforeEach(async ({ page }) => {
+  await page.setExtraHTTPHeaders({ 'x-forwarded-for': ipUnique() });
+});
 
 test.afterAll(async () => {
   await changerPhase(2026, 'votes_ouverts');
@@ -43,7 +52,10 @@ test('un mot de passe faux ne dit pas si le compte existe', async ({ page }) => 
   await expect(page.getByRole('alert')).toContainText('Adresse e-mail ou mot de passe incorrect');
 });
 
-test('le mot de passe seul ne suffit pas : le second facteur est exigé', async ({ page }) => {
+test('quand le second facteur est actif, le mot de passe seul ne suffit pas', async ({ page }) => {
+  const initial = await lireDeuxFacteurs(COMPTES.superAdmin);
+  await reglerDeuxFacteurs(COMPTES.superAdmin, true);
+
   await page.goto('/admin/connexion');
   await page.getByLabel('Adresse e-mail').fill(COMPTES.superAdmin);
   await page.getByLabel('Mot de passe').fill('splendide-dev-2026');
@@ -57,6 +69,29 @@ test('le mot de passe seul ne suffit pas : le second facteur est exigé', async 
   await page.getByLabel(/code à six chiffres/i).fill('000000');
   await page.getByRole('button', { name: 'Valider' }).click();
   await expect(page.getByRole('alert')).toContainText('Ce code n’est pas le bon');
+
+  await reglerDeuxFacteurs(COMPTES.superAdmin, initial);
+});
+
+test('second facteur désactivé : le mot de passe ouvre directement le back-office', async ({
+  page,
+}) => {
+  const initial = await lireDeuxFacteurs(COMPTES.superAdmin);
+  await reglerDeuxFacteurs(COMPTES.superAdmin, false);
+
+  await page.context().clearCookies();
+  await page.goto('/admin/connexion');
+  await page.getByLabel('Adresse e-mail').fill(COMPTES.superAdmin);
+  await page.getByLabel('Mot de passe').fill('splendide-dev-2026');
+  await page.getByRole('button', { name: 'Se connecter' }).click();
+
+  await expect(page).toHaveURL(/\/admin(\?|$)/);
+  await expect(page.getByRole('heading', { name: 'Tableau de bord' })).toBeVisible();
+
+  // Et le back-office le signale, pour qu'on ne l'oublie pas avant l'ouverture.
+  await expect(page.getByText(/garde-fous désactivés/i)).toBeVisible();
+
+  await reglerDeuxFacteurs(COMPTES.superAdmin, initial);
 });
 
 test('connexion complète : le tableau de bord pilote l’édition en ligne', async ({ page }) => {
@@ -73,7 +108,7 @@ test('fermer les votes sans écrire CLOTURER ne change rien', async ({ page }) =
   await page.getByRole('radio', { name: 'Votes clos' }).check({ force: true });
   await page.getByRole('button', { name: 'Appliquer la phase' }).click();
 
-  await expect(page.getByRole('alert')).toContainText('CLOTURER');
+  await expect(page.getByText(/phase inchangée/i)).toContainText('CLOTURER');
   expect(await phaseDe(2026)).toBe('votes_ouverts');
 });
 

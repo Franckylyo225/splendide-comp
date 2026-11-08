@@ -23,7 +23,30 @@ export type { SessionAdmin };
 
 export type Role = 'super_admin' | 'editeur' | 'moderateur';
 
+/** Rôles pour lesquels le second facteur doit être actif en production :
+ *  ce sont ceux qui peuvent ouvrir, fermer et invalider des votes. */
 export const ROLES_AVEC_DEUX_FACTEURS: Role[] = ['super_admin', 'moderateur'];
+
+/** Le second facteur est demandé compte par compte, par le réglage
+ *  `deux_facteurs_actif`. Il est désactivé pendant la recette pour ne pas
+ *  gêner les essais, et doit être rallumé avant la mise en ligne — l'écran
+ *  d'accueil du back-office le rappelle tant que ce n'est pas fait. */
+export function exigeDeuxFacteurs(utilisateur: {
+  role: string;
+  deuxFacteursActif: boolean;
+  deuxFacteursSecret: string | null;
+}): boolean {
+  return utilisateur.deuxFacteursActif && Boolean(utilisateur.deuxFacteursSecret);
+}
+
+/** Comptes sensibles qui n'ont pas encore de second facteur : signalés dans
+ *  le back-office, bloquants avant la mise en ligne. */
+export function deuxFacteursManquant(utilisateur: {
+  role: string;
+  deuxFacteursActif: boolean;
+}): boolean {
+  return ROLES_AVEC_DEUX_FACTEURS.includes(utilisateur.role as Role) && !utilisateur.deuxFacteursActif;
+}
 
 export async function hacherMotDePasse(motDePasse: string): Promise<string> {
   return hash(motDePasse);

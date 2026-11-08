@@ -100,3 +100,33 @@ export async function nombreDeVotes(numeroNational: string) {
     where t.telephone_hash = ${hash} and v.etat = 'valide'`;
   return Number(ligne.n);
 }
+
+/** Lit et règle la vérification par code pour une édition. Les parcours du
+ *  code doivent l'exiger, ceux de la recette simplifiée non : chacun pose son
+ *  décor et le remet en place. */
+export async function lireExigeOtp(annee = 2026): Promise<boolean> {
+  const [l] = await base()`
+    select r.exige_otp from regles_de_vote r
+    join editions e on e.id = r.edition_id where e.annee = ${annee}`;
+  return Boolean(l.exige_otp);
+}
+
+export async function reglerExigeOtp(valeur: boolean, annee = 2026) {
+  await base()`
+    update regles_de_vote set exige_otp = ${valeur}
+    where edition_id = (select id from editions where annee = ${annee})`;
+}
+
+/** Les lectures sont mises en cache (CACHE_TTL=1 s en recette) et servies
+ *  pendant leur régénération. Après un changement de réglage, il faut laisser
+ *  l'entrée expirer, déclencher sa régénération, puis la laisser aboutir. */
+export async function rechauffer(chemin: string) {
+  const base = process.env.PW_BASE_URL ?? 'http://127.0.0.1:3010';
+  // En développement, la régénération recompile : deux passes valent mieux
+  // qu'une, et l'attente est franche.
+  for (let i = 0; i < 2; i++) {
+    await new Promise((r) => setTimeout(r, 1300));
+    await fetch(base + chemin).catch(() => {});
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+}

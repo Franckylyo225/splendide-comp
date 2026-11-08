@@ -15,6 +15,11 @@ import postgres from 'postgres';
 
 const REEL = process.argv.includes('--reel');
 
+/** Pendant la recette, le code de vote et le second facteur du back-office
+ *  sont désactivés : ils gênent les essais et n'apportent rien en local.
+ *  `--securise` remet les deux en marche, comme en production. */
+const SECURISE = process.argv.includes('--securise');
+
 const OUVERTURE_REELLE = new Date('2027-01-20T00:00:00Z');
 const FERMETURE_REELLE = new Date('2027-02-03T23:59:59Z');
 
@@ -154,9 +159,9 @@ async function main() {
     await sql`
       insert into utilisateurs (nom, email, role, mot_de_passe_hash, deux_facteurs_actif,
                                 deux_facteurs_secret) values
-        ('Awa K.', 'admin@goulico.ci', 'super_admin', ${empreinte}, true, ${SECRET_TOTP_DEV}),
+        ('Awa K.', 'admin@goulico.ci', 'super_admin', ${empreinte}, ${SECURISE}, ${SECRET_TOTP_DEV}),
         ('Éditrice contenus', 'contenus@goulico.ci', 'editeur', ${empreinte}, false, null),
-        ('Modération des votes', 'votes@goulico.ci', 'moderateur', ${empreinte}, true, ${SECRET_TOTP_DEV})`;
+        ('Modération des votes', 'votes@goulico.ci', 'moderateur', ${empreinte}, ${SECURISE}, ${SECRET_TOTP_DEV})`;
     const [admin] = await sql`select id from utilisateurs where role = 'super_admin'`;
 
     /* ---------------------------------------------------------------- */
@@ -310,8 +315,15 @@ async function main() {
               })}, now())`;
 
     console.log(
-      `Comptes du back-office : admin@goulico.ci / ${MOT_DE_PASSE_DEV} · second facteur TOTP`,
+      `Comptes du back-office : admin@goulico.ci / ${MOT_DE_PASSE_DEV}` +
+        (SECURISE ? ' · second facteur TOTP actif' : ' · second facteur désactivé'),
     );
+    if (!SECURISE) {
+      console.log(
+        '  Recette simplifiée : pas de code de vote, pas de second facteur.\n' +
+          '  `pnpm db:seed --securise` rallume les deux, comme en production.',
+      );
+    }
 
     console.log('Édition 2025 : palmarès réel installé (3 lauréates, 5 prix, 14 partenaires, 4 chiffres).');
 
@@ -354,9 +366,9 @@ async function main() {
 
     await sql`
       insert into regles_de_vote (edition_id, ouverture, fermeture, indicatifs_autorises,
-                                  reglement_version, affichage_compteurs)
+                                  reglement_version, affichage_compteurs, exige_otp)
       values (${e2026.id}, ${ouverture}, ${fermeture}, ${sql.array(INDICATIFS)},
-              'v1 · édition 2026', 'masques')`;
+              'v1 · édition 2026', 'masques', ${SECURISE})`;
 
     // Les sept étapes du format. Les durées contradictoires entre la plaquette et
     // le dossier partenaire (V7) restent en texte libre ; la demi-finale est
