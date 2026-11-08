@@ -59,12 +59,25 @@ test.describe('pied de page', () => {
     await expect(pied.getByRole('link', { name: 'Espace jury' })).toBeVisible();
   });
 
-  test('n’affiche que les partenaires institutionnels enregistrés', async ({ page }) => {
+  test('n’affiche que les partenaires institutionnels de l’édition', async ({ page }) => {
     await page.goto('/');
     const pied = page.getByRole('contentinfo');
-    // Le jeu de données ne rattache qu'un partenaire institutionnel à 2026 :
-    // le bloc ne doit pas inventer de logo de remplacement.
-    await expect(pied.getByText('Agence Emploi Jeunes')).toBeVisible();
+    const bloc = pied.locator('section').filter({ hasText: 'Partenaires institutionnels' });
+    // Les logos sont en chargement différé : il faut les amener à l'écran.
+    await bloc.scrollIntoViewIfNeeded();
+
+    // Les logos portent le nom du partenaire en texte alternatif : un logo
+    // seul n'est pas lisible par tout le monde.
+    await expect(bloc.getByRole('img', { name: 'Commune de Yopougon' })).toBeVisible();
+    await expect(
+      bloc.getByRole('img', { name: 'Conseil national des jeunes de Côte d’Ivoire' }),
+    ).toBeVisible();
+
+    // Et aucun emplacement de remplacement : un partenaire sans logo affiche
+    // son nom, jamais un cadre vide.
     await expect(pied.getByText('[Logo institution]')).toHaveCount(0);
+
+    // Les médias et les prestataires ne sont pas « institutionnels ».
+    await expect(bloc.getByRole('img', { name: 'Life TV' })).toHaveCount(0);
   });
 });

@@ -805,7 +805,7 @@ Les pages concernées par le registre sombre : *Devenir partenaire*, kit presse,
 | 6 | Prix et montants 2026 | Tableau | **MVP** | Direction |
 | 7 | Jury 2026 : nom, fonction, photo | — | MVP | Direction |
 | 8 | Dossier de partenariat 2026 | PDF ≤ 5 Mo | **MVP** | Commercial |
-| 9 | Logos des partenaires 2025 et 2026 | SVG/PNG transparent | MVP | Commercial |
+| 9 | Logos des partenaires | **Reçu le 8 novembre 2026** : planche de 13 logos, découpée et intégrée. Reste à obtenir les **fichiers vectoriels** de chaque partenaire : les versions actuelles viennent d'une capture de 1042 px de large, soit environ 100 px par logo. | MVP | Commercial |
 | 10 | Textes légaux : conditions de participation, confidentialité, mentions | Word | **MVP** | Juriste |
 | 11 | Règlement des votes validé | Word | **MVP** | Juriste |
 | 12 | Photos 2025 (20 à 30 sélectionnées) | JPG haute définition | MVP | Communication |
@@ -1131,6 +1131,7 @@ Estimation indicative V2 : **25 à 35 j·h** selon le périmètre retenu.
 | V10 | **Prix 2026 et prix spéciaux** (montants, mérite, bonne attitude, coup de cœur du digital) | À confirmer ; les prix sont déjà paramétrables par édition | Accroche, page édition, palmarès |
 | V11 | **Consentements 2025** sur le niveau d'études et le chiffre d'affaires | Régulariser avant mise en ligne du palmarès ; à défaut, masquer ces champs | Palmarès, archives |
 | V12 | **Source du chiffre « 4 M+ femmes touchées »** | Sourcer ou retirer | Accueil, page partenaire |
+| V25 | **Partenaires 2026** : la planche de logos reçue le 8 novembre 2026 ne correspond pas à la liste 2025 du brief. Sept noms nouveaux (MTN, CNJCI, La Régionale, Kindi Fondation, Ivoire Conseils & Stratégies, Win’s Design, Assistance Juridique) ; les deux ministères, la mairie de Koumassi, l’Agence Emploi Jeunes, Flash et RTI n’y figurent pas. | Traiter cette planche comme la liste **2026** et laisser 2025 telle que le brief la décrit. À confirmer, ainsi que le **niveau** de chacun : MTN est enregistré comme sponsor leader, les quatre cabinets comme partenaires techniques, faute d’information. | Accueil, pied de page, page édition |
 | V13 | **Domaine** | **Domaine dédié court** (`splendidecompetition.ci` ou plus court encore), avec redirection depuis une page de goulico.ci — le lien doit être lisible dans un message WhatsApp | URL, aperçus, SEO |
 | V14 | **Coquille « COMPETTITION »** | Corriger les fichiers fournis ; le site écrit « COMPÉTITION » avec accents | Logos, visuels, titres |
 | V15 | Affichage des compteurs de votes | **Masqués** pendant toute la finale | Fiche, liste |

@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import clsx from 'clsx';
 import { ArrowRight, Check, X } from 'lucide-react';
@@ -281,9 +282,24 @@ export function PartnerGrid({
       {partenaires.map((p) => (
         <li
           key={p.id}
-          className="flex min-h-[72px] flex-col justify-center rounded-champ border border-gris-200 px-s-4 py-s-3 text-petit"
+          className="flex min-h-[112px] flex-col items-center justify-center gap-s-2 rounded-champ border border-gris-200 bg-white px-s-4 py-s-4 text-center text-petit"
         >
-          <span className="font-bold">{p.nom}</span>
+          {p.logoUrl ? (
+            // Le nom reste porté par le texte alternatif : un logo seul n'est
+            // pas lisible par tout le monde.
+            <Image
+              src={p.logoUrl}
+              alt={p.nom}
+              width={240}
+              height={120}
+              sizes="240px"
+              // Borné en hauteur ET en largeur : sans la seconde limite, un
+              // logo carré paraît deux fois plus petit qu'un logo large.
+              className="max-h-16 w-auto max-w-[78%] object-contain"
+            />
+          ) : (
+            <span className="font-bold">{p.nom}</span>
+          )}
           {p.roleAffiche && <span className="text-gris-600">{p.roleAffiche}</span>}
         </li>
       ))}

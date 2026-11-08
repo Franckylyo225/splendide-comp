@@ -91,22 +91,86 @@ const FAQ_VOTE = [
   },
 ];
 
-/** Partenaires réellement cités dans les sources pour 2025. */
-const PARTENAIRES_2025: { nom: string; type: string; role?: string; niveau?: string }[] = [
-  { nom: 'M. Amadou Coulibaly', type: 'personnalite', role: 'Parrain de l’édition', niveau: 'parrain' },
-  { nom: 'Prissy la Dégameuse', type: 'personnalite', role: 'Mentor', niveau: 'mentor' },
+/** Catalogue des partenaires.
+ *
+ *  Deux sources, qui ne disent pas la même chose :
+ *   - le brief liste les partenaires de l'édition 2025 (ministères, mairies,
+ *     Agence Emploi Jeunes, ADN Consulting, Flash, Life, AfrikMag, RTI,
+ *     Educarrière) ;
+ *   - le tableau de logos fourni par Gouli & Co le 8 novembre 2026 montre un
+ *     autre ensemble, avec sept noms nouveaux et sans les ministères.
+ *
+ *  On ne fusionne pas les deux : 2025 garde la liste du brief, 2026 reçoit
+ *  celle des logos. `[À VALIDER]` Confirmer que ce tableau est bien celui de
+ *  l'édition 2026, et préciser le niveau de chaque partenaire.
+ */
+const CATALOGUE: {
+  nom: string;
+  type: string;
+  logo?: string;
+  /** Vrai quand le nom vient du logo plutôt que du brief. */
+  renomme?: string;
+}[] = [
+  // Personnalités et institutions citées par le brief pour 2025
+  { nom: 'M. Amadou Coulibaly', type: 'personnalite' },
+  { nom: 'Prissy la Dégameuse', type: 'personnalite' },
   { nom: 'Ministère de la Communication', type: 'institutionnel' },
   { nom: 'Ministère de la Femme, de la Famille et de l’Enfant', type: 'institutionnel' },
-  { nom: 'Mairie de Yopougon', type: 'institutionnel' },
   { nom: 'Mairie de Koumassi', type: 'institutionnel' },
   { nom: 'Agence Emploi Jeunes', type: 'institutionnel' },
-  { nom: 'ADN Consulting', type: 'sponsor_epreuve', role: 'Sponsor d’épreuve · offre Contrachap' },
-  { nom: 'Flash Savon de Marseille (G2I)', type: 'sponsor_epreuve', role: 'Sponsor d’épreuve' },
-  { nom: 'Life TV', type: 'media' },
-  { nom: 'Life Radio', type: 'media' },
-  { nom: 'AfrikMag', type: 'media' },
+  { nom: 'Flash Savon de Marseille (G2I)', type: 'sponsor_epreuve' },
   { nom: 'RTI', type: 'media' },
-  { nom: 'Educarrière', type: 'media' },
+
+  // Partenaires dont le logo a été fourni. Les noms suivent le logo, qui est
+  // la marque propre du partenaire.
+  { nom: 'Commune de Yopougon', type: 'institutionnel', logo: 'commune-yopougon', renomme: 'Mairie de Yopougon' },
+  { nom: 'Conseil national des jeunes de Côte d’Ivoire', type: 'institutionnel', logo: 'cnjci' },
+  { nom: 'La Régionale', type: 'institutionnel', logo: 'la-regionale' },
+  { nom: 'Kindi Fondation', type: 'institutionnel', logo: 'kindi-fondation' },
+  { nom: 'MTN', type: 'sponsor_leader', logo: 'mtn' },
+  { nom: 'ADN Consulting', type: 'sponsor_epreuve', logo: 'adn-consulting' },
+  { nom: 'Ivoire Conseils & Stratégies', type: 'technique', logo: 'ivoire-conseils-strategies' },
+  { nom: 'Win’s Design', type: 'technique', logo: 'wins-design' },
+  { nom: 'Assistance Juridique', type: 'technique', logo: 'assistance-juridique' },
+  { nom: 'Life TV', type: 'media', logo: 'life-tv' },
+  { nom: 'Life Radio 107.7', type: 'media', logo: 'life-radio', renomme: 'Life Radio' },
+  { nom: 'AfrikMag', type: 'media', logo: 'afrikmag' },
+  { nom: 'Educarrière.ci', type: 'media', logo: 'educarriere', renomme: 'Educarrière' },
+];
+
+/** Édition 2025 : la liste du brief, avec les rôles qu'il précise. */
+const LIENS_2025: { nom: string; role?: string; niveau?: string }[] = [
+  { nom: 'M. Amadou Coulibaly', role: 'Parrain de l’édition', niveau: 'parrain' },
+  { nom: 'Prissy la Dégameuse', role: 'Mentor', niveau: 'mentor' },
+  { nom: 'Ministère de la Communication' },
+  { nom: 'Ministère de la Femme, de la Famille et de l’Enfant' },
+  { nom: 'Commune de Yopougon' },
+  { nom: 'Mairie de Koumassi' },
+  { nom: 'Agence Emploi Jeunes' },
+  { nom: 'ADN Consulting', role: 'Sponsor d’épreuve · offre Contrachap' },
+  { nom: 'Flash Savon de Marseille (G2I)', role: 'Sponsor d’épreuve' },
+  { nom: 'Life TV' },
+  { nom: 'Life Radio 107.7' },
+  { nom: 'AfrikMag' },
+  { nom: 'RTI' },
+  { nom: 'Educarrière.ci' },
+];
+
+/** Édition 2026 : le tableau de logos fourni par Gouli & Co. */
+const LIENS_2026: { nom: string; role?: string }[] = [
+  { nom: 'MTN' },
+  { nom: 'Commune de Yopougon' },
+  { nom: 'Conseil national des jeunes de Côte d’Ivoire' },
+  { nom: 'La Régionale' },
+  { nom: 'Kindi Fondation' },
+  { nom: 'Ivoire Conseils & Stratégies' },
+  { nom: 'Life TV' },
+  { nom: 'Life Radio 107.7' },
+  { nom: 'AfrikMag' },
+  { nom: 'Educarrière.ci' },
+  { nom: 'Win’s Design' },
+  { nom: 'Assistance Juridique' },
+  { nom: 'ADN Consulting' },
 ];
 
 /** Grille du jury proposée au brief §7.3, sur 20 points pondérés. */
@@ -168,12 +232,15 @@ async function main() {
     /* Partenaires                                                       */
     /* ---------------------------------------------------------------- */
     const partenaires: Record<string, string> = {};
-    for (const p of PARTENAIRES_2025) {
+    for (const p of CATALOGUE) {
       const [ligne] = await sql`
-        insert into partenaires (nom, type) values (${p.nom}, ${sql.unsafe(`'${p.type}'::type_partenaire`)})
+        insert into partenaires (nom, type, logo_url)
+        values (${p.nom}, ${sql.unsafe(`'${p.type}'::type_partenaire`)},
+                ${p.logo ? `/partenaires/${p.logo}.png` : null})
         returning id`;
       partenaires[p.nom] = ligne.id;
     }
+    const avecLogo = CATALOGUE.filter((p) => p.logo).length;
 
     /* ================================================================ */
     /* ÉDITION 2025 — archivée, chiffres et palmarès réels               */
@@ -199,7 +266,7 @@ async function main() {
       insert into regles_de_vote (edition_id, ouverture, fermeture, indicatifs_autorises, reglement_version)
       values (${e2025.id}, '2025-11-20T00:00:00Z', '2025-12-04T23:59:59Z', ${sql.array(INDICATIFS)}, 'v1 · édition 2025')`;
 
-    for (const p of PARTENAIRES_2025) {
+    for (const p of LIENS_2025) {
       await sql`
         insert into partenaires_edition (edition_id, partenaire_id, niveau, role_affiche)
         values (${e2025.id}, ${partenaires[p.nom]}, ${p.niveau ?? null}, ${p.role ?? null})`;
@@ -325,7 +392,9 @@ async function main() {
       );
     }
 
-    console.log('Édition 2025 : palmarès réel installé (3 lauréates, 5 prix, 14 partenaires, 4 chiffres).');
+    console.log(
+      `Édition 2025 : palmarès réel installé (3 lauréates, 5 prix, ${LIENS_2025.length} partenaires, 4 chiffres).`,
+    );
 
     /* ================================================================ */
     /* ÉDITION 2026 — en cours, finale digitale, votes ouverts           */
@@ -409,10 +478,10 @@ async function main() {
         (${e2026.id}, 'Prime de participation', 60000, 'decision_organisateur',
          'Versée à chaque finaliste.', 6)`;
 
-    for (const nom of ['Agence Emploi Jeunes', 'ADN Consulting', 'Flash Savon de Marseille (G2I)', 'Life TV', 'Life Radio', 'AfrikMag', 'RTI', 'Educarrière']) {
+    for (const [i, p] of LIENS_2026.entries()) {
       await sql`
-        insert into partenaires_edition (edition_id, partenaire_id, role_affiche)
-        values (${e2026.id}, ${partenaires[nom]}, null)`;
+        insert into partenaires_edition (edition_id, partenaire_id, role_affiche, ordre)
+        values (${e2026.id}, ${partenaires[p.nom]}, ${p.role ?? null}, ${i})`;
     }
 
     /* --- Les 20 finalistes : noms de remplacement, à remplacer par les vraies --- */
@@ -572,7 +641,8 @@ async function main() {
 
     console.log(
       `Édition 2026 : 20 finalistes (noms de remplacement), 5 jurés, 6 critères, ` +
-        `${nbVotes} votes fictifs, 2 anomalies.`,
+        `${nbVotes} votes fictifs, 2 anomalies, ${LIENS_2026.length} partenaires ` +
+        `(${avecLogo} logos).`,
     );
 
     /* ================================================================ */

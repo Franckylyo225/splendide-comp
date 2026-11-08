@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import clsx from 'clsx';
 import { Heart } from 'lucide-react';
+import { dateHeure } from '@/lib/format/date';
 import type { CarteFinaliste } from '@/modules/candidates/requetes';
 import type { TextePhase } from '@/modules/edition/accueil';
 import { BadgeCategorie } from '@/ui/primitives/Badge';
@@ -70,9 +71,16 @@ export function PhaseHero({
           </div>
 
           {fermeture && (
-            <div className="mt-s-10 flex flex-wrap items-center gap-s-5">
-              <p className="surtitre text-rose-300">Clôture dans</p>
-              <Countdown echeance={fermeture} />
+            <div className="mt-s-10">
+              <div className="flex flex-wrap items-center gap-s-5">
+                <p className="surtitre text-rose-300">Clôture dans</p>
+                <Countdown echeance={fermeture} />
+              </div>
+              {/* La date en toutes lettres : elle reste lisible même sans
+                  JavaScript, quand le compte à rebours ne s'affiche pas. */}
+              <p className="mt-s-3 text-petit text-gris-400">
+                Clôture le {dateHeure(new Date(fermeture))}, heure d’Abidjan.
+              </p>
             </div>
           )}
         </div>

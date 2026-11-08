@@ -103,14 +103,24 @@ export function Footer({ partenairesInstitutionnels = [], annee }: Props) {
             <h2 className="surtitre text-gris-500">Partenaires institutionnels</h2>
             <ul className="mt-s-5 flex flex-wrap gap-s-4">
               {partenairesInstitutionnels.map((p) => (
-                <li
-                  key={p.id}
-                  className="flex min-h-[64px] items-center rounded-champ border border-nuit-600 px-s-6 text-petit text-gris-300"
-                >
+                <li key={p.id}>
                   {p.logoUrl ? (
-                    <Image src={p.logoUrl} alt={p.nom} width={160} height={40} className="h-8 w-auto" />
+                    // Les logos fournis ont un fond blanc : sur le fond nuit,
+                    // ils ont besoin de leur propre tuile.
+                    <span className="flex min-h-[72px] min-w-[120px] items-center justify-center rounded-champ bg-white px-s-5 py-s-3">
+                      <Image
+                        src={p.logoUrl}
+                        alt={p.nom}
+                        width={200}
+                        height={100}
+                        sizes="160px"
+                        className="max-h-12 w-auto max-w-[150px] object-contain"
+                      />
+                    </span>
                   ) : (
-                    p.nom
+                    <span className="flex min-h-[64px] items-center rounded-champ border border-nuit-600 px-s-6 text-petit text-gris-300">
+                      {p.nom}
+                    </span>
                   )}
                 </li>
               ))}

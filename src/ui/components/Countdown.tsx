@@ -25,15 +25,40 @@ function reste(echeance: number, maintenant: number) {
 
 /** Compte à rebours de clôture des votes.
  *  À l'échéance, il bascule seul sur « Votes clos » : aucune intervention
- *  humaine n'est nécessaire, et le serveur refuse les votes de toute façon. */
+ *  humaine n'est nécessaire, et le serveur refuse les votes de toute façon.
+ *
+ *  Rien n'est calculé au rendu serveur : la page est servie depuis le cache,
+ *  une durée calculée là-bas serait fausse de plusieurs dizaines de secondes,
+ *  et elle ne correspondrait pas à ce que le client affiche dans la seconde
+ *  qui suit. Le compte s'affiche donc après hydratation. */
 export function Countdown({ echeance, variante = 'large' }: Props) {
   const cible = new Date(echeance).getTime();
-  const [t, setT] = useState(() => reste(cible, Date.now()));
+  const [t, setT] = useState<ReturnType<typeof reste> | null>(null);
 
   useEffect(() => {
+    setT(reste(cible, Date.now()));
     const id = setInterval(() => setT(reste(cible, Date.now())), 1000);
     return () => clearInterval(id);
   }, [cible]);
+
+  if (t === null) {
+    // Gabarit vide, aux dimensions définitives : la mise en page ne bouge pas
+    // quand les chiffres arrivent.
+    return variante === 'compact' ? (
+      <p className="font-display text-titre-m text-transparent" aria-hidden="true">
+        00j 00h 00m
+      </p>
+    ) : (
+      <div className="flex gap-s-3" aria-hidden="true">
+        {['jours', 'heures', 'min', 'sec'].map((unite) => (
+          <div key={unite} className="min-w-[72px] rounded-champ bg-nuit-800 px-s-3 py-s-3 text-center">
+            <span className="block font-display text-display-s text-nuit-600">--</span>
+            <span className="block text-micro uppercase tracking-wide text-nuit-600">{unite}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   if (t.expire) {
     return (
