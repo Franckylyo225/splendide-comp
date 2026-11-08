@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794122354347,
+      "tag": "0000_flowery_bushwacker",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794122381527,
+      "tag": "0001_audit_chaine_et_garde_fous",
+      "breakpoints": true
+    }
+  ]
+}

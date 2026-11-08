@@ -72,7 +72,8 @@ for (const page of Object.keys(pages)) {
   // Les pages de développement et les routes internes ne sont pas budgétées.
   if (page.startsWith('/_') || page === '/socle/page') continue;
   if (page.endsWith('/layout')) continue; // gabarit, pas une route
-  const route = page.replace(/\/page$/, '') || '/';
+  // Les groupes de routes — (public), (legal) — ne sont pas des segments d'URL.
+  const route = page.replace(/\/page$/, '').replace(/\/\([^)]+\)/g, '') || '/';
 
   const fichiers = fichiersDuPremierChargement(page);
   const js = fichiers.filter((f) => f.endsWith('.js')).reduce((t, f) => t + tailleGzip(f), 0);

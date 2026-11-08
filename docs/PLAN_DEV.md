@@ -24,7 +24,7 @@ Unité d'estimation : jour-homme (j). Total **61 j** conforme au brief §15.1, r
 
 ---
 
-## Lot 1 — Base de données et socle (5 j)
+## Lot 1 — Base de données et socle (5 j) · ✅ fait le 8 novembre 2026
 
 | Étape | Détail |
 | --- | --- |
@@ -36,7 +36,7 @@ Unité d'estimation : jour-homme (j). Total **61 j** conforme au brief §15.1, r
 | 1.6 | Jeu de données : édition 2025 archivée (palmarès réel du brief), édition 2026 en cours avec 20 finalistes de remplacement, 2027 en brouillon, votes et anomalies fictifs pour le back-office, 5 jurés, 3 comptes admin |
 | 1.7 | `Header` et `Footer` (clair, sombre, compact) d'après `design/screens/png/Header.png` et `Footer.png` |
 
-**Vérification** : `pnpm db:reset && pnpm db:seed` reconstruit tout ; un test Vitest prouve qu'un second vote même numéro / même catégorie / même jour est **refusé par la base** ; `verif-audit` valide la chaîne.
+**Vérification** : faite. `pnpm db:reset && pnpm db:seed` reconstruit les trois éditions. 23 tests d'intégration prouvent les garde-fous sur une base dédiée (`splendide_test`), chacun dans une transaction annulée : second vote du même numéro refusé par l'index, vote dans l'autre catégorie accepté, vote du lendemain accepté, vote invalidé qui libère la place sans disparaître, invalidation sans motif refusée, vote hors fenêtre et hors phase refusés, chaîne d'audit vérifiée et falsification détectée, rôle applicatif incapable d'écrire dans le journal autrement que par `audit_append`, note non modifiable après validation, pondération dont la somme n'est pas 1 refusée. `pnpm verif-audit` valide la chaîne. 14 parcours Playwright couvrent l'en-tête, le pied de page et le menu mobile **script désactivé**.
 
 ---
 

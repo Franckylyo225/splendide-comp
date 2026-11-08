@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"scripts/**/*.ts\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"scripts/**/*.ts\"",
-    "test": "vitest run",
+    "test": "tsx scripts/preparer-base-test.ts && vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
@@ -25,7 +25,8 @@
     "verif-audit": "tsx scripts/verif-audit.ts",
     "budget": "next build && tsx scripts/budget-perf.ts",
     "verif-adapters": "tsx scripts/verif-adapters.ts",
-    "verif": "pnpm typecheck && pnpm lint && pnpm test && pnpm verif-adapters"
+    "verif": "pnpm typecheck && pnpm lint && pnpm test && pnpm verif-adapters",
+    "db:test": "tsx scripts/preparer-base-test.ts"
   },
   "dependencies": {
     "clsx": "2.1.1",
