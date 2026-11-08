@@ -101,12 +101,12 @@ const PARTENAIRES_2025: { nom: string; type: string; role?: string; niveau?: str
 
 /** Grille du jury proposée au brief §7.3, sur 20 points pondérés. */
 const CRITERES = [
-  ['Présentation du produit', 'Le produit est montré, décrit, son usage est clair', 4],
-  ['Argumentaire commercial', 'Bénéfices, prix, objections anticipées', 5],
-  ['Force de persuasion', 'Conviction, posture, regard, énergie', 4],
-  ['Créativité de la vidéo', 'Idée, mise en scène, originalité avec peu de moyens', 3],
-  ['Appel à l’action', 'On sait quoi faire pour acheter', 2],
-  ['Qualité de l’expression', 'Clarté du propos, maîtrise du temps imparti', 2],
+  ['Présentation du produit', 'Le produit est montré, décrit, son usage est clair.', 4],
+  ['Argumentaire commercial', 'Bénéfices, prix, objections anticipées.', 5],
+  ['Force de persuasion', 'Conviction, posture, regard, énergie.', 4],
+  ['Créativité de la vidéo', 'Idée, mise en scène, originalité avec peu de moyens.', 3],
+  ['Appel à l’action', 'On sait quoi faire pour acheter.', 2],
+  ['Qualité de l’expression', 'Clarté du propos, maîtrise du temps imparti.', 2],
 ] as const;
 
 /** Tirage déterministe : deux exécutions du jeu de données donnent les mêmes
@@ -455,7 +455,8 @@ async function main() {
       for (const f of finalistes.slice(0, aNoter)) {
         const etat = indexJure === 0 ? 'validee' : indexJure === 1 ? 'validee' : 'brouillon';
         for (const critereId of criteres) {
-          const valeur = Math.round((5 + tirage() * 5) * 2) / 2;
+          // Entiers : la grille du jury ne propose que 0 à 10, pas de demi-point.
+          const valeur = Math.round(5 + tirage() * 5);
           await sql`
             insert into notes (jure_id, participation_id, critere_id, valeur, etat, validee_le)
             values (${jureId}, ${f.participationId}, ${critereId}, ${valeur},

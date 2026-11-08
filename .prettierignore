@@ -1,5 +1,6 @@
 design/
 docs/
 .next/
+.next-budget/
 pnpm-lock.yaml
 public/fonts/

@@ -49,7 +49,8 @@ pnpm verif-audit    # vérifie la chaîne de hachage du journal d'audit
 - **Lot 1 — modèle de données et socle métier : fait.** 25 tables Drizzle, migrations SQL écrites à la main (index unique partiel des votes, fonction d'audit chaînée, déclencheurs de fenêtre de vote et de notes définitives, révocations de droits), 8 adaptateurs, normalisation E.164, hachage des numéros, jeu de données des trois éditions, `Header` et `Footer`. 64 tests Vitest dont 23 d'intégration, 14 parcours Playwright.
 - **Lot 2 — parcours de vote : fait.** Fiche candidate pré-rendue, liste des finalistes filtrable, modale de vote en trois étapes, parcours complet **sans JavaScript**, trois routes JSON, session votant de 30 jours, limitation de débit, journal d'audit à chaque vote, aperçu social généré. 14 parcours Playwright, dont les dix scénarios obligatoires.
 - **Lot 3 — site public : fait.** Accueil à six phases piloté par la base, Le concept, L'édition, Contact, quatre pages légales, palmarès et archives sur les données réelles. Plus aucun lien de navigation en 404. 52 parcours Playwright.
-- **Lot 4 — espace jury** : à faire, jalon J4 au 22 décembre. Voir `docs/PLAN_DEV.md`.
+- **Lot 4 — espace jury : fait.** Connexion par lien d'invitation à usage unique, session glissante de 2 h tenue par le middleware, liste filtrée par catégories affectées, grille de six critères avec brouillon automatique, validation définitive en deux temps, récapitulatif imprimable, script de relance. Cloisonnement vérifié par un test qui forge l'URL d'une finaliste non affectée.
+- **Lot 5 — back-office** : à faire, jalon J4 au 22 décembre également. Voir `docs/PLAN_DEV.md`.
 
 ### Ce qu'il faut savoir avant de toucher au vote
 
@@ -62,6 +63,8 @@ pnpm verif-audit    # vérifie la chaîne de hachage du journal d'audit
 - Une erreur PostgreSQL remontée par Drizzle a son vrai message dans `e.cause` : utilisez `detailSql()` plutôt que `e.message`.
 - Les textes du bandeau d'accueil vivent dans `contenus` (type `texte_phase`, un par phase), pas dans le code. Le code ne porte qu'un repli neutre.
 - Le règlement des votes est **composé à partir de `regles_de_vote`** : changer une limite en back-office change le texte publié. Ne jamais y écrire une règle en dur.
+- Un cookie ne peut pas être posé pendant le rendu d'une page : la session glissante du jury est renouvelée dans `src/middleware.ts`. Le middleware tourne sur Edge, donc il n'importe que `modules/jury/jeton-session.ts` (jose seulement, jamais `node:crypto`).
+- `pnpm budget` construit dans `.next-budget/` : sinon il écrase le `.next` du serveur de développement, qui tombe en plein travail.
 - `pnpm e2e` lance son propre serveur sur le port 3010 avec `CACHE_TTL=1` : il ne touche pas au `pnpm dev` de la personne. La suite est sérialisée (`workers: 1`) parce que plusieurs fichiers écrivent dans la même base.
 
 Next.js reste en **15.5.x** pendant toute la préparation de la finale : la version 16 renomme `middleware.ts` en `proxy.ts` et remplace `unstable_cache` par `use cache`, deux API sur lesquelles repose la stratégie de cache. Migration prévue après la finale, avec le codemod officiel.

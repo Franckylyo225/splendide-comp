@@ -32,7 +32,7 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
       // Le parcours de vote écrit en base et change la phase de l'édition :
       // il est recetté une seule fois, sur mobile.
-      testIgnore: /(vote|phases)\.spec\.ts/,
+      testIgnore: /(vote|phases|jury)\.spec\.ts/,
     },
   ],
   webServer: {

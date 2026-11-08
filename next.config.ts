@@ -1,6 +1,9 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  // Le budget de performance construit dans son propre dossier : sinon il
+  // écrase le .next du serveur de développement, qui tombe en plein travail.
+  distDir: process.env.NEXT_DIST_DIR ?? '.next',
   poweredByHeader: false,
   reactStrictMode: true,
   images: {

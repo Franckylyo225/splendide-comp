@@ -99,11 +99,15 @@ Le lot critique. Rien d'autre ne démarre avant qu'il soit recetté.
 
 ---
 
-## Lot 4 — Espace jury (5 j)
+## Lot 4 — Espace jury (5 j) · ✅ fait le 8 novembre 2026
 
 Lien magique, liste avec progression et filtres, fiche de notation (vidéo à reprise mémorisée, 6 critères notés avec coefficient, brouillon automatique toutes les 20 s), `ConfirmDialog` de validation définitive, état verrouillé, récapitulatif et export PDF, relances à J-3 et J-1 via `Mailer`.
 
-**Vérification** : un juré ne peut pas lire les notes d'un autre, même en forgeant l'URL (test Playwright) ; aucune écriture possible après validation ; `Valider définitivement` inactif tant qu'un critère manque.
+**Vérification** : faite, neuf parcours. Un juré affecté à une seule catégorie reçoit un 404 sur une finaliste de l'autre, même en forgeant l'URL, et elle n'apparaît pas dans sa liste. Un second juré ouvrant la même fiche voit une grille vierge. Le lien d'invitation ne fonctionne qu'une fois. Une adresse inconnue produit le même message qu'une adresse connue. Le brouillon survit au rechargement. La validation passe par une confirmation explicite, puis les notes sont figées. Et tout le parcours fonctionne **sans JavaScript**, confirmation comprise.
+
+**Trois défauts trouvés en chemin** : le renouvellement de session posait un cookie pendant le rendu d'une page, ce que Next interdit — il est passé dans le middleware, ce qui protège aussi toutes les routes privées ; sans JavaScript, le bouton « Valider définitivement » restait désactivé pour toujours, parce que son état était calculé côté client ; et la confirmation sans JavaScript arrivait sur un second formulaire qui ne repostait pas la grille, donc valider aurait effacé le brouillon — les valeurs reçues complètent désormais celles déjà enregistrées.
+
+**Deux écarts assumés** : l'export PDF du récapitulatif passe par l'impression du navigateur plutôt que par un générateur embarqué — une dépendance lourde pour trois usages par an. Les relances à J-3 et J-1 sont un script (`pnpm jury:relancer`) à brancher sur une tâche planifiée au lot 9 : il n'y a pas d'ordonnanceur en local.
 
 ---
 

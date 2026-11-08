@@ -509,6 +509,27 @@ export const notes = pgTable(
   ],
 );
 
+/** En-tête d'une notation : une ligne par juré et par finaliste, pour porter
+ *  le commentaire d'ensemble. L'état de la notation reste déduit des `notes`
+ *  elles-mêmes : une seule source de vérité. */
+export const notations = pgTable(
+  'notations',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    jureId: uuid('jure_id')
+      .notNull()
+      .references(() => jures.id, { onDelete: 'cascade' }),
+    participationId: uuid('participation_id')
+      .notNull()
+      .references(() => participations.id, { onDelete: 'cascade' }),
+    commentaireGlobal: text('commentaire_global'),
+    /** Reprise de la vidéo, en secondes : le juré retrouve où il s'était arrêté. */
+    videoPositionSecondes: integer('video_position_secondes'),
+    majLe: timestamp('maj_le', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique('notations_jure_participation').on(t.jureId, t.participationId)],
+);
+
 /* ------------------------------------------------------------------ */
 /* Résultats                                                           */
 /* ------------------------------------------------------------------ */

@@ -15,6 +15,13 @@
       "when": 1794122381527,
       "tag": "0001_audit_chaine_et_garde_fous",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794141843804,
+      "tag": "0002_bent_gideon",
+      "breakpoints": true
     }
   ]
 }

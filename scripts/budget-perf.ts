@@ -9,7 +9,7 @@ import { gzipSync } from 'node:zlib';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const NEXT = join(process.cwd(), '.next');
+const NEXT = join(process.cwd(), process.env.NEXT_DIST_DIR ?? '.next');
 
 /** Budgets en kilo-octets gzip. `js` inclut le socle du cadre. */
 const BUDGETS: { route: string; js: number; css: number }[] = [
@@ -35,7 +35,7 @@ function tailleGzip(fichier: string): number {
 
 const manifeste = join(NEXT, 'app-build-manifest.json');
 if (!existsSync(manifeste)) {
-  console.error('Lancez `pnpm build` avant `pnpm budget`.');
+  console.error('Lancez `pnpm build` avant de mesurer, ou simplement `pnpm budget`.');
   process.exit(1);
 }
 

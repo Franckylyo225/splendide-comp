@@ -23,10 +23,11 @@
     "db:seed": "tsx scripts/seed.ts",
     "db:studio": "drizzle-kit studio",
     "verif-audit": "tsx scripts/verif-audit.ts",
-    "budget": "next build && tsx scripts/budget-perf.ts",
+    "budget": "NEXT_DIST_DIR=.next-budget next build && NEXT_DIST_DIR=.next-budget tsx scripts/budget-perf.ts",
     "verif-adapters": "tsx scripts/verif-adapters.ts",
     "verif": "pnpm typecheck && pnpm lint && pnpm test && pnpm verif-adapters",
-    "db:test": "tsx scripts/preparer-base-test.ts"
+    "db:test": "tsx scripts/preparer-base-test.ts",
+    "jury:relancer": "tsx scripts/relancer-jury.ts"
   },
   "dependencies": {
     "clsx": "2.1.1",
