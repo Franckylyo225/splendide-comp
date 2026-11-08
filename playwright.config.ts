@@ -1,4 +1,7 @@
+import { config as chargerEnv } from 'dotenv';
 import { defineConfig, devices } from '@playwright/test';
+
+chargerEnv({ path: '.env.local', quiet: true });
 
 /** Les parcours sont recettés dans les deux contextes qui comptent :
  *  un Android d'entrée de gamme en 390 px (la majorité des votants) et un
@@ -17,7 +20,13 @@ export default defineConfig({
   },
   projects: [
     { name: 'mobile', use: { ...devices['Pixel 5'] } },
-    { name: 'ordinateur', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    {
+      name: 'ordinateur',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
+      // Le parcours de vote écrit en base et change la phase de l'édition :
+      // il est recetté une seule fois, sur mobile.
+      testIgnore: /vote\.spec\.ts/,
+    },
   ],
   webServer: {
     command: 'pnpm dev',

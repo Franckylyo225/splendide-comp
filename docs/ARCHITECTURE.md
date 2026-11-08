@@ -244,6 +244,15 @@ Cibles de la fiche candidate : **≤ 125 Ko de JS gzip**, ≤ 20 Ko de CSS, ≤ 
 
 ---
 
+## 10 bis. Pièges rencontrés, et leur parade
+
+| Piège | Ce qui se passe | Parade retenue |
+| --- | --- | --- |
+| `unstable_cache` sérialise en JSON | Une `Date` ressort en chaîne, et `Intl.DateTimeFormat` lève une erreur en production alors que tout va bien au premier rendu | Les fonctions mises en cache exposent des **chaînes ISO**, jamais des `Date`. `contexteEdition()` et `contexteParticipation()` réhydratent à la frontière du domaine. |
+| Drizzle enveloppe les erreurs PostgreSQL | `e.message` vaut « Failed query: … » : le nom de la contrainte violée et l'exception du déclencheur sont dans `e.cause` | `detailSql()` parcourt la chaîne des causes. Sans elle, une violation de `votes_unicite` deviendrait une erreur 500 au lieu d'un « tu as déjà voté ». |
+| Un limiteur qui confond « cette demande passe » et « il reste du budget » | La dernière demande autorisée est refusée : une votante sur cinq bloquée à tort | `consommer()` renvoie le verdict de la demande en cours, `consulter()` celui du budget restant. Couvert par un test. |
+| Le page `/edition/[annee]/finalistes` lit `searchParams` | La page devient dynamique : elle est rendue à chaque requête, y compris pendant le pic | Accepté en l'état : les requêtes sous-jacentes sont en cache 60 s, donc le coût est un rendu, pas un accès base. À réexaminer au lot 7, avec mesure. Les filtres restent de vrais liens, donc utilisables sans JavaScript et partageables. |
+
 ## 11. Risques techniques propres à cette architecture
 
 | Risque | Parade |

@@ -73,3 +73,10 @@
     text-transform: uppercase;
   }
 }
+
+/* Secousse de 200 ms sur un code refusé (design/screens/png/M-Etats-vote.png) */
+@keyframes secousse {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}

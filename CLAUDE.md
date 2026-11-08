@@ -47,7 +47,8 @@ pnpm verif-audit    # vérifie la chaîne de hachage du journal d'audit
 
 - **Lot 0 — socle : fait.** Next 15.5 + TypeScript strict, Tailwind 3 branché sur le preset du design, polices Anton et Inter servies localement, PostgreSQL 16 local, Vitest, Playwright, budget de performance, règle des adaptateurs. Page vivante du design system : `/socle`.
 - **Lot 1 — modèle de données et socle métier : fait.** 25 tables Drizzle, migrations SQL écrites à la main (index unique partiel des votes, fonction d'audit chaînée, déclencheurs de fenêtre de vote et de notes définitives, révocations de droits), 8 adaptateurs, normalisation E.164, hachage des numéros, jeu de données des trois éditions, `Header` et `Footer`. 64 tests Vitest dont 23 d'intégration, 14 parcours Playwright.
-- **Lot 2 — parcours de vote** : à faire, jalon J2 au 27 novembre. Voir `docs/PLAN_DEV.md`.
+- **Lot 2 — parcours de vote : fait.** Fiche candidate pré-rendue, liste des finalistes filtrable, modale de vote en trois étapes, parcours complet **sans JavaScript**, trois routes JSON, session votant de 30 jours, limitation de débit, journal d'audit à chaque vote, aperçu social généré. 14 parcours Playwright, dont les dix scénarios obligatoires.
+- **Lot 3 — site public (accueil et pages)** : à faire, jalon J3 au 11 décembre. Voir `docs/PLAN_DEV.md`.
 
 ### Ce qu'il faut savoir avant de toucher au vote
 
@@ -55,5 +56,8 @@ pnpm verif-audit    # vérifie la chaîne de hachage du journal d'audit
 - Un vote hors fenêtre ou hors phase est refusé par le déclencheur `votes_fenetre`. Le jeu de données et les tests le contournent explicitement par `set local splendide.ignorer_fenetre = 'on'`.
 - Le journal d'audit ne s'écrit que par `select audit_append(...)` : le rôle applicatif n'a ni INSERT, ni UPDATE, ni DELETE dessus.
 - Par défaut, `pnpm db:seed` ouvre la fenêtre de vote **maintenant**, pour que le parcours soit développable. `--reel` pose le 20 janvier 2027.
+- En développement, le code de vote s'affiche dans le terminal et s'écrit dans `.dev/otp.log`. Les tests le lisent là.
+- Les fonctions mises en cache (`unstable_cache`) renvoient des **chaînes ISO**, jamais des `Date` : le cache sérialise en JSON. Réhydratez avec `contexteEdition()` / `contexteParticipation()`.
+- Une erreur PostgreSQL remontée par Drizzle a son vrai message dans `e.cause` : utilisez `detailSql()` plutôt que `e.message`.
 
 Next.js reste en **15.5.x** pendant toute la préparation de la finale : la version 16 renomme `middleware.ts` en `proxy.ts` et remplace `unstable_cache` par `use cache`, deux API sur lesquelles repose la stratégie de cache. Migration prévue après la finale, avec le codemod officiel.

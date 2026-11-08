@@ -15,8 +15,9 @@ export type EditionCourante = {
   regionHonneur: string | null;
   phase: (typeof editions.$inferSelect)['phaseCourante'];
   votesOuverts: boolean;
-  ouverture: Date | null;
-  fermeture: Date | null;
+  /** En ISO : le cache sérialise en JSON. */
+  ouverture: string | null;
+  fermeture: string | null;
   poids: { public: number; jury: number; ca: number };
 };
 
@@ -40,8 +41,8 @@ async function lire(): Promise<EditionCourante | null> {
     regionHonneur: e.regionHonneur,
     phase: e.phaseCourante,
     votesOuverts: e.phaseCourante === 'votes_ouverts',
-    ouverture: ligne.regles?.ouverture ?? null,
-    fermeture: ligne.regles?.fermeture ?? null,
+    ouverture: ligne.regles?.ouverture?.toISOString() ?? null,
+    fermeture: ligne.regles?.fermeture?.toISOString() ?? null,
     poids: {
       public: Number(e.poidsPublic),
       jury: Number(e.poidsJury),

@@ -40,7 +40,7 @@ Unité d'estimation : jour-homme (j). Total **61 j** conforme au brief §15.1, r
 
 ---
 
-## Lot 2 — Parcours de vote ⭐ (12 j)
+## Lot 2 — Parcours de vote ⭐ (12 j) · ✅ fait le 8 novembre 2026
 
 Le lot critique. Rien d'autre ne démarre avant qu'il soit recetté.
 
@@ -57,8 +57,28 @@ Le lot critique. Rien d'autre ne démarre avant qu'il soit recetté.
 | 2.9 | Anti-fraude : limiteur, score d'anomalie, IP tronquée, empreinte légère, journalisation | brief §6.7 |
 | 2.10 | Les 12 messages d'erreur, au mot près | brief §6.5, §11.2 |
 
-**Vérification** (Playwright, obligatoire) : vote complet en moins de 4 interactions · double appui = 1 seul vote · code faux 3 fois puis blocage · code expiré · deuxième vote le même jour refusé · vote dans l'autre catégorie accepté · votes fermés pendant le parcours · session de 30 jours qui saute les deux étapes · indicatif hors liste refusé **avant** envoi · hors ligne puis reprise.
-**Budget** : `pnpm budget` passe sur `/vote/[slug]`.
+**Vérification** : faite. Les dix scénarios obligatoires passent, plus quatre ajoutés en chemin :
+
+| # | Scénario | État |
+| --- | --- | --- |
+| 1 | Vote complet en quatre interactions | ✅ |
+| 2 | Double appui : un seul vote | ✅ |
+| 3 | Trois codes faux puis blocage | ✅ |
+| 4 | Code expiré | ✅ |
+| 5 | Deuxième vote du jour refusé, avant tout envoi | ✅ |
+| 6 | Vote dans l'autre catégorie accepté | ✅ |
+| 7 | Session de 30 jours : les deux étapes sautent | ✅ |
+| 8 | Indicatif hors liste refusé **avant** l'envoi du code | ✅ |
+| 9 | Réseau coupé puis reprise | ✅ |
+| 10 | Votes fermés pendant le parcours | ✅ |
+| 11 | Limitation de débit par connexion *(ajouté)* | ✅ |
+| 12 | Deux votes simultanés : l'index unique tranche *(ajouté)* | ✅ |
+| 13 | **Parcours complet sans JavaScript** *(ajouté)* | ✅ |
+| 14 | Code faux sans JavaScript *(ajouté)* | ✅ |
+
+**Budget** : `/vote/[slug]` à 116,3 Ko de JS gzip pour 125 autorisés, 5,6 Ko de CSS pour 20. Les 20 fiches sont pré-rendues.
+
+**Trois défauts trouvés par les tests, pas par la relecture** : la troncature d'IP produisait une adresse IPv6 invalide en local ; la détection de la violation d'unicité ne regardait pas la cause de l'erreur Drizzle, donc une double voix serait devenue une erreur 500 ; le limiteur refusait la dernière demande autorisée, soit une votante sur cinq bloquée à tort.
 
 ---
 

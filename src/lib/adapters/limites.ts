@@ -17,27 +17,32 @@ export class MemoryRateLimiter implements RateLimiter {
     return f;
   }
 
-  private verdict(f: Fenetre, limite: number, fenetreSecondes: number): VerdictLimite {
-    const restant = Math.max(0, limite - f.horodatages.length);
+  private attente(f: Fenetre, fenetreSecondes: number): number {
     const plusAncien = f.horodatages[0];
+    return plusAncien
+      ? Math.max(0, Math.ceil((plusAncien + fenetreSecondes * 1000 - Date.now()) / 1000))
+      : 0;
+  }
+
+  /** `autorise` dit si CETTE demande passe, pas s'il reste du budget après :
+   *  confondre les deux revient à refuser la dernière demande autorisée. */
+  async consommer(cle: string, limite: number, fenetreSecondes: number): Promise<VerdictLimite> {
+    const f = this.nettoyer(cle, fenetreSecondes);
+    if (f.horodatages.length >= limite) {
+      return { autorise: false, restant: 0, reinitialiseDans: this.attente(f, fenetreSecondes) };
+    }
+    f.horodatages.push(Date.now());
     return {
-      autorise: restant > 0,
-      restant,
-      reinitialiseDans: plusAncien
-        ? Math.max(0, Math.ceil((plusAncien + fenetreSecondes * 1000 - Date.now()) / 1000))
-        : 0,
+      autorise: true,
+      restant: Math.max(0, limite - f.horodatages.length),
+      reinitialiseDans: this.attente(f, fenetreSecondes),
     };
   }
 
-  async consommer(cle: string, limite: number, fenetreSecondes: number): Promise<VerdictLimite> {
-    const f = this.nettoyer(cle, fenetreSecondes);
-    if (f.horodatages.length >= limite) return this.verdict(f, limite, fenetreSecondes);
-    f.horodatages.push(Date.now());
-    return this.verdict(f, limite, fenetreSecondes);
-  }
-
   async consulter(cle: string, limite: number, fenetreSecondes: number): Promise<VerdictLimite> {
-    return this.verdict(this.nettoyer(cle, fenetreSecondes), limite, fenetreSecondes);
+    const f = this.nettoyer(cle, fenetreSecondes);
+    const restant = Math.max(0, limite - f.horodatages.length);
+    return { autorise: restant > 0, restant, reinitialiseDans: this.attente(f, fenetreSecondes) };
   }
 
   /** Réservé aux tests. */

@@ -72,6 +72,9 @@ for (const page of Object.keys(pages)) {
   // Les pages de développement et les routes internes ne sont pas budgétées.
   if (page.startsWith('/_') || page === '/socle/page') continue;
   if (page.endsWith('/layout')) continue; // gabarit, pas une route
+  // Les gestionnaires de route et les images générées ne transfèrent pas de
+  // JavaScript au navigateur : les budgéter n'a pas de sens.
+  if (page.endsWith('/route') || page.includes('opengraph-image')) continue;
   // Les groupes de routes — (public), (legal) — ne sont pas des segments d'URL.
   const route = page.replace(/\/page$/, '').replace(/\/\([^)]+\)/g, '') || '/';
 
