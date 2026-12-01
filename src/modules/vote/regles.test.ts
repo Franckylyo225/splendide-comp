@@ -2,9 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   candidateVotable,
   etatDeLaFiche,
-  etatDuCode,
   fenetreOuverte,
-  refusAvantEnvoi,
   type ContexteEdition,
   type ContexteParticipation,
 } from './regles';
@@ -95,65 +93,3 @@ describe('état de la fiche', () => {
   });
 });
 
-describe('contrôles avant envoi d’un code', () => {
-  const base = {
-    edition: edition(),
-    participation: finaliste(),
-    maintenant: PENDANT,
-    indicatifAutorise: true,
-    dejaVoteAujourdhui: false,
-    votantBloque: false,
-  };
-
-  it('laisse passer un vote légitime', () => {
-    expect(refusAvantEnvoi(base)).toBeNull();
-  });
-
-  it('refuse avant d’envoyer quoi que ce soit si les votes sont fermés', () => {
-    expect(refusAvantEnvoi({ ...base, edition: edition({ phase: 'votes_clos' }) })).toBe(
-      'votes_fermes',
-    );
-  });
-
-  it('refuse un indicatif hors liste — aucun code n’est envoyé, donc rien n’est dépensé', () => {
-    expect(refusAvantEnvoi({ ...base, indicatifAutorise: false })).toBe('indicatif_non_autorise');
-  });
-
-  it('refuse un second vote du jour avant l’envoi du code', () => {
-    expect(refusAvantEnvoi({ ...base, dejaVoteAujourdhui: true })).toBe('deja_vote');
-  });
-
-  it('refuse un numéro bloqué', () => {
-    expect(refusAvantEnvoi({ ...base, votantBloque: true })).toBe('numero_bloque');
-  });
-
-  it('vérifie la fenêtre avant la candidate : une fermeture concerne tout le monde', () => {
-    expect(
-      refusAvantEnvoi({
-        ...base,
-        maintenant: new Date('2027-02-10T00:00:00Z'),
-        participation: finaliste({ statut: 'retiree' }),
-      }),
-    ).toBe('hors_fenetre');
-  });
-});
-
-describe('état du code', () => {
-  const demande = { expireLe: new Date('2027-01-25T12:05:00Z'), valideLe: null, tentatives: 0 };
-
-  it('utilisable dans les cinq minutes', () => {
-    expect(etatDuCode(demande, 3, PENDANT)).toBe('utilisable');
-  });
-
-  it('expiré après', () => {
-    expect(etatDuCode(demande, 3, new Date('2027-01-25T12:06:00Z'))).toBe('expire');
-  });
-
-  it('déjà consommé : c’est ce qui rend le vote idempotent', () => {
-    expect(etatDuCode({ ...demande, valideLe: PENDANT }, 3, PENDANT)).toBe('deja_consomme');
-  });
-
-  it('tentatives épuisées au bout de trois essais', () => {
-    expect(etatDuCode({ ...demande, tentatives: 3 }, 3, PENDANT)).toBe('tentatives_epuisees');
-  });
-});

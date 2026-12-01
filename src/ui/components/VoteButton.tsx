@@ -12,24 +12,12 @@ type Props = {
   prenom: string;
   categorie: string;
   lienPartage: string;
-  /** État calculé au rendu, sans connaître le visiteur : la page reste en cache. */
   etatInitial: EtatFiche;
   dateOuverture?: string;
   dateResultats?: string;
   taille?: 'principal' | 'collant' | 'carte';
-  /** Faux pendant la recette : la saisie du numéro vaut vote. */
-  exigeCode?: boolean;
 };
 
-/** Bouton Voter.
- *
- *  Sans JavaScript, c'est un formulaire qui poste vers /vote/[slug]/voter : le
- *  vote fonctionne quand même, en passant par des pages de saisie. Avec
- *  JavaScript, le clic est intercepté et ouvre la modale.
- *
- *  L'état « déjà voté » n'est pas rendu par le serveur — il dépend du visiteur,
- *  et la page doit rester en cache. Il est corrigé après hydratation par un
- *  appel à /api/vote/etat (docs/ARCHITECTURE.md §4). */
 export function VoteButton({
   slug,
   prenom,
@@ -39,10 +27,8 @@ export function VoteButton({
   dateOuverture,
   dateResultats,
   taille = 'principal',
-  exigeCode = true,
 }: Props) {
   const [etat, setEtat] = useState<EtatFiche | 'vient_de_voter'>(etatInitial);
-  const [sessionVerifiee, setSessionVerifiee] = useState(false);
   const [modaleOuverte, setModaleOuverte] = useState(false);
   const [succes, setSucces] = useState(false);
 
@@ -53,12 +39,9 @@ export function VoteButton({
       .then((r) => r.json())
       .then((e) => {
         if (!vivant || !e.connu) return;
-        setSessionVerifiee(Boolean(e.sessionVerifiee));
         if (e.dejaVote) setEtat('deja_vote');
       })
-      .catch(() => {
-        // Hors ligne : on laisse le bouton actif. Le serveur arbitrera.
-      });
+      .catch(() => {});
     return () => {
       vivant = false;
     };
@@ -107,7 +90,6 @@ export function VoteButton({
             e.preventDefault();
             return;
           }
-          // Avec JavaScript, on reste sur la page : la modale prend le relais.
           e.preventDefault();
           setModaleOuverte(true);
         }}
@@ -132,8 +114,6 @@ export function VoteButton({
           prenom={prenom}
           categorie={categorie}
           lienPartage={lienPartage}
-          sessionVerifiee={sessionVerifiee}
-          exigeCode={exigeCode}
           onFermer={() => setModaleOuverte(false)}
           onVoteEnregistre={() => {
             setSucces(true);
@@ -148,8 +128,6 @@ export function VoteButton({
   );
 }
 
-/** Barre collante en bas d'écran, sur mobile uniquement.
- *  Elle n'apparaît que lorsque le bouton principal a quitté l'écran. */
 export function VoteButtonCollant(props: Props) {
   const [visible, setVisible] = useState(false);
 

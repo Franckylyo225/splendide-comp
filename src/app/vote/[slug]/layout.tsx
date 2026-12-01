@@ -11,7 +11,7 @@ import { Header } from '@/ui/components/Header';
  *  bouton Voter. Sur ordinateur, la navigation complète du site. */
 export default async function LayoutVote({ children }: { children: React.ReactNode }) {
   const edition = await getEditionCourante();
-  const partenaires = edition ? await partenairesInstitutionnels(edition.id) : [];
+  const partenaires = await partenairesInstitutionnels();
 
   return (
     <>
