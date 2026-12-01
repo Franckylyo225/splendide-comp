@@ -194,7 +194,7 @@ export const getEditionCourante = unstable_cache(
 );
 ```
 
-Les textes de bandeau par phase (l'objet `H` de `source-dc/Main.dc.html`) deviennent des lignes `contenus` de type `texte_phase`, saisies à l'étape 10 de l'assistant de lancement. Le code ne contient qu'un repli neutre si le texte manque.
+Les textes de bandeau par phase (l'objet `H` de `source-dc/Main.dc.html`) deviennent des lignes `contenus` de type `texte_phase`, créées avec l'édition et modifiables en back-office. Le code ne contient qu'un repli neutre si le texte manque.
 Conséquence : changer la pondération, ouvrir les votes, désactiver la demi-finale ou basculer sur l'édition 2027 ne demande **aucun déploiement**.
 
 ---
@@ -243,6 +243,10 @@ Cibles de la fiche candidate : **≤ 125 Ko de JS gzip**, ≤ 20 Ko de CSS, ≤ 
 | Test de charge | scénario k6 écrit mais joué sur l'environnement en ligne | Préproduction |
 
 ---
+
+### Servir les fichiers du stockage local
+
+L'adaptateur `LocalFileStorage` écrit dans `.dev/storage` (public) et `.dev/private` (pièces d'identité), et renvoie pour le premier une URL `/dev-media/<chemin>`. La route `src/app/dev-media/[...chemin]/route.ts` est ce qui rend cette URL vraie : elle relit par le port, ne sert qu'une liste blanche d'extensions, pose `nosniff` et un cache immuable, et répond 404 dès que le stockage n'est plus local. Rien ne lit `.dev/private`.
 
 ## 10 bis. Pièges rencontrés, et leur parade
 
