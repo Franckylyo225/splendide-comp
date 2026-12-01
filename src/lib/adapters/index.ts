@@ -6,7 +6,6 @@ import { ConsoleMailer } from './courriel';
 import { HorlogeSysteme } from './horloge';
 import { MemoryRateLimiter } from './limites';
 import { NoopAnalytics } from './mesure';
-import { ConsoleOtpSender } from './otp';
 import { LocalFileStorage } from './stockage';
 import type {
   Analytics,
@@ -14,7 +13,6 @@ import type {
   Clock,
   FileStorage,
   Mailer,
-  OtpSender,
   RateLimiter,
 } from './ports';
 
@@ -24,9 +22,6 @@ function pasEncore(nom: string, variable: string): never {
       `Laissez ${variable} sur sa valeur locale pour l'instant.`,
   );
 }
-
-export const otpSender: OtpSender =
-  env.OTP_SENDER === 'console' ? new ConsoleOtpSender() : pasEncore('whatsapp', 'OTP_SENDER');
 
 export const rateLimiter: RateLimiter =
   env.RATE_LIMITER === 'memory' ? new MemoryRateLimiter() : pasEncore('upstash', 'RATE_LIMITER');

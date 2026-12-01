@@ -1,10 +1,18 @@
 import { headers } from 'next/headers';
+import { ENTETE_APPAREIL } from './appareil';
 
 /** Extraction des éléments de contexte d'une requête, au même endroit pour les
- *  routes JSON et pour les formulaires sans JavaScript. */
+ *  routes JSON et pour les formulaires sans JavaScript.
+ *
+ *  `appareil` vient de l'en-tête que le middleware écrase à chaque requête, et
+ *  non d'un en-tête du client : c'est ce qui en fait une identité et non une
+ *  déclaration. Il est nul seulement si le middleware n'est pas passé — ce qui
+ *  ne devrait jamais arriver, et qui fait refuser le vote plutôt que de le
+ *  laisser sans clé d'unicité. */
 export async function contexteRequete(url?: URL) {
   const h = await headers();
   return {
+    appareil: h.get(ENTETE_APPAREIL),
     ip: h.get('x-forwarded-for') ?? h.get('x-real-ip'),
     empreinte: empreinteLegere(h.get('user-agent'), h.get('accept-language')),
     source: url?.searchParams.get('src') ?? null,

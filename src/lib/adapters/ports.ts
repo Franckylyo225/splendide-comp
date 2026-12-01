@@ -7,27 +7,6 @@
  *  (vérifié par `pnpm verif-adapters`).
  */
 
-export type CanalOtp = 'whatsapp' | 'sms';
-
-export type ResultatEnvoiOtp = {
-  envoye: boolean;
-  canal: CanalOtp;
-  reference?: string;
-  coutUnitaire?: number;
-  /** Renseigné quand l'envoi échoue : sert à décider du repli. */
-  erreur?: 'numero_injoignable' | 'quota_fournisseur' | 'service_indisponible';
-};
-
-export interface OtpSender {
-  readonly nom: string;
-  envoyer(options: {
-    e164: string;
-    code: string;
-    canal: CanalOtp;
-    prenomCandidate: string;
-  }): Promise<ResultatEnvoiOtp>;
-}
-
 export type VerdictLimite = {
   autorise: boolean;
   restant: number;

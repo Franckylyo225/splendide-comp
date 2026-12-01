@@ -11,7 +11,7 @@ import { fenetreOuverte, candidateVotable, type RefusVote } from './regles';
 
 export type Echec = {
   ok: false;
-  code: RefusVote | 'erreur_technique' | 'ip_manquante';
+  code: RefusVote | 'erreur_technique' | 'appareil_manquant';
   message: string;
 };
 
@@ -39,9 +39,9 @@ async function journaliser(
   }
 }
 
-async function dejaVoteAujourdhuiParIp(
+async function dejaVoteAujourdhui(
   editionId: string,
-  ipTronquee: string,
+  appareil: string,
   categorieId: string,
   jour: string,
 ) {
@@ -51,7 +51,7 @@ async function dejaVoteAujourdhuiParIp(
     .where(
       and(
         eq(votes.editionId, editionId),
-        eq(votes.ipTronquee, ipTronquee),
+        eq(votes.appareil, appareil),
         eq(votes.categorieId, categorieId),
         eq(votes.jourVote, jour),
         eq(votes.etat, 'valide'),
@@ -61,9 +61,22 @@ async function dejaVoteAujourdhuiParIp(
   return Boolean(ligne);
 }
 
-/** Point d'entrée unique : voter par adresse IP. Un vote par jour par IP par catégorie. */
-export async function voterParIp(entree: {
+/** Point d'entrée unique : voter en un clic.
+ *
+ *  Une voix par **appareil**, par catégorie et par jour. L'unicité est portée
+ *  par l'index partiel `votes_unicite` : la vérification ci-dessous ne sert
+ *  qu'à répondre joliment, pas à garantir la règle. Sous charge, deux clics
+ *  simultanés passent tous les deux ce test et c'est la base qui tranche —
+ *  d'où le rattrapage de la violation plus bas. Ne jamais remplacer l'un par
+ *  l'autre.
+ *
+ *  L'IP n'est plus une clé d'unicité, seulement un plafond journalier
+ *  (`editions.plafond_votes_par_ip_jour`) : chez un opérateur mobile ivoirien,
+ *  des milliers d'abonnés partagent une adresse. Un vote sans IP reste donc
+ *  recevable ; un vote sans appareil, non. */
+export async function voter(entree: {
   slug: string;
+  appareil: string | null;
   ip: string | null;
   empreinte: string | null;
   source: string | null;
@@ -72,36 +85,53 @@ export async function voterParIp(entree: {
   const fiche = await ficheParSlug(entree.slug);
   if (!fiche) return { ok: false, code: 'candidate_indisponible', message: MESSAGES.candidateRetiree };
 
-  const ipTronquee = tronquerIp(entree.ip);
-  if (!ipTronquee) return { ok: false, code: 'ip_manquante', message: MESSAGES.serviceIndisponible };
+  // Sans appareil, il n'y a pas de clé d'unicité : on refuse plutôt que
+  // d'enregistrer une voix que rien ne limite. En pratique le middleware en
+  // pose toujours un ; s'il manque, c'est un défaut de déploiement.
+  if (!entree.appareil) {
+    return { ok: false, code: 'appareil_manquant', message: MESSAGES.serviceIndisponible };
+  }
 
+  const ipTronquee = tronquerIp(entree.ip);
   const edition = contexteEdition(fiche);
   const participation = contexteParticipation(fiche);
 
-  if (edition.phase !== 'votes_ouverts') {
-    return { ok: false, code: 'votes_fermes', message: MESSAGES.votesFermesPendantParcours };
-  }
   if (!fenetreOuverte(edition, maintenant)) {
-    return { ok: false, code: 'hors_fenetre', message: MESSAGES.votesFermesPendantParcours };
+    return { ok: false, code: 'votes_fermes', message: MESSAGES.votesFermesPendantParcours };
   }
   if (!candidateVotable(participation)) {
     return { ok: false, code: 'candidate_indisponible', message: MESSAGES.candidateRetiree };
   }
 
   const jour = jourDeVote(maintenant);
-  if (await dejaVoteAujourdhuiParIp(fiche.edition.id, ipTronquee, fiche.categorie.id, jour)) {
+  if (await dejaVoteAujourdhui(fiche.edition.id, entree.appareil, fiche.categorie.id, jour)) {
     return { ok: false, code: 'deja_vote', message: MESSAGES.dejaVoteCategorie(fiche.categorie.nom) };
   }
 
-  const parIp = await rateLimiter.consommer(`vote:ip:${ipTronquee}`, 30, 3600);
-  if (!parIp.autorise) return { ok: false, code: 'trop_de_demandes', message: MESSAGES.tropDeDemandes };
+  // Deux plafonds, deux rôles. L'appareil borne l'acharnement d'un seul
+  // navigateur ; l'IP borne une salle entière, et son plafond se règle en
+  // back-office parce qu'il dépend du réseau réel, pas du code.
+  const parAppareil = await rateLimiter.consommer(`vote:appareil:${entree.appareil}`, 20, 3600);
+  if (!parAppareil.autorise) {
+    return { ok: false, code: 'trop_de_demandes', message: MESSAGES.tropDeDemandes };
+  }
+  if (ipTronquee) {
+    const parIp = await rateLimiter.consommer(
+      `vote:ip:${ipTronquee}:${jour}`,
+      fiche.edition.plafondVotesParIpJour,
+      24 * 3600,
+    );
+    if (!parIp.autorise) {
+      return { ok: false, code: 'trop_de_demandes', message: MESSAGES.tropDeDemandes };
+    }
+  }
 
   try {
     await db.insert(votes).values({
       editionId: fiche.edition.id,
       participationId: fiche.participationId,
       categorieId: fiche.categorie.id,
-      votantId: null,
+      appareil: entree.appareil,
       jourVote: jour,
       creeLe: maintenant,
       canalSource: entree.source,
@@ -136,18 +166,20 @@ export async function voterParIp(entree: {
     ok: true,
     prenom: fiche.prenom,
     slug: fiche.slug,
-    autreCategorie: await autreCategorieDisponibleParIp(
+    autreCategorie: await autreCategorieDisponible(
       fiche.edition.id,
-      ipTronquee,
+      entree.appareil,
       fiche.categorie.id,
       jour,
     ),
   };
 }
 
-async function autreCategorieDisponibleParIp(
+/** « Tu peux encore voter dans la catégorie X » : la proposition qui fait
+ *  revenir une votante le même jour, au lieu d'attendre demain. */
+async function autreCategorieDisponible(
   editionId: string,
-  ipTronquee: string,
+  appareil: string,
   categorieVotee: string,
   jour: string,
 ) {
@@ -156,23 +188,23 @@ async function autreCategorieDisponibleParIp(
     where c.edition_id = ${editionId} and c.id <> ${categorieVotee}
       and not exists (
         select 1 from votes v
-        where v.edition_id = ${editionId} and v.ip_tronquee = ${ipTronquee}::inet
+        where v.edition_id = ${editionId} and v.appareil = ${appareil}
           and v.categorie_id = c.id and v.jour_vote = ${jour} and v.etat = 'valide')
     order by c.ordre limit 1`);
   const ligne = autres[0];
   return ligne ? { nom: ligne.nom, code: ligne.code } : null;
 }
 
-/** État du bouton pour un visiteur donné (par IP) : appelé après hydratation. */
-export async function etatPourVisiteur(slug: string, ip: string | null) {
+/** État du bouton pour cet appareil : appelé après hydratation, parce que la
+ *  page elle-même est pré-rendue et partagée entre tous les visiteurs. */
+export async function etatPourVisiteur(slug: string, appareil: string | null) {
   const fiche = await ficheParSlug(slug);
   if (!fiche) return { connu: false as const };
 
-  const ipTronquee = tronquerIp(ip);
-  const dejaVote = ipTronquee
-    ? await dejaVoteAujourdhuiParIp(
+  const dejaVote = appareil
+    ? await dejaVoteAujourdhui(
         fiche.edition.id,
-        ipTronquee,
+        appareil,
         fiche.categorie.id,
         jourDeVote(horloge.maintenant()),
       )

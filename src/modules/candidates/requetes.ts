@@ -1,16 +1,8 @@
-import { and, asc, eq, inArray } from 'drizzle-orm';
+import { asc, eq, inArray } from 'drizzle-orm';
 import { unstable_cache } from 'next/cache';
 import { env } from '@/lib/env';
 import { db } from '@/db/client';
-import {
-  candidates,
-  categories,
-  consentements,
-  editions,
-  participations,
-  reglesDeVote,
-  zones,
-} from '@/db/schema';
+import { candidates, categories, consentements, editions, participations } from '@/db/schema';
 
 export type FicheCandidate = {
   participationId: string;
@@ -25,20 +17,17 @@ export type FicheCandidate = {
   videoRef: string | null;
   videoVignetteUrl: string | null;
   niveauEtudes: string | null;
-  caCompetitionFcfa: number | null;
-  statut: string;
   publiee: boolean;
   categorie: { id: string; code: string; nom: string };
-  zone: { id: string; nom: string } | null;
   edition: {
     id: string;
     annee: number;
-    phase: string;
+    estPubliee: boolean;
     /** En ISO : `unstable_cache` sérialise en JSON, une Date n'y survit pas. */
     ouverture: string | null;
     fermeture: string | null;
-    /** Faux pendant la recette : le numéro suffit, aucun code n'est envoyé. */
-    exigeOtp: boolean;
+    resultatsPubliesLe: string | null;
+    plafondVotesParIpJour: number;
   };
   consentements: Record<string, boolean>;
 };
@@ -67,16 +56,12 @@ async function lireFiche(slug: string): Promise<FicheCandidate | null> {
       participation: participations,
       candidate: candidates,
       categorie: categories,
-      zone: zones,
       edition: editions,
-      regles: reglesDeVote,
     })
     .from(participations)
     .innerJoin(candidates, eq(candidates.id, participations.candidateId))
     .innerJoin(editions, eq(editions.id, participations.editionId))
     .leftJoin(categories, eq(categories.id, participations.categorieId))
-    .leftJoin(zones, eq(zones.id, participations.zoneId))
-    .leftJoin(reglesDeVote, eq(reglesDeVote.editionId, participations.editionId))
     .where(eq(candidates.slug, slug))
     .limit(1);
 
@@ -97,22 +82,20 @@ async function lireFiche(slug: string): Promise<FicheCandidate | null> {
     videoRef: ligne.participation.videoRef,
     videoVignetteUrl: ligne.participation.videoVignetteUrl,
     niveauEtudes: accords.niveau_etudes ? ligne.participation.niveauEtudes : null,
-    caCompetitionFcfa: accords.chiffre_affaires ? ligne.participation.caCompetitionFcfa : null,
-    statut: ligne.participation.statut,
     publiee: ligne.participation.publieeLe !== null,
     categorie: {
       id: ligne.categorie.id,
       code: ligne.categorie.code,
       nom: ligne.categorie.nom,
     },
-    zone: ligne.zone ? { id: ligne.zone.id, nom: ligne.zone.nom } : null,
     edition: {
       id: ligne.edition.id,
       annee: ligne.edition.annee,
-      phase: ligne.edition.phaseCourante,
-      ouverture: ligne.regles?.ouverture?.toISOString() ?? null,
-      fermeture: ligne.regles?.fermeture?.toISOString() ?? null,
-      exigeOtp: ligne.regles?.exigeOtp ?? true,
+      estPubliee: ligne.edition.estPubliee,
+      ouverture: ligne.edition.ouvertureVotes?.toISOString() ?? null,
+      fermeture: ligne.edition.fermetureVotes?.toISOString() ?? null,
+      resultatsPubliesLe: ligne.edition.resultatsPubliesLe?.toISOString() ?? null,
+      plafondVotesParIpJour: ligne.edition.plafondVotesParIpJour,
     },
     consentements: accords,
   };
@@ -135,7 +118,6 @@ export type CarteFinaliste = {
   activite: string | null;
   photoUrl: string | null;
   categorie: { id: string; code: string; nom: string };
-  zone: { id: string; nom: string } | null;
 };
 
 async function lireFinalistes(editionId: string): Promise<CarteFinaliste[]> {
@@ -144,15 +126,12 @@ async function lireFinalistes(editionId: string): Promise<CarteFinaliste[]> {
       participation: participations,
       candidate: candidates,
       categorie: categories,
-      zone: zones,
     })
     .from(participations)
     .innerJoin(candidates, eq(candidates.id, participations.candidateId))
     .leftJoin(categories, eq(categories.id, participations.categorieId))
-    .leftJoin(zones, eq(zones.id, participations.zoneId))
-    .where(
-      and(eq(participations.editionId, editionId), eq(participations.statut, 'finaliste')),
-    )
+    // Il n'y a plus de statut de candidate : être publiée, c'est être en lice.
+    .where(eq(participations.editionId, editionId))
     .orderBy(asc(participations.ordreAffichage));
 
   const accords = await consentementsDe(lignes.map((l) => l.participation.id));
@@ -173,7 +152,6 @@ async function lireFinalistes(editionId: string): Promise<CarteFinaliste[]> {
       activite: l.candidate.activite,
       photoUrl: l.participation.photoUrl ?? l.candidate.photoUrl,
       categorie: { id: l.categorie!.id, code: l.categorie!.code, nom: l.categorie!.nom },
-      zone: l.zone ? { id: l.zone.id, nom: l.zone.nom } : null,
     }));
 }
 
@@ -183,7 +161,8 @@ export const finalistesPubliees = (editionId: string) =>
     revalidate: env.CACHE_TTL,
   })();
 
-/** Zones et catégories d'une édition, pour les filtres de la liste. */
+/** Catégories d'une édition, pour les filtres de la liste. Les zones ont
+ *  disparu : elles sont devenues du texte libre dans la description. */
 export const filtresEdition = (editionId: string) =>
   unstable_cache(
     async () => ({
@@ -192,29 +171,28 @@ export const filtresEdition = (editionId: string) =>
         .from(categories)
         .where(eq(categories.editionId, editionId))
         .orderBy(asc(categories.ordre)),
-      zones: await db
-        .select({ id: zones.id, nom: zones.nom, slug: zones.slug })
-        .from(zones)
-        .where(eq(zones.editionId, editionId))
-        .orderBy(asc(zones.ordre)),
     }),
     ['filtres', editionId],
     { tags: ['edition'], revalidate: env.CACHE_TTL },
   )();
 
-/** Contexte attendu par les règles de vote, dates réhydratées. */
+/** Contexte attendu par les règles de vote, dates réhydratées.
+ *  `unstable_cache` sérialise en JSON : ce qui ressort du cache est une chaîne
+ *  ISO, jamais une `Date`. C'est ici qu'on la reconstruit. */
 export function contexteEdition(fiche: FicheCandidate) {
   return {
-    phase: fiche.edition.phase,
-    ouverture: fiche.edition.ouverture ? new Date(fiche.edition.ouverture) : null,
-    fermeture: fiche.edition.fermeture ? new Date(fiche.edition.fermeture) : null,
+    estPubliee: fiche.edition.estPubliee,
+    ouvertureVotes: fiche.edition.ouverture ? new Date(fiche.edition.ouverture) : null,
+    fermetureVotes: fiche.edition.fermeture ? new Date(fiche.edition.fermeture) : null,
+    resultatsPubliesLe: fiche.edition.resultatsPubliesLe
+      ? new Date(fiche.edition.resultatsPubliesLe)
+      : null,
   };
 }
 
 /** Contexte attendu par les règles, côté participation. */
 export function contexteParticipation(fiche: FicheCandidate) {
   return {
-    statut: fiche.statut,
     publiee: fiche.publiee,
     consentementNomPhoto: fiche.consentements.nom_photo === true,
   };

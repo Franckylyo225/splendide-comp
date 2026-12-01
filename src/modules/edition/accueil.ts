@@ -9,18 +9,16 @@ import {
   editions,
   participations,
   partenaires,
-  phases,
   prix,
-  reglesDeVote,
   resultats,
 } from '@/db/schema';
-import type { Etape } from './etapes';
 import type { TextePhase } from './modele';
+import { statutEdition } from './statut';
 
 /** Tout ce que l'accueil affiche, en une seule lecture mise en cache.
- *  L'accueil change de visage selon `editions.phase_courante` : les textes du
- *  bandeau viennent de `contenus` (type `texte_phase`), saisis en back-office,
- *  et non du code (brief §4). */
+ *  L'accueil change de visage selon le **statut déduit** de l'édition : les
+ *  textes du bandeau viennent de `contenus` (type `texte_phase`), un par
+ *  statut, saisis en back-office et non dans le code (brief §4). */
 
 export type { TextePhase };
 
@@ -38,16 +36,16 @@ export type Laureate = {
 };
 
 async function lire() {
-  const [courante] = await db
-    .select({ edition: editions, regles: reglesDeVote })
+  const [e] = await db
+    .select()
     .from(editions)
-    .leftJoin(reglesDeVote, eq(reglesDeVote.editionId, editions.id))
     .where(eq(editions.estPubliee, true))
     .orderBy(desc(editions.annee))
     .limit(1);
 
-  if (!courante) return null;
-  const e = courante.edition;
+  if (!e) return null;
+
+  const statut = statutEdition(e, new Date());
 
   // L'édition « vitrine » est celle dont le palmarès est publié : c'est elle qui
   // fournit les chiffres et les lauréates montrés sur l'accueil. En pleine
@@ -69,7 +67,7 @@ async function lire() {
       and(
         eq(contenus.type, 'texte_phase'),
         eq(contenus.editionId, e.id),
-        eq(contenus.slug, e.phaseCourante),
+        eq(contenus.slug, statut),
       ),
     )
     .limit(1);
@@ -95,12 +93,6 @@ async function lire() {
           .limit(1)
       )[0]
     : undefined;
-
-  const etapes = await db
-    .select()
-    .from(phases)
-    .where(eq(phases.editionId, e.id))
-    .orderBy(asc(phases.ordre));
 
   const lesPrix = await db
     .select({
@@ -171,34 +163,21 @@ async function lire() {
       id: e.id,
       annee: e.annee,
       libelle: e.libelle,
-      regionHonneur: e.regionHonneur,
       lieuCeremonie: e.lieuCeremonie,
-      phase: e.phaseCourante,
-      bandeauSecondaire: e.bandeauSecondaire as { titre?: string; lien?: string } | null,
-      poids: {
-        jury: Math.round(Number(e.poidsJury) * 100),
-        public: Math.round(Number(e.poidsPublic) * 100),
-        ca: Math.round(Number(e.poidsCa) * 100),
+      /** Zones et étapes, en texte libre : il n'y a plus d'écran par étape. */
+      description: e.description,
+      statut,
+      parts: {
+        jury: Math.round(Number(e.partJury) * 100),
+        public: Math.round(Number(e.partPublic) * 100),
       },
-      ouverture: courante.regles?.ouverture?.toISOString() ?? null,
-      fermeture: courante.regles?.fermeture?.toISOString() ?? null,
+      ouverture: e.ouvertureVotes?.toISOString() ?? null,
+      fermeture: e.fermetureVotes?.toISOString() ?? null,
     },
     vitrine: vitrine ? { annee: vitrine.annee, estCourante: vitrine.id === e.id } : null,
     texte: (texte?.blocs as TextePhase | undefined) ?? null,
     faq: ((faq?.blocs as { questions?: { q: string; r: string }[] } | undefined)?.questions) ?? [],
     chiffres: ((chiffresVitrine?.blocs as { chiffres?: Chiffre[] } | undefined)?.chiffres) ?? [],
-    etapes: etapes.map(
-      (p): Etape => ({
-        code: p.code,
-        nom: p.nom,
-        description: p.description,
-        dureeAffichee: p.dureeAffichee,
-        dateDebut: p.dateDebut,
-        dateFin: p.dateFin,
-        estActive: p.estActive,
-        ordre: p.ordre,
-      }),
-    ),
     prix: lesPrix,
     categories: lesCategories,
     partenaires: lesPartenaires,

@@ -4,7 +4,6 @@ import { ArrowRight } from 'lucide-react';
 import { formatFcfa } from '@/lib/format/money';
 import { finalistesPubliees } from '@/modules/candidates/requetes';
 import { donneesAccueil, type TextePhase } from '@/modules/edition/accueil';
-import { frise } from '@/modules/edition/etapes';
 import { CandidateCard } from '@/ui/components/CandidateCard';
 import { PhaseHero } from '@/ui/components/PhaseHero';
 import { PhotoCandidate } from '@/ui/components/PhotoCandidate';
@@ -17,7 +16,6 @@ import {
   PrizeCard,
   QuoteBlock,
   StatCard,
-  StepTimeline,
   WeightBar,
 } from '@/ui/components/BlocsAccueil';
 
@@ -55,15 +53,12 @@ export default async function Accueil() {
   }
 
   const { edition, vitrine, texte, faq, chiffres, prix, partenaires, laureates } = donnees;
-  const phase = edition.phase;
-  const votesOuverts = phase === 'votes_ouverts';
-  const sansCompetition = phase === 'resultats' || phase === 'archivee';
+  const statut = edition.statut;
+  const votesOuverts = statut === 'votes_ouverts';
+  const sansCompetition = statut === 'resultats_publies';
 
-  const etapes = frise(donnees.etapes, phase);
   const finalistes = await finalistesPubliees(edition.id);
-  const montrerFinalistes =
-    finalistes.length > 0 &&
-    (phase === 'competition_en_cours' || phase === 'votes_ouverts' || phase === 'votes_clos');
+  const montrerFinalistes = finalistes.length > 0 && !sansCompetition;
 
   const categoriePremiere = donnees.categories[0];
   const apercu = finalistes.filter((f) => f.categorie.id === categoriePremiere?.id).slice(0, 4);
@@ -74,15 +69,9 @@ export default async function Accueil() {
       ? { href: '/finalistes', coeur: true }
       : { href: `/edition/${edition.annee}`, coeur: false };
 
-  const zonesFinalistes = [...new Set(finalistes.map((f) => f.zone?.nom).filter(Boolean))].join(
-    ' et ',
-  );
-
   const prixPrincipaux = prix.filter((p) => p.modeAttribution === 'score_global');
   const prixPublic = prix.find((p) => p.modeAttribution === 'vote_public_seul');
-  const autresPrix = prix.filter(
-    (p) => p.modeAttribution === 'decision_organisateur' || p.modeAttribution === 'jury_seul',
-  );
+  const autresPrix = prix.filter((p) => p.modeAttribution === 'decision_organisateur');
 
   return (
     <>
@@ -108,7 +97,7 @@ export default async function Accueil() {
             : vitrine
               ? `Palmarès ${vitrine.annee}`
               : null,
-          zonesFinalistes || edition.regionHonneur || 'Côte d’Ivoire',
+          'Côte d’Ivoire',
           'Ce n’est pas un concours de beauté',
         ].filter((m): m is string => Boolean(m))}
       />
@@ -197,11 +186,7 @@ export default async function Accueil() {
 
         <div className="mt-s-8 grid gap-s-8 md:grid-cols-2 md:gap-s-12">
           <div>
-            <WeightBar
-              jury={edition.poids.jury}
-              publicPct={edition.poids.public}
-              ventes={edition.poids.ca}
-            />
+            <WeightBar jury={edition.parts.jury} publicPct={edition.parts.public} />
             <p className="mt-s-4 text-gris-600">
               Le classement se fait dans chaque catégorie. Les votes sont gelés à la clôture et
               vérifiables.{' '}
@@ -239,15 +224,12 @@ export default async function Accueil() {
         </div>
       </section>
 
-      {/* Où en est la compétition */}
-      {etapes.length > 0 && (
+      {/* Où en est la compétition — zones et étapes, en texte libre */}
+      {edition.description && (
         <section className="conteneur pb-s-16 md:pb-s-24">
           <div className="flex flex-wrap items-end justify-between gap-s-4">
             <div>
-              <p className="surtitre text-rose-600">
-                Édition {edition.annee}
-                {edition.regionHonneur ? ` · région à l’honneur : ${edition.regionHonneur}` : ''}
-              </p>
+              <p className="surtitre text-rose-600">Édition {edition.annee}</p>
               <h2 className="mt-s-3 font-display text-display-m">Où en est la compétition</h2>
             </div>
             <Link
@@ -259,8 +241,8 @@ export default async function Accueil() {
             </Link>
           </div>
 
-          <div className="mt-s-10">
-            <StepTimeline etapes={etapes} />
+          <div className="mt-s-10 whitespace-pre-line text-corps-l text-gris-700">
+            {edition.description}
           </div>
         </section>
       )}

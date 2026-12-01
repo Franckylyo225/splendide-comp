@@ -9,8 +9,8 @@
  *     back-office (Éditions → Nouvelle édition).
  *
  *   - **`--demo`** : ajoute une édition 2026 en pleine finale digitale — 20
- *     finalistes aux noms de remplacement, 5 jurés, des votes générés, deux
- *     anomalies — plus un brouillon 2027. C'est ce dont les parcours
+ *     finalistes aux noms de remplacement, 14 notes de jury, des votes
+ *     générés, deux anomalies — plus un brouillon 2027. C'est ce dont les parcours
  *     Playwright et le développement des écrans de compétition ont besoin.
  *
  *  Ce qui vient des sources (brief §« Édition 2025 ») est réel : palmarès,
@@ -18,16 +18,14 @@
  *  factice et marqué comme tel. Aucune personne n'est inventée.
  *
  *  Autres options : `--reel` pose les dates de travail réelles de la finale
- *  2027 (20 janvier → 3 février), `--securise` rallume le code de vote et le
- *  second facteur du back-office.
+ *  2027 (20 janvier → 3 février), `--securise` rallume le second facteur du
+ *  back-office.
  */
 import './charger-env';
 import postgres from 'postgres';
 import {
-  CRITERES_PAR_DEFAUT,
-  ETAPES_PAR_DEFAUT,
+  DESCRIPTION_2026,
   FAQ_VOTE_PAR_DEFAUT,
-  INDICATIFS_PAR_DEFAUT,
   textesPhaseParDefaut,
 } from '../src/modules/edition/modele';
 
@@ -36,9 +34,10 @@ const DEMO = process.argv.includes('--demo');
 
 const REEL = process.argv.includes('--reel');
 
-/** Pendant la recette, le code de vote et le second facteur du back-office
- *  sont désactivés : ils gênent les essais et n'apportent rien en local.
- *  `--securise` remet les deux en marche, comme en production. */
+/** Pendant la recette, le second facteur du back-office est désactivé : il
+ *  gêne les essais et n'apporte rien en local. `--securise` le remet en marche,
+ *  comme en production. Le code de vote, lui, n'existe plus : le vote se fait
+ *  en un clic et son unicité tient à l'appareil. */
 const SECURISE = process.argv.includes('--securise');
 
 const OUVERTURE_REELLE = new Date('2027-01-20T00:00:00Z');
@@ -106,9 +105,9 @@ async function main() {
 
   try {
     await sql.unsafe(`
-      TRUNCATE journal_audit, anomalies, compteurs_votes, votes, otp_demandes, votants,
-               notes, criteres_jury, jures, resultats, consentements, participations,
-               candidates, prix, regles_de_vote, phases, categories, zones,
+      TRUNCATE journal_audit, anomalies, compteurs_votes, votes,
+               resultats, consentements, participations,
+               candidates, prix, categories,
                partenaires, contenus, medias, demandes,
                utilisateurs, editions RESTART IDENTITY CASCADE;
     `);
@@ -125,10 +124,10 @@ async function main() {
     await sql`
       insert into utilisateurs (nom, email, role, mot_de_passe_hash, deux_facteurs_actif,
                                 deux_facteurs_secret) values
-        ('Awa K.', 'admin@goulico.ci', 'super_admin', ${empreinte}, ${SECURISE}, ${SECRET_TOTP_DEV}),
-        ('Éditrice contenus', 'contenus@goulico.ci', 'editeur', ${empreinte}, false, null),
-        ('Modération des votes', 'votes@goulico.ci', 'moderateur', ${empreinte}, ${SECURISE}, ${SECRET_TOTP_DEV})`;
-    const [admin] = await sql`select id from utilisateurs where role = 'super_admin'`;
+        ('Awa K.', 'admin@goulico.ci', 'admin', ${empreinte}, ${SECURISE}, ${SECRET_TOTP_DEV}),
+        ('Éditrice contenus', 'contenus@goulico.ci', 'admin', ${empreinte}, false, null),
+        ('Modération des votes', 'votes@goulico.ci', 'admin', ${empreinte}, ${SECURISE}, ${SECRET_TOTP_DEV})`;
+    const [admin] = await sql`select id from utilisateurs where email = 'admin@goulico.ci'`;
 
     /* ---------------------------------------------------------------- */
     /* Partenaires                                                       */
@@ -148,14 +147,15 @@ async function main() {
     /* ================================================================ */
     /* ÉDITION 2025 — archivée, chiffres et palmarès réels               */
     /* ================================================================ */
+    // Résultats publiés : c'est ce qui lui donne le statut « Résultats publiés »,
+    // déduit, et ce qui tient lieu d'archivage — elle reste au palmarès et plus
+    // rien ne la fait bouger.
     const [e2025] = await sql`
-      insert into editions (annee, libelle, slug, phase_courante, est_publiee,
-                            resultats_publies_le, poids_jury, poids_public, poids_ca)
-      values (2025, 'Édition 2025', '2025', 'archivee', true, '2025-12-15T18:00:00Z', 0.5, 0.3, 0.2)
-      returning id`;
-
-    const [zone2025] = await sql`
-      insert into zones (edition_id, nom, slug, ordre) values (${e2025.id}, 'Abidjan', 'abidjan', 1)
+      insert into editions (annee, libelle, slug, est_publiee, resultats_publies_le,
+                            ouverture_votes, fermeture_votes, part_public, part_jury, description)
+      values (2025, 'Édition 2025', '2025', true, '2025-12-15T18:00:00Z',
+              '2025-11-20T00:00:00Z', '2025-12-04T23:59:59Z', 0.375, 0.625,
+              'Zones : Abidjan')
       returning id`;
 
     const [auto2025] = await sql`
@@ -164,15 +164,6 @@ async function main() {
     const [dipl2025] = await sql`
       insert into categories (edition_id, code, nom, ordre)
       values (${e2025.id}, 'diplomee', 'Diplômée', 2) returning id`;
-
-    // Les votes 2025 sont clos depuis longtemps ; `exige_otp` suit quand même le
-    // réglage de recette, parce que l'édition suivante hérite de ces règles
-    // quand l'équipe la crée depuis le back-office.
-    await sql`
-      insert into regles_de_vote (edition_id, ouverture, fermeture, indicatifs_autorises,
-                                  reglement_version, exige_otp)
-      values (${e2025.id}, '2025-11-20T00:00:00Z', '2025-12-04T23:59:59Z',
-              ${sql.array(INDICATIFS_PAR_DEFAUT)}, 'v1 · édition 2025', ${SECURISE})`;
 
     // Palmarès réel de l'édition 2025.
     const laureates = [
@@ -217,10 +208,10 @@ async function main() {
         insert into candidates (prenom, nom, slug, activite)
         values (${l.prenom}, ${l.nom}, ${l.slug}, ${l.activite}) returning id`;
       const [part] = await sql`
-        insert into participations (edition_id, candidate_id, zone_id, categorie_id, statut,
-                                   niveau_etudes, ca_competition_fcfa, publiee_le, ordre_affichage)
-        values (${e2025.id}, ${c.id}, ${zone2025.id}, ${l.categorie}, 'laureate',
-                ${l.niveau}, ${l.ca}, '2025-11-15T00:00:00Z', ${index + 1}) returning id`;
+        insert into participations (edition_id, candidate_id, categorie_id,
+                                   niveau_etudes, publiee_le, ordre_affichage)
+        values (${e2025.id}, ${c.id}, ${l.categorie},
+                ${l.niveau}, '2025-11-15T00:00:00Z', ${index + 1}) returning id`;
       // Consentements : le brief signale que ceux de 2025 restent à régulariser
       // (V11). Le niveau d'études et le chiffre d'affaires sont donc enregistrés
       // comme non accordés, et masqués par le site jusqu'à régularisation.
@@ -305,8 +296,8 @@ async function main() {
     );
     if (!SECURISE) {
       console.log(
-        '  Recette simplifiée : pas de code de vote, pas de second facteur.\n' +
-          '  `pnpm db:seed --securise` rallume les deux, comme en production.',
+        '  Recette simplifiée : pas de second facteur.\n' +
+          '  `pnpm db:seed --securise` le rallume, comme en production.',
       );
     }
 
@@ -350,20 +341,15 @@ async function main() {
       ? FERMETURE_REELLE
       : new Date(maintenant.getTime() + 11 * 24 * 3600 * 1000);
 
+    // Les votes sont ouverts parce que `ouverture` est passée et `fermeture` à
+    // venir : le statut se déduit des dates, il n'y a plus de phase à poser.
+    // Zones et étapes vivent maintenant dans la description, en texte libre.
     const [e2026] = await sql`
-      insert into editions (annee, libelle, slug, region_honneur, lieu_ceremonie,
-                            phase_courante, est_publiee, nb_finalistes_par_categorie,
-                            poids_jury, poids_public, poids_ca)
-      values (2026, 'Édition 2026', '2026', 'Le Ghô', 'Région du Ghô',
-              'votes_ouverts', true, 10, 0.5, 0.3, 0.2)
+      insert into editions (annee, libelle, slug, lieu_ceremonie, est_publiee,
+                            ouverture_votes, fermeture_votes, part_public, part_jury, description)
+      values (2026, 'Édition 2026', '2026', 'Région du Ghô', true,
+              ${ouverture}, ${fermeture}, 0.375, 0.625, ${DESCRIPTION_2026})
       returning id`;
-
-    const [zAbidjan] = await sql`
-      insert into zones (edition_id, nom, slug, ordre, nb_qualifiees, nb_prospection)
-      values (${e2026.id}, 'Abidjan et communes périphériques', 'abidjan', 1, 40, 20) returning id`;
-    const [zGho] = await sql`
-      insert into zones (edition_id, nom, slug, ordre, nb_qualifiees, nb_prospection)
-      values (${e2026.id}, 'Le Ghô', 'le-gho', 2, 40, 20) returning id`;
 
     const [auto] = await sql`
       insert into categories (edition_id, code, nom, description_simple, niveau_etudes_min, ordre)
@@ -375,26 +361,6 @@ async function main() {
       values (${e2026.id}, 'diplomee', 'Diplômée',
               'Tu as au moins une première année après le bac ? Cette catégorie est pour toi.',
               'bac+1', 2) returning id`;
-
-    await sql`
-      insert into regles_de_vote (edition_id, ouverture, fermeture, indicatifs_autorises,
-                                  reglement_version, affichage_compteurs, exige_otp)
-      values (${e2026.id}, ${ouverture}, ${fermeture}, ${sql.array(INDICATIFS_PAR_DEFAUT)},
-              'v1 · édition 2026', 'masques', ${SECURISE})`;
-
-    // Les sept étapes du format, reprises du modèle partagé : les durées
-    // contradictoires entre la plaquette et le dossier partenaire (V7) y restent
-    // en texte libre, et la demi-finale y est désactivée jusqu'à confirmation (V8).
-    let ordre = 1;
-    for (const etape of ETAPES_PAR_DEFAUT) {
-      const estFinale = etape.code === 'finale_digitale';
-      await sql`
-        insert into phases (edition_id, code, nom, description, duree_affichee, est_active, ordre,
-                            date_debut, date_fin)
-        values (${e2026.id}, ${sql.unsafe(`'${etape.code}'::code_phase`)}, ${etape.nom},
-                ${etape.description}, ${etape.dureeAffichee}, ${etape.estActive}, ${ordre++},
-                ${estFinale ? ouverture : null}, ${estFinale ? fermeture : null})`;
-    }
 
     // Prix 2026 : montants repris de 2025, à confirmer (V10).
     await sql`
@@ -418,7 +384,6 @@ async function main() {
       const numero = String(i).padStart(2, '0');
       const estAuto = i <= 10;
       const categorieId = estAuto ? auto.id : dipl.id;
-      const zoneId = i % 3 === 0 ? zGho.id : zAbidjan.id;
 
       const [c] = await sql`
         insert into candidates (prenom, nom, slug, activite, bio_courte)
@@ -427,14 +392,14 @@ async function main() {
                 ${'[Présentation de 4 à 6 lignes écrite par la candidate.]'})
         returning id`;
       const [part] = await sql`
-        insert into participations (edition_id, candidate_id, zone_id, categorie_id, statut,
+        insert into participations (edition_id, candidate_id, categorie_id,
                                    niveau_etudes, presentation, fournisseur_video, video_ref,
-                                   ca_competition_fcfa, publiee_le, ordre_affichage)
-        values (${e2026.id}, ${c.id}, ${zoneId}, ${categorieId}, 'finaliste',
+                                   publiee_le, ordre_affichage)
+        values (${e2026.id}, ${c.id}, ${categorieId},
                 ${estAuto ? null : '[Niveau d’études]'},
                 ${'[Présentation de 4 à 6 lignes écrite par la candidate.]'},
                 'youtube', null,
-                ${300_000 + i * 37_500}, now(), ${i})
+                now(), ${i})
         returning id`;
       for (const [type, accorde] of [
         ['nom_photo', true],
@@ -451,43 +416,15 @@ async function main() {
       finalistes.push({ id: c.id, participationId: part.id, categorieId, numero: i });
     }
 
-    /* --- Jury : 5 jurés numérotés, grille de 6 critères --- */
-    const criteres: string[] = [];
-    for (const critere of CRITERES_PAR_DEFAUT) {
-      const [cr] = await sql`
-        insert into criteres_jury (edition_id, nom, aide, poids, note_max, ordre)
-        values (${e2026.id}, ${critere.nom}, ${critere.aide}, ${critere.poids},
-                ${critere.noteMax}, ${criteres.length + 1}) returning id`;
-      criteres.push(cr.id);
-    }
-
-    const jures: string[] = [];
-    for (let i = 1; i <= 5; i++) {
-      const [j] = await sql`
-        insert into jures (edition_id, nom, fonction, email, publie, categories_affectees)
-        values (${e2026.id}, ${'Juré ' + i}, ${'[Fonction]'}, ${'jure' + i + '@exemple.ci'}, false,
-                ${sql.array([auto.id, dipl.id], 2950)})
-        returning id`;
-      jures.push(j.id);
-    }
-
-    /* --- Notation en cours : trois jurés sur cinq ont commencé --- */
+    /* --- Notes du jury : une note sur 20 par finaliste, saisie par l'équipe --- */
+    // Les jurés ne passent plus par la plateforme : ils transmettent leurs notes
+    // et un administrateur les entre. Quatorze finalistes sur vingt sont notées,
+    // pour que l'écran Résultats montre les deux cas — noté et pas encore noté.
     const tirage = alea(2026);
-    for (const [indexJure, jureId] of jures.slice(0, 3).entries()) {
-      // Le premier juré a tout validé, le deuxième la moitié, le troisième des brouillons.
-      const aNoter = [20, 10, 6][indexJure];
-      for (const f of finalistes.slice(0, aNoter)) {
-        const etat = indexJure === 0 ? 'validee' : indexJure === 1 ? 'validee' : 'brouillon';
-        for (const critereId of criteres) {
-          // Entiers : la grille du jury ne propose que 0 à 10, pas de demi-point.
-          const valeur = Math.round(5 + tirage() * 5);
-          await sql`
-            insert into notes (jure_id, participation_id, critere_id, valeur, etat, validee_le)
-            values (${jureId}, ${f.participationId}, ${critereId}, ${valeur},
-                    ${sql.unsafe(`'${etat}'::etat_note`)},
-                    ${etat === 'validee' ? maintenant : null})`;
-        }
-      }
+    for (const f of finalistes.slice(0, 14)) {
+      const note = Math.round((12 + tirage() * 7) * 100) / 100;
+      await sql`
+        update participations set note_jury_sur20 = ${note} where id = ${f.participationId}`;
     }
 
     /* --- Votes fictifs : trois jours de finale, pour peupler le back-office --- */
@@ -501,16 +438,15 @@ async function main() {
       // Popularité inégale : une tête de course par catégorie, une traîne longue.
       const poids = finalistes.map((f, i) => (i % 10 === 0 ? 6 : i % 10 === 1 ? 4 : 1 + tirage()));
 
-      const nbVotants = 900;
-      for (let v = 0; v < nbVotants; v++) {
+      // Un appareil fictif par votante. Les vrais appareils sont des UUID posés
+      // en cookie signé ; ceux-ci sont reconnaissables à leur préfixe, ce qui
+      // permet aux parcours de recette de distinguer leurs propres votes.
+      const nbAppareils = 900;
+      for (let v = 0; v < nbAppareils; v++) {
         const indicatif = tirage() < 0.93 ? '225' : '33';
-        const [votant] = await sql`
-          insert into votants (telephone_hash, telephone_4, indicatif_pays, nb_votes_total)
-          values (${'demo-' + v.toString().padStart(4, '0')},
-                  ${String(1000 + (v % 9000)).slice(-4)}, ${indicatif}, 0)
-          returning id`;
+        const appareil = 'demo-' + v.toString().padStart(4, '0');
 
-        // Chaque votant vote 1 à 3 jours, dans une ou deux catégories.
+        // Chaque appareil vote 1 à 3 jours, dans une ou deux catégories.
         const jours = 1 + Math.floor(tirage() * 3);
         for (let j = 0; j < jours; j++) {
           const instant = new Date(debutVotes + tirage() * (finVotes - debutVotes));
@@ -522,21 +458,19 @@ async function main() {
               candidats.find((f) => (seuil -= poids[f.numero - 1]) <= 0) ?? candidats[0];
             try {
               await sql`
-                insert into votes (edition_id, participation_id, categorie_id, votant_id,
+                insert into votes (edition_id, participation_id, categorie_id, appareil,
                                    jour_vote, cree_le, canal_source, pays, ip_tronquee)
-                values (${e2026.id}, ${choisie.participationId}, ${categorieId}, ${votant.id},
+                values (${e2026.id}, ${choisie.participationId}, ${categorieId}, ${appareil},
                         ${jour}, ${instant}, ${tirage() < 0.8 ? 'wa' : 'fb'},
                         ${indicatif === '225' ? 'CI' : 'FR'},
                         ${'41.207.' + Math.floor(tirage() * 255) + '.0'})`;
               nbVotes++;
             } catch {
-              // Collision sur l'unicité : le votant avait déjà voté ce jour-là
+              // Collision sur l'unicité : cet appareil avait déjà voté ce jour-là
               // dans cette catégorie. C'est exactement ce que la règle doit faire.
             }
           }
         }
-        await sql`update votants set nb_votes_total =
-          (select count(*) from votes where votant_id = ${votant.id}) where id = ${votant.id}`;
       }
 
       await sql`
@@ -569,20 +503,18 @@ async function main() {
               ${sql.json({ questions: FAQ_VOTE_PAR_DEFAUT })}, now())`;
 
     console.log(
-      `Édition 2026 : 20 finalistes (noms de remplacement), 5 jurés, 6 critères, ` +
+      `Édition 2026 : 20 finalistes (noms de remplacement), 14 notes de jury, ` +
         `${nbVotes} votes fictifs, 2 anomalies.`,
     );
 
     /* ================================================================ */
     /* ÉDITION 2027 — brouillon, pour l'assistant de lancement           */
     /* ================================================================ */
-    const [e2027] = await sql`
-      insert into editions (annee, libelle, slug, phase_courante, est_publiee)
-      values (2027, 'Édition 2027', '2027', 'competition_en_cours', false) returning id`;
+    // Pas publiée et sans fenêtre : le statut déduit est « Brouillon ».
     await sql`
-      insert into regles_de_vote (edition_id, indicatifs_autorises)
-      values (${e2027.id}, ${sql.array(INDICATIFS_PAR_DEFAUT)})`;
-    console.log('Édition 2027 : brouillon prêt pour l’assistant de lancement.');
+      insert into editions (annee, libelle, slug, est_publiee)
+      values (2027, 'Édition 2027', '2027', false)`;
+    console.log('Édition 2027 : brouillon prêt pour l’assistant de création.');
 
     /* ================================================================ */
     /* Demandes reçues et journal d'audit                                */

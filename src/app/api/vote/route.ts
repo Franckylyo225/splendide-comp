@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { MESSAGES } from '@/modules/vote/messages';
 import { contexteRequete } from '@/modules/vote/requete';
-import { voterParIp } from '@/modules/vote/service';
+import { voter } from '@/modules/vote/service';
 
 const schema = z.object({
   slug: z.string().min(1).max(120),
@@ -15,9 +15,10 @@ export async function POST(requete: Request) {
     return NextResponse.json({ ok: false, message: MESSAGES.serviceIndisponible }, { status: 400 });
   }
 
-  const { ip, empreinte } = await contexteRequete();
-  const resultat = await voterParIp({
+  const { appareil, ip, empreinte } = await contexteRequete();
+  const resultat = await voter({
     slug: corps.data.slug,
+    appareil,
     ip,
     empreinte,
     source: corps.data.source ?? null,

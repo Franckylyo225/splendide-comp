@@ -54,26 +54,20 @@ export function StatCard({
 
 /* --- Pondération ------------------------------------------------------ */
 
-export function WeightBar({
-  jury,
-  publicPct,
-  ventes,
-}: {
-  jury: number;
-  publicPct: number;
-  ventes: number;
-}) {
+/** Deux parts, et deux seulement : la note du jury et le vote du public. Les
+ *  ventes ne pèsent plus dans le classement — elles restent au palmarès des
+ *  éditions déjà proclamées, où elles ont été figées. */
+export function WeightBar({ jury, publicPct }: { jury: number; publicPct: number }) {
   const segments = [
     { valeur: jury, libelle: 'Jury', classe: 'bg-nuit-900 text-white' },
     { valeur: publicPct, libelle: 'Public', classe: 'bg-rose-500 text-white' },
-    { valeur: ventes, libelle: 'Ventes', classe: 'bg-gris-600 text-white' },
   ];
 
   return (
     <div
       className="flex overflow-hidden rounded-champ"
       role="img"
-      aria-label={`Classement : ${jury} % jury, ${publicPct} % public, ${ventes} % ventes réelles`}
+      aria-label={`Classement : ${jury} % note du jury, ${publicPct} % vote du public`}
     >
       {segments.map((s) => (
         // À 360 px, le segment des ventes ne fait que 72 px : la typographie

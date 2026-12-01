@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { db } from '@/db/client';
 import { candidates, participations } from '@/db/schema';
-import { and, eq, isNotNull } from 'drizzle-orm';
+import { eq, isNotNull } from 'drizzle-orm';
 import { env } from '@/lib/env';
 import { dateLongue } from '@/lib/format/date';
 import {
@@ -14,7 +14,7 @@ import {
 } from '@/modules/candidates/requetes';
 import { MESSAGES, messageErreur } from '@/modules/vote/messages';
 import { etatDeLaFiche } from '@/modules/vote/regles';
-import { BadgeCategorie, BadgeZone } from '@/ui/primitives/Badge';
+import { BadgeCategorie } from '@/ui/primitives/Badge';
 import { CandidateCard } from '@/ui/components/CandidateCard';
 import { PhotoCandidate } from '@/ui/components/PhotoCandidate';
 import { ShareRow } from '@/ui/components/ShareRow';
@@ -31,7 +31,8 @@ export async function generateStaticParams() {
       .select({ slug: candidates.slug })
       .from(participations)
       .innerJoin(candidates, eq(candidates.id, participations.candidateId))
-      .where(and(eq(participations.statut, 'finaliste'), isNotNull(participations.publieeLe)));
+      // Être publiée, c'est être en lice : il n'y a plus de statut de candidate.
+      .where(isNotNull(participations.publieeLe));
     return lignes.map((l) => ({ slug: l.slug }));
   } catch {
     // Base indisponible au moment du build : les pages seront rendues à la demande.
@@ -49,9 +50,9 @@ export async function generateMetadata({
   if (!fiche) return { title: 'Finaliste introuvable' };
 
   const titre = `Vote pour ${fiche.prenom}`;
-  const description = `${fiche.prenom} ${fiche.nom}, finaliste ${fiche.categorie.nom}${
-    fiche.zone ? ` · ${fiche.zone.nom}` : ''
-  }. Vote gratuit pour la finale digitale de Splendide Compétition.`;
+  const description =
+    `${fiche.prenom} ${fiche.nom}, finaliste ${fiche.categorie.nom}. ` +
+    `Vote gratuit pour la finale digitale de Splendide Compétition.`;
 
   return {
     title: titre,
@@ -128,7 +129,6 @@ export default async function FicheCandidatePage({
               <h1 className="font-display text-display-m text-white">{nomComplet}</h1>
               <div className="mt-s-3 flex flex-wrap gap-s-2">
                 <BadgeCategorie surSombre>{fiche.categorie.nom}</BadgeCategorie>
-                {fiche.zone && <BadgeZone surSombre>{fiche.zone.nom}</BadgeZone>}
               </div>
             </div>
           </div>
@@ -149,7 +149,6 @@ export default async function FicheCandidatePage({
           <h1 className="hidden font-display text-display-l md:mt-s-2 md:block">{nomComplet}</h1>
           <div className="mt-s-4 hidden flex-wrap gap-s-2 md:flex">
             <BadgeCategorie>{fiche.categorie.nom}</BadgeCategorie>
-            {fiche.zone && <BadgeZone>{fiche.zone.nom}</BadgeZone>}
           </div>
 
           {fiche.activite && <p className="mt-s-4 text-corps-l">{fiche.activite}</p>}

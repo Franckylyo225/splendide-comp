@@ -12,14 +12,14 @@ const FERMETURE = new Date('2027-02-03T23:59:59Z');
 const PENDANT = new Date('2027-01-25T12:00:00Z');
 
 const edition = (modif: Partial<ContexteEdition> = {}): ContexteEdition => ({
-  phase: 'votes_ouverts',
-  ouverture: OUVERTURE,
-  fermeture: FERMETURE,
+  estPubliee: true,
+  ouvertureVotes: OUVERTURE,
+  fermetureVotes: FERMETURE,
+  resultatsPubliesLe: null,
   ...modif,
 });
 
 const finaliste = (modif: Partial<ContexteParticipation> = {}): ContexteParticipation => ({
-  statut: 'finaliste',
   publiee: true,
   consentementNomPhoto: true,
   ...modif,
@@ -30,7 +30,7 @@ describe('fenêtre de vote', () => {
     expect(fenetreOuverte(edition(), PENDANT)).toBe(true);
   });
 
-  it('est fermée avant l’ouverture, même en phase votes ouverts', () => {
+  it('est fermée avant l’ouverture', () => {
     expect(fenetreOuverte(edition(), new Date('2027-01-19T23:59:00Z'))).toBe(false);
   });
 
@@ -38,8 +38,24 @@ describe('fenêtre de vote', () => {
     expect(fenetreOuverte(edition(), new Date('2027-02-04T00:00:01Z'))).toBe(false);
   });
 
-  it('est fermée si la phase ne l’est pas, même dans les dates', () => {
-    expect(fenetreOuverte(edition({ phase: 'votes_clos' }), PENDANT)).toBe(false);
+  it('est fermée si l’édition n’est pas en ligne, même dans les dates', () => {
+    expect(fenetreOuverte(edition({ estPubliee: false }), PENDANT)).toBe(false);
+  });
+
+  it('est fermée dès que les résultats sont proclamés, même dans les dates', () => {
+    // La proclamation est définitive : elle gagne sur la fenêtre.
+    expect(
+      fenetreOuverte(edition({ resultatsPubliesLe: new Date('2027-01-24T00:00:00Z') }), PENDANT),
+    ).toBe(false);
+  });
+
+  it('est fermée quand aucune date d’ouverture n’est posée', () => {
+    expect(fenetreOuverte(edition({ ouvertureVotes: null }), PENDANT)).toBe(false);
+  });
+
+  it('reste ouverte sans date de fermeture', () => {
+    // Une édition sans date de fin n'est pas une édition fermée.
+    expect(fenetreOuverte(edition({ fermetureVotes: null }), PENDANT)).toBe(true);
   });
 });
 
@@ -53,11 +69,9 @@ describe('candidate votable', () => {
   });
 
   it('refuse une candidate sans consentement nom et photo', () => {
+    // Sans ce consentement la fiche n'existe pas publiquement : elle ne peut
+    // donc pas recevoir de voix.
     expect(candidateVotable(finaliste({ consentementNomPhoto: false }))).toBe(false);
-  });
-
-  it('refuse une candidate retirée', () => {
-    expect(candidateVotable(finaliste({ statut: 'retiree' }))).toBe(false);
   });
 });
 
@@ -66,12 +80,18 @@ describe('état de la fiche', () => {
     expect(etatDeLaFiche(edition(), finaliste(), PENDANT)).toBe('ouvert');
   });
 
-  it('déjà voté quand la session le dit', () => {
+  it('déjà voté quand l’appareil a déjà voté', () => {
     expect(etatDeLaFiche(edition(), finaliste(), PENDANT, true)).toBe('deja_vote');
   });
 
   it('pas encore ouvert avant la date', () => {
     expect(etatDeLaFiche(edition(), finaliste(), new Date('2027-01-10T00:00:00Z'))).toBe(
+      'pas_encore_ouvert',
+    );
+  });
+
+  it('pas encore ouvert quand l’édition est encore un brouillon', () => {
+    expect(etatDeLaFiche(edition({ estPubliee: false }), finaliste(), PENDANT)).toBe(
       'pas_encore_ouvert',
     );
   });
@@ -83,13 +103,18 @@ describe('état de la fiche', () => {
   });
 
   it('votes clos dès que les résultats sont publiés', () => {
-    expect(etatDeLaFiche(edition({ phase: 'resultats' }), finaliste(), PENDANT)).toBe('votes_clos');
+    expect(
+      etatDeLaFiche(
+        edition({ resultatsPubliesLe: new Date('2027-02-10T00:00:00Z') }),
+        finaliste(),
+        PENDANT,
+      ),
+    ).toBe('votes_clos');
   });
 
   it('candidate retirée l’emporte sur tout le reste', () => {
-    expect(etatDeLaFiche(edition(), finaliste({ statut: 'retiree' }), PENDANT, true)).toBe(
+    expect(etatDeLaFiche(edition(), finaliste({ publiee: false }), PENDANT, true)).toBe(
       'candidate_retiree',
     );
   });
 });
-

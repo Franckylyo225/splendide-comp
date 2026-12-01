@@ -16,7 +16,6 @@ const schema = z.object({
 
   /** Sel du hachage des numéros de téléphone (HMAC). Jamais commité, jamais changé
    *  en cours d'édition : le changer rendrait tous les votes existants non comparables. */
-  PHONE_HASH_SECRET: z.string().min(16).default('sel-de-developpement-local-a-remplacer'),
 
   /** Clé de signature des cookies de session (votant, juré, admin). */
   SESSION_SECRET: z.string().min(32).default('secret-de-developpement-local-a-remplacer-32'),
@@ -26,7 +25,6 @@ const schema = z.object({
   CACHE_TTL: z.coerce.number().int().min(1).max(3600).default(60),
 
   /** Choix des adaptateurs. `console` et `memory` ne contactent aucun service. */
-  OTP_SENDER: z.enum(['console', 'whatsapp']).default('console'),
   RATE_LIMITER: z.enum(['memory', 'upstash']).default('memory'),
   CAPTCHA: z.enum(['pass', 'turnstile']).default('pass'),
   STORAGE: z.enum(['local', 'r2']).default('local'),
@@ -46,7 +44,6 @@ export const env = parsed.data;
 /** En production, aucune valeur de développement ne doit subsister. */
 if (env.NODE_ENV === 'production') {
   const interdits: string[] = [];
-  if (env.PHONE_HASH_SECRET.includes('developpement')) interdits.push('PHONE_HASH_SECRET');
   if (env.SESSION_SECRET.includes('developpement')) interdits.push('SESSION_SECRET');
   if (env.DATABASE_URL.includes('localhost')) interdits.push('DATABASE_URL');
   if (interdits.length > 0) {

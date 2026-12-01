@@ -40,24 +40,33 @@ export async function dansUneTransaction<T>(corps: (sql: Sql) => Promise<T>): Pr
   return resultat!;
 }
 
-/** Jeu minimal : une édition en phase votes ouverts, deux catégories, une zone,
- *  une finaliste publiée, un votant vérifié. Renvoie les identifiants utiles. */
+/** Jeu minimal : une édition en ligne dont la fenêtre de vote est ouverte, deux
+ *  catégories, une finaliste publiée, et un appareil. Renvoie les identifiants
+ *  utiles.
+ *
+ *  Il n'y a plus de phase à poser : les dates **sont** l'état de l'édition. La
+ *  fenêtre par défaut est celle de la finale 2027 ; passez `ouverture`,
+ *  `fermeture` ou `estPubliee: false` pour éprouver les refus. */
 export async function editionDeTest(
   sql: Sql,
-  options?: { phase?: string; ouverture?: string; fermeture?: string; annee?: number },
+  options?: {
+    ouverture?: string;
+    fermeture?: string;
+    annee?: number;
+    estPubliee?: boolean;
+  },
 ) {
   const annee = options?.annee ?? 2026;
-  const phase = options?.phase ?? 'votes_ouverts';
+  // Dates fixes : un test qui dépend de l'heure qu'il est devient un test qui
+  // échoue un jour sur trente sans qu'on sache pourquoi.
   const ouverture = options?.ouverture ?? '2027-01-20T00:00:00Z';
   const fermeture = options?.fermeture ?? '2027-02-03T23:59:59Z';
+  const estPubliee = options?.estPubliee ?? true;
 
   const [edition] = await sql`
-    insert into editions (annee, libelle, slug, phase_courante, est_publiee)
-    values (${annee}, ${'Édition ' + annee}, ${String(annee)}, ${sql.unsafe(`'${phase}'::phase_edition`)}, true)
-    returning id`;
-
-  const [zone] = await sql`
-    insert into zones (edition_id, nom, slug) values (${edition.id}, 'Abidjan', 'abidjan')
+    insert into editions (annee, libelle, slug, est_publiee, ouverture_votes, fermeture_votes)
+    values (${annee}, ${'Édition ' + annee}, ${String(annee)}, ${estPubliee},
+            ${ouverture}, ${fermeture})
     returning id`;
 
   const [autodidacte] = await sql`
@@ -67,30 +76,22 @@ export async function editionDeTest(
     insert into categories (edition_id, code, nom)
     values (${edition.id}, 'diplomee', 'Diplômée') returning id`;
 
-  await sql`
-    insert into regles_de_vote (edition_id, ouverture, fermeture, indicatifs_autorises)
-    values (${edition.id}, ${ouverture}, ${fermeture}, ${sql.array(['225', '33'])})`;
-
   const [candidate] = await sql`
     insert into candidates (prenom, nom, slug)
     values ('Sadia', 'Wongbe', ${'sadia-wongbe-' + annee}) returning id`;
 
   const [participation] = await sql`
-    insert into participations (edition_id, candidate_id, zone_id, categorie_id, statut, publiee_le)
-    values (${edition.id}, ${candidate.id}, ${zone.id}, ${autodidacte.id}, 'finaliste', now())
+    insert into participations (edition_id, candidate_id, categorie_id, publiee_le)
+    values (${edition.id}, ${candidate.id}, ${autodidacte.id}, now())
     returning id`;
-
-  const [votant] = await sql`
-    insert into votants (telephone_hash, telephone_4, indicatif_pays)
-    values (${'hash-' + annee + '-' + Math.random()}, '1234', '225') returning id`;
 
   return {
     editionId: edition.id as string,
-    zoneId: zone.id as string,
     categorieAutodidacteId: autodidacte.id as string,
     categorieDiplomeeId: diplomee.id as string,
     candidateId: candidate.id as string,
     participationId: participation.id as string,
-    votantId: votant.id as string,
+    /** Un appareil par jeu de test : les tests ne se gênent pas entre eux. */
+    appareil: 'essai-' + Math.random().toString(36).slice(2),
   };
 }

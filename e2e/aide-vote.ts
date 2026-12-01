@@ -1,14 +1,14 @@
-import { createHmac } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import postgres from 'postgres';
 
 /** Outils des parcours de vote.
- *  Les tests parlent à la base de développement : ils créent leurs propres
- *  numéros, et nettoient derrière eux. Le code à usage unique se lit dans
- *  `.dev/otp.log`, écrit par l'adaptateur local. */
-
-const JOURNAL_OTP = join(process.cwd(), '.dev', 'otp.log');
+ *
+ *  Le vote se fait en un clic et son unicité tient à l'**appareil** : un
+ *  identifiant que le serveur pose en cookie signé au premier passage. Dans
+ *  Playwright, un contexte de navigateur neuf vaut donc un appareil neuf — c'est
+ *  l'isolation dont les parcours ont besoin, et elle est gratuite.
+ *
+ *  Les votes du jeu de données ont un appareil préfixé `demo-` ; ceux des
+ *  parcours sont des UUID. C'est ce qui permet de n'effacer que les siens. */
 
 let sql: ReturnType<typeof postgres> | undefined;
 
@@ -25,59 +25,55 @@ export async function fermerBase() {
   sql = undefined;
 }
 
-/** Une adresse IP par test : la limitation de débit est réelle (5 demandes de
- *  code par heure et par connexion), et sans cela les tests se bloqueraient
- *  les uns les autres. C'est aussi plus fidèle : chaque votante a son réseau. */
+/** Une adresse IP par test. L'IP n'est plus la clé d'unicité du vote, mais elle
+ *  reste un plafond journalier : sans adresses distinctes, les parcours se
+ *  bloqueraient les uns les autres au bout de quarante votes. */
 export function ipUnique(): string {
-  // Les adresses sont tronquées au /24 avant d'être comptées : il faut donc
-  // que les trois premiers octets diffèrent d'un test à l'autre.
+  // Les adresses sont tronquées au /24 avant d'être comptées : il faut donc que
+  // les trois premiers octets diffèrent d'un test à l'autre.
   const o = () => Math.floor(Math.random() * 256);
   return `10.${o()}.${o()}.5`;
 }
 
-/** Un numéro ivoirien unique par test, pour que les tests n'interfèrent pas. */
-export function numeroUnique(): string {
-  const n = String(Math.floor(Math.random() * 90_000_000) + 10_000_000);
-  return `07${n}`;
-}
-
-export function hacher(e164: string): string {
-  return createHmac('sha256', process.env.PHONE_HASH_SECRET ?? '').update(e164).digest('hex');
-}
-
-/** Dernier code envoyé à ce numéro, lu dans le journal de l'adaptateur local. */
-export function dernierCode(numeroNational: string): string {
-  const lignes = readFileSync(JOURNAL_OTP, 'utf8').trim().split('\n');
-  const cible = `+225${numeroNational}`;
-  for (let i = lignes.length - 1; i >= 0; i--) {
-    if (lignes[i].includes(cible)) {
-      const trouve = lignes[i].match(/code=(\d{6})/);
-      if (trouve) return trouve[1];
-    }
-  }
-  throw new Error(`Aucun code trouvé pour ${cible} dans .dev/otp.log`);
-}
-
-export async function supprimerVotant(numeroNational: string) {
-  const hash = hacher(`+225${numeroNational}`);
-  const sql = base();
-  await sql`delete from votes where votant_id in (select id from votants where telephone_hash = ${hash})`;
-  await sql`delete from otp_demandes where telephone_hash = ${hash}`;
-  await sql`delete from votants where telephone_hash = ${hash}`;
-}
-
-/** Fait expirer le dernier code demandé pour ce numéro. */
-export async function expirerCode(numeroNational: string) {
-  const hash = hacher(`+225${numeroNational}`);
+/** Efface les votes posés par les parcours, et eux seuls : ceux du jeu de
+ *  données portent un appareil `demo-…`. */
+export async function effacerVotesDEssai() {
+  await base()`delete from votes where appareil is not null and appareil not like 'demo-%'`;
   await base()`
-    update otp_demandes set expire_le = now() - interval '1 minute'
-    where telephone_hash = ${hash} and valide_le is null`;
+    update compteurs_votes c
+       set votes_valides = (select count(*) from votes v
+                             where v.participation_id = c.participation_id
+                               and v.etat = 'valide'),
+           maj_le = now()`;
 }
 
-export async function changerPhase(annee: number, phase: string) {
-  await base().unsafe(
-    `update editions set phase_courante = '${phase}'::phase_edition where annee = ${annee}`,
-  );
+/** La fenêtre de vote **est** l'état de l'édition : il n'y a plus de phase à
+ *  poser. Ces quatre fonctions sont donc tout ce qu'il faut pour mettre une
+ *  édition dans l'état voulu. */
+export async function ouvrirVotes(annee = 2026) {
+  await base()`
+    update editions set est_publiee = true, resultats_publies_le = null,
+                        ouverture_votes = now() - interval '1 hour',
+                        fermeture_votes = now() + interval '14 days'
+    where annee = ${annee}`;
+}
+
+export async function fermerVotes(annee = 2026) {
+  await base()`
+    update editions set ouverture_votes = now() - interval '14 days',
+                        fermeture_votes = now() - interval '1 hour'
+    where annee = ${annee}`;
+}
+
+export async function votesAVenir(annee = 2026) {
+  await base()`
+    update editions set ouverture_votes = now() + interval '7 days',
+                        fermeture_votes = now() + interval '21 days'
+    where annee = ${annee}`;
+}
+
+export async function retirerDuSite(annee = 2026) {
+  await base()`update editions set est_publiee = false where annee = ${annee}`;
 }
 
 export async function slugsFinalistes(annee = 2026) {
@@ -87,46 +83,31 @@ export async function slugsFinalistes(annee = 2026) {
     join candidates c on c.id = p.candidate_id
     join categories cat on cat.id = p.categorie_id
     join editions e on e.id = p.edition_id
-    where e.annee = ${annee} and p.statut = 'finaliste' and p.publiee_le is not null
+    where e.annee = ${annee} and p.publiee_le is not null
     order by p.ordre_affichage`;
   return lignes as unknown as { slug: string; categorie: string }[];
 }
 
-export async function nombreDeVotes(numeroNational: string) {
-  const hash = hacher(`+225${numeroNational}`);
+/** Nombre de voix valides reçues par une finaliste. */
+export async function votesRecus(slug: string) {
   const [ligne] = await base()`
     select count(*)::int as n from votes v
-    join votants t on t.id = v.votant_id
-    where t.telephone_hash = ${hash} and v.etat = 'valide'`;
+    join participations p on p.id = v.participation_id
+    join candidates c on c.id = p.candidate_id
+    where c.slug = ${slug} and v.etat = 'valide'`;
   return Number(ligne.n);
-}
-
-/** Lit et règle la vérification par code pour une édition. Les parcours du
- *  code doivent l'exiger, ceux de la recette simplifiée non : chacun pose son
- *  décor et le remet en place. */
-export async function lireExigeOtp(annee = 2026): Promise<boolean> {
-  const [l] = await base()`
-    select r.exige_otp from regles_de_vote r
-    join editions e on e.id = r.edition_id where e.annee = ${annee}`;
-  return Boolean(l.exige_otp);
-}
-
-export async function reglerExigeOtp(valeur: boolean, annee = 2026) {
-  await base()`
-    update regles_de_vote set exige_otp = ${valeur}
-    where edition_id = (select id from editions where annee = ${annee})`;
 }
 
 /** Les lectures sont mises en cache (CACHE_TTL=1 s en recette) et servies
  *  pendant leur régénération. Après un changement de réglage, il faut laisser
  *  l'entrée expirer, déclencher sa régénération, puis la laisser aboutir. */
 export async function rechauffer(chemin: string) {
-  const base = process.env.PW_BASE_URL ?? 'http://127.0.0.1:3010';
+  const racine = process.env.PW_BASE_URL ?? 'http://127.0.0.1:3010';
   // En développement, la régénération recompile : deux passes valent mieux
   // qu'une, et l'attente est franche.
   for (let i = 0; i < 2; i++) {
     await new Promise((r) => setTimeout(r, 1300));
-    await fetch(base + chemin).catch(() => {});
+    await fetch(racine + chemin).catch(() => {});
     await new Promise((r) => setTimeout(r, 1500));
   }
 }

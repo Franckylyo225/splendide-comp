@@ -117,6 +117,13 @@ export const editions = pgTable(
   (t) => [
     // La somme des deux parts fait 1 : vérifié par la base, pas par un écran.
     check('editions_somme_parts', sql`${t.partPublic} + ${t.partJury} = 1`),
+    // Une fenêtre inversée donnerait une édition définitivement « Votes
+    // fermés », sans rien signaler : le statut se déduit de ces deux dates.
+    check(
+      'editions_fenetre_ordonnee',
+      sql`${t.ouvertureVotes} is null or ${t.fermetureVotes} is null
+          or ${t.ouvertureVotes} < ${t.fermetureVotes}`,
+    ),
     check('editions_annee_plausible', sql`${t.annee} between 2024 and 2100`),
   ],
 );

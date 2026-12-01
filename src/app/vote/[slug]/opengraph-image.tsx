@@ -20,7 +20,6 @@ export default async function Image({ params }: { params: { slug: string } }) {
   const prenom = fiche?.prenom ?? '';
   const nom = fiche?.nom ?? '';
   const categorie = fiche?.categorie.nom ?? '';
-  const zone = fiche?.zone?.nom;
 
   return new ImageResponse(
     (
@@ -63,11 +62,6 @@ export default async function Image({ params }: { params: { slug: string } }) {
             <div style={{ background: '#E6007E', borderRadius: 999, padding: '10px 26px', fontWeight: 700 }}>
               {categorie}
             </div>
-            {zone && (
-              <div style={{ border: '2px solid rgba(255,255,255,0.5)', borderRadius: 999, padding: '10px 26px' }}>
-                {zone}
-              </div>
-            )}
           </div>
         </div>
       </div>

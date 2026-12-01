@@ -6,8 +6,8 @@ export async function GET(requete: Request) {
   const slug = new URL(requete.url).searchParams.get('slug');
   if (!slug) return NextResponse.json({ connu: false }, { status: 400 });
 
-  const { ip } = await contexteRequete();
-  const etat = await etatPourVisiteur(slug, ip);
+  const { appareil } = await contexteRequete();
+  const etat = await etatPourVisiteur(slug, appareil);
 
   return NextResponse.json(etat, {
     headers: { 'Cache-Control': 'no-store, private' },

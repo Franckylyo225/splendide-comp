@@ -1,54 +1,55 @@
-import { and, desc, eq, ne } from 'drizzle-orm';
+import { desc, eq } from 'drizzle-orm';
 import { unstable_cache } from 'next/cache';
 import { env } from '@/lib/env';
 import { db } from '@/db/client';
-import { editions, reglesDeVote } from '@/db/schema';
+import { editions } from '@/db/schema';
+import { statutEdition, type StatutEdition } from './statut';
 
 /** L'édition affichée par le site public : la plus récente qui soit publiée.
- *  Tout l'affichage en découle — la phase pilote l'accueil, l'en-tête et la
- *  fiche candidate (brief §4). Mise en cache et invalidée par la balise
- *  `edition` dès qu'une écriture du back-office la modifie. */
+ *  Tout l'affichage en découle — l'accueil, l'en-tête et la fiche candidate.
+ *  Mise en cache et invalidée par la balise `edition` dès qu'une écriture du
+ *  back-office la modifie. */
 export type EditionCourante = {
   id: string;
   annee: number;
   libelle: string;
   slug: string;
-  regionHonneur: string | null;
-  phase: (typeof editions.$inferSelect)['phaseCourante'];
+  description: string | null;
+  /** Déduit des dates, pas stocké : voir `statut.ts`. */
+  statut: StatutEdition;
   votesOuverts: boolean;
-  /** En ISO : le cache sérialise en JSON. */
+  /** En ISO : le cache sérialise en JSON, une Date n'y survit pas. */
   ouverture: string | null;
   fermeture: string | null;
-  poids: { public: number; jury: number; ca: number };
+  parts: { public: number; jury: number };
 };
 
 async function lire(): Promise<EditionCourante | null> {
-  const [ligne] = await db
-    .select({ edition: editions, regles: reglesDeVote })
+  // Les éditions proclamées restent au palmarès mais ne pilotent plus
+  // l'affichage : on prend la plus récente publiée, et le statut déduit dit
+  // ensuite ce qu'il faut montrer.
+  const [e] = await db
+    .select()
     .from(editions)
-    .leftJoin(reglesDeVote, eq(reglesDeVote.editionId, editions.id))
-    .where(and(eq(editions.estPubliee, true), ne(editions.phaseCourante, 'archivee')))
+    .where(eq(editions.estPubliee, true))
     .orderBy(desc(editions.annee))
     .limit(1);
 
-  if (!ligne) return null;
-  const e = ligne.edition;
+  if (!e) return null;
+
+  const statut = statutEdition(e, new Date());
 
   return {
     id: e.id,
     annee: e.annee,
     libelle: e.libelle,
     slug: e.slug,
-    regionHonneur: e.regionHonneur,
-    phase: e.phaseCourante,
-    votesOuverts: e.phaseCourante === 'votes_ouverts',
-    ouverture: ligne.regles?.ouverture?.toISOString() ?? null,
-    fermeture: ligne.regles?.fermeture?.toISOString() ?? null,
-    poids: {
-      public: Number(e.poidsPublic),
-      jury: Number(e.poidsJury),
-      ca: Number(e.poidsCa),
-    },
+    description: e.description,
+    statut,
+    votesOuverts: statut === 'votes_ouverts',
+    ouverture: e.ouvertureVotes?.toISOString() ?? null,
+    fermeture: e.fermetureVotes?.toISOString() ?? null,
+    parts: { public: Number(e.partPublic), jury: Number(e.partJury) },
   };
 }
 

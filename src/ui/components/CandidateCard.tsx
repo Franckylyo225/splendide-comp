@@ -2,7 +2,7 @@ import Link from 'next/link';
 import clsx from 'clsx';
 import { Heart } from 'lucide-react';
 import type { CarteFinaliste } from '@/modules/candidates/requetes';
-import { BadgeCategorie, BadgeZone } from '@/ui/primitives/Badge';
+import { BadgeCategorie } from '@/ui/primitives/Badge';
 import { PhotoCandidate } from './PhotoCandidate';
 
 export type ModeCarte = 'vote' | 'fiche' | 'clos' | 'deja' | 'retiree';
@@ -54,7 +54,6 @@ export function CandidateCard({ finaliste, mode = 'vote', compact = false }: Pro
 
         <div className="flex flex-wrap gap-s-2">
           <BadgeCategorie>{finaliste.categorie.nom}</BadgeCategorie>
-          {finaliste.zone && <BadgeZone>{finaliste.zone.nom}</BadgeZone>}
         </div>
 
         {!compact && finaliste.activite && (
