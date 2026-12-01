@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, lt } from 'drizzle-orm';
+import { and, asc, desc, eq, isNotNull } from 'drizzle-orm';
 import { unstable_cache } from 'next/cache';
 import { env } from '@/lib/env';
 import { db } from '@/db/client';
@@ -9,27 +9,20 @@ import {
   editions,
   participations,
   partenaires,
-  partenairesEdition,
   phases,
   prix,
   reglesDeVote,
   resultats,
 } from '@/db/schema';
 import type { Etape } from './etapes';
+import type { TextePhase } from './modele';
 
 /** Tout ce que l'accueil affiche, en une seule lecture mise en cache.
  *  L'accueil change de visage selon `editions.phase_courante` : les textes du
  *  bandeau viennent de `contenus` (type `texte_phase`), saisis en back-office,
  *  et non du code (brief §4). */
 
-export type TextePhase = {
-  surtitre: string;
-  ligne1: string;
-  ligne2: string;
-  accent: string;
-  sous_titre: string;
-  action: string;
-};
+export type { TextePhase };
 
 export type Chiffre = { valeur: string; libelle: string };
 
@@ -56,10 +49,16 @@ async function lire() {
   if (!courante) return null;
   const e = courante.edition;
 
-  const [precedente] = await db
+  // L'édition « vitrine » est celle dont le palmarès est publié : c'est elle qui
+  // fournit les chiffres et les lauréates montrés sur l'accueil. En pleine
+  // compétition, c'est l'édition précédente. Entre deux éditions — ou dès que
+  // les résultats de l'année sont proclamés — c'est l'édition courante
+  // elle-même. Sans cette distinction, un site qui n'a qu'une seule édition en
+  // ligne n'afficherait aucun palmarès.
+  const [vitrine] = await db
     .select({ id: editions.id, annee: editions.annee })
     .from(editions)
-    .where(and(eq(editions.estPubliee, true), lt(editions.annee, e.annee)))
+    .where(and(eq(editions.estPubliee, true), isNotNull(editions.resultatsPubliesLe)))
     .orderBy(desc(editions.annee))
     .limit(1);
 
@@ -81,7 +80,7 @@ async function lire() {
     .where(and(eq(contenus.type, 'faq'), eq(contenus.editionId, e.id)))
     .limit(1);
 
-  const chiffresPrecedente = precedente
+  const chiffresVitrine = vitrine
     ? (
         await db
           .select({ blocs: contenus.blocs })
@@ -89,7 +88,7 @@ async function lire() {
           .where(
             and(
               eq(contenus.type, 'page'),
-              eq(contenus.editionId, precedente.id),
+              eq(contenus.editionId, vitrine.id),
               eq(contenus.slug, 'chiffres'),
             ),
           )
@@ -123,20 +122,19 @@ async function lire() {
     .where(eq(categories.editionId, e.id))
     .orderBy(asc(categories.ordre));
 
+  // La liste des partenaires est unique, la même pour toutes les éditions.
   const lesPartenaires = await db
     .select({
       id: partenaires.id,
       nom: partenaires.nom,
       logoUrl: partenaires.logoUrl,
       type: partenaires.type,
-      roleAffiche: partenairesEdition.roleAffiche,
+      roleAffiche: partenaires.roleAffiche,
     })
-    .from(partenairesEdition)
-    .innerJoin(partenaires, eq(partenaires.id, partenairesEdition.partenaireId))
-    .where(eq(partenairesEdition.editionId, e.id))
-    .orderBy(asc(partenairesEdition.ordre), asc(partenaires.nom));
+    .from(partenaires)
+    .orderBy(asc(partenaires.ordre), asc(partenaires.nom));
 
-  const laureates: Laureate[] = precedente
+  const laureates: Laureate[] = vitrine
     ? (
         await db
           .select({
@@ -154,7 +152,7 @@ async function lire() {
           .innerJoin(prix, eq(prix.id, resultats.prixId))
           .innerJoin(participations, eq(participations.id, resultats.participationId))
           .innerJoin(candidates, eq(candidates.id, participations.candidateId))
-          .where(eq(resultats.editionId, precedente.id))
+          .where(eq(resultats.editionId, vitrine.id))
           .orderBy(asc(prix.ordre))
       ).map((l) => ({
         prix: l.prixNom,
@@ -185,10 +183,10 @@ async function lire() {
       ouverture: courante.regles?.ouverture?.toISOString() ?? null,
       fermeture: courante.regles?.fermeture?.toISOString() ?? null,
     },
-    precedente: precedente ? { annee: precedente.annee } : null,
+    vitrine: vitrine ? { annee: vitrine.annee, estCourante: vitrine.id === e.id } : null,
     texte: (texte?.blocs as TextePhase | undefined) ?? null,
     faq: ((faq?.blocs as { questions?: { q: string; r: string }[] } | undefined)?.questions) ?? [],
-    chiffres: ((chiffresPrecedente?.blocs as { chiffres?: Chiffre[] } | undefined)?.chiffres) ?? [],
+    chiffres: ((chiffresVitrine?.blocs as { chiffres?: Chiffre[] } | undefined)?.chiffres) ?? [],
     etapes: etapes.map(
       (p): Etape => ({
         code: p.code,

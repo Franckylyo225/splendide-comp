@@ -56,7 +56,8 @@ export default async function PageEdition({ params }: { params: Promise<{ annee:
   ]);
 
   const accueil = await donneesAccueil();
-  const partenaires = accueil?.edition.id === e.id ? accueil.partenaires : [];
+  // Liste unique : les mêmes partenaires sur toutes les éditions.
+  const partenaires = accueil?.partenaires ?? [];
   const jurePublies = leJury.filter((j) => j.publie);
   const parrain = partenaires.find((p) => p.roleAffiche?.toLowerCase().includes('parrain'));
   const mentor = partenaires.find((p) => p.roleAffiche?.toLowerCase().includes('mentor'));
@@ -102,7 +103,9 @@ export default async function PageEdition({ params }: { params: Promise<{ annee:
             ? { libelle: 'Voter pour les finalistes', href: `/edition/${e.annee}/finalistes` }
             : undefined
         }
-        actionSecondaire={{ libelle: 'Le programme', href: '#programme' }}
+        actionSecondaire={
+          lesPhases.length > 0 ? { libelle: 'Le programme', href: '#programme' } : undefined
+        }
       />
 
       <section className="conteneur py-s-12 md:py-s-16">
@@ -131,26 +134,33 @@ export default async function PageEdition({ params }: { params: Promise<{ annee:
             <dt className="surtitre text-gris-600">Cérémonie</dt>
             <dd className="mt-s-2 font-bold">
               {e.lieuCeremonie ?? 'Lieu à confirmer'}
-              {e.dateCeremonie ? ` · ${dateLongue(new Date(e.dateCeremonie), { annee: true })}` : ' · date à venir'}
+              {e.dateCeremonie
+                ? ` · ${dateLongue(new Date(e.dateCeremonie), { annee: true })}`
+                : e.resultatsPubliesLe
+                  ? ''
+                  : ' · date à venir'}
             </dd>
           </div>
         </dl>
       </section>
 
-      {/* Programme */}
-      <section id="programme" className="conteneur scroll-mt-s-10 pb-s-16 md:pb-s-24">
-        <p className="surtitre text-rose-600">Le programme</p>
-        <h2 className="mt-s-3 font-display text-display-m">
-          {etapes.length} étapes jusqu’à la cérémonie
-        </h2>
-        <p className="mesure mt-s-3 text-gris-600">
-          Une étape sans date affiche «&nbsp;Dates à venir&nbsp;». Nous ne publions jamais une date
-          non confirmée.
-        </p>
-        <div className="mt-s-10">
-          <StepTimeline etapes={etapes} />
-        </div>
-      </section>
+      {/* Programme. Une édition archivée peut n'avoir aucune étape enregistrée :
+          mieux vaut ne rien afficher que « 0 étapes jusqu'à la cérémonie ». */}
+      {etapes.length > 0 && (
+        <section id="programme" className="conteneur scroll-mt-s-10 pb-s-16 md:pb-s-24">
+          <p className="surtitre text-rose-600">Le programme</p>
+          <h2 className="mt-s-3 font-display text-display-m">
+            {etapes.length} étapes jusqu’à la cérémonie
+          </h2>
+          <p className="mesure mt-s-3 text-gris-600">
+            Une étape sans date affiche «&nbsp;Dates à venir&nbsp;». Nous ne publions jamais une
+            date non confirmée.
+          </p>
+          <div className="mt-s-10">
+            <StepTimeline etapes={etapes} />
+          </div>
+        </section>
+      )}
 
       {/* Prix */}
       <section className="conteneur pb-s-16 md:pb-s-24">
@@ -296,7 +306,7 @@ export default async function PageEdition({ params }: { params: Promise<{ annee:
 
       {partenaires.length > 0 && (
         <section className="conteneur pb-s-20">
-          <h2 className="surtitre text-gris-600">Les partenaires de l’édition</h2>
+          <h2 className="surtitre text-gris-600">Nos partenaires</h2>
           <div className="mt-s-6">
             <PartnerGrid partenaires={partenaires} />
           </div>

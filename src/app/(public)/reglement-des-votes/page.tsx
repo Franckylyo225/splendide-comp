@@ -55,6 +55,12 @@ export default async function PageReglement() {
   const indicatifs = r?.indicatifsAutorises ?? INDICATIFS_DEFAUT;
   const poidsPublic = e ? Math.round(Number(e.poidsPublic) * 100) : null;
 
+  // Entre deux éditions, le règlement reste consultable mais il ne doit pas
+  // laisser croire qu'un vote est ouvert.
+  const votesPasses = Boolean(
+    e && e.phaseCourante !== 'votes_ouverts' && r?.fermeture && r.fermeture < new Date(),
+  );
+
   const periode =
     r?.ouverture && r?.fermeture
       ? `du ${dateHeure(r.ouverture)} au ${dateHeure(r.fermeture)}, heure d’Abidjan`
@@ -85,7 +91,17 @@ export default async function PageReglement() {
     {
       id: 'periode',
       titre: 'Période',
-      contenu: <p>Les votes sont ouverts {periode}.</p>,
+      contenu: votesPasses ? (
+        <>
+          <p>Les votes de l’édition {e?.annee} étaient ouverts {periode}.</p>
+          <p>
+            Ils sont clos. Ce règlement est celui de la dernière édition : il sera mis à jour dès
+            que la prochaine finale digitale sera programmée.
+          </p>
+        </>
+      ) : (
+        <p>Les votes sont ouverts {periode}.</p>
+      ),
     },
     {
       id: 'qui',

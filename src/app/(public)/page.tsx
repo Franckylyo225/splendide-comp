@@ -54,10 +54,10 @@ export default async function Accueil() {
     );
   }
 
-  const { edition, precedente, texte, faq, chiffres, prix, partenaires, laureates } = donnees;
+  const { edition, vitrine, texte, faq, chiffres, prix, partenaires, laureates } = donnees;
   const phase = edition.phase;
   const votesOuverts = phase === 'votes_ouverts';
-  const competitionTerminee = phase === 'resultats' || phase === 'hors_saison';
+  const sansCompetition = phase === 'resultats' || phase === 'archivee';
 
   const etapes = frise(donnees.etapes, phase);
   const finalistes = await finalistesPubliees(edition.id);
@@ -68,13 +68,15 @@ export default async function Accueil() {
   const categoriePremiere = donnees.categories[0];
   const apercu = finalistes.filter((f) => f.categorie.id === categoriePremiere?.id).slice(0, 4);
 
-  const action = competitionTerminee
+  const action = sansCompetition
     ? { href: '/palmares', coeur: false }
     : votesOuverts
       ? { href: '/finalistes', coeur: true }
-      : phase === 'inscriptions_ouvertes'
-        ? { href: '/candidater', coeur: false }
-        : { href: `/edition/${edition.annee}`, coeur: false };
+      : { href: `/edition/${edition.annee}`, coeur: false };
+
+  const zonesFinalistes = [...new Set(finalistes.map((f) => f.zone?.nom).filter(Boolean))].join(
+    ' et ',
+  );
 
   const prixPrincipaux = prix.filter((p) => p.modeAttribution === 'score_global');
   const prixPublic = prix.find((p) => p.modeAttribution === 'vote_public_seul');
@@ -96,15 +98,19 @@ export default async function Accueil() {
         }}
       />
 
+      {/* Le bandeau ne compte que ce qui existe : hors compétition, aucun
+          nombre de finalistes n'est annoncé. */}
       <BandeauRose
         mentions={[
           'Compétition commerciale féminine',
-          `${finalistes.length || donnees.categories.length * 10} finalistes`,
-          [...new Set(finalistes.map((f) => f.zone?.nom).filter(Boolean))].join(' et ') ||
-            edition.regionHonneur ||
-            'Côte d’Ivoire',
+          finalistes.length > 0
+            ? `${finalistes.length} finalistes`
+            : vitrine
+              ? `Palmarès ${vitrine.annee}`
+              : null,
+          zonesFinalistes || edition.regionHonneur || 'Côte d’Ivoire',
           'Ce n’est pas un concours de beauté',
-        ].filter(Boolean)}
+        ].filter((m): m is string => Boolean(m))}
       />
 
       {/* Le concours en 30 secondes */}
@@ -223,6 +229,12 @@ export default async function Accueil() {
                 sponsors, financements.
               </p>
             )}
+            {sansCompetition && (
+              <p className="text-petit text-gris-600">
+                Montants de l’édition {edition.annee}. Ceux de la prochaine édition seront annoncés
+                ici.
+              </p>
+            )}
           </div>
         </div>
       </section>
@@ -254,18 +266,18 @@ export default async function Accueil() {
       )}
 
       {/* Chiffres de l'édition précédente */}
-      {chiffres.length > 0 && precedente && (
+      {chiffres.length > 0 && vitrine && (
         <section className="bg-nuit-900 py-s-16 text-white md:py-s-24">
           <div className="conteneur">
             <div className="flex flex-wrap items-end justify-between gap-s-4">
               <h2 className="font-display text-display-m">
-                En {precedente.annee}, <span className="text-rose-300">ça a payé</span>
+                En {vitrine.annee}, <span className="text-rose-300">ça a payé</span>
               </h2>
               <Link
-                href={`/palmares/${precedente.annee}`}
+                href={`/palmares/${vitrine.annee}`}
                 className="min-h-cible-candidate font-bold underline"
               >
-                Voir le palmarès {precedente.annee}
+                Voir le palmarès {vitrine.annee}
               </Link>
             </div>
 
@@ -279,9 +291,9 @@ export default async function Accueil() {
       )}
 
       {/* Lauréates, en phase résultats */}
-      {competitionTerminee && laureates.length > 0 && (
+      {sansCompetition && laureates.length > 0 && (
         <section className="conteneur py-s-16 md:py-s-24">
-          <p className="surtitre text-rose-600">Palmarès {precedente?.annee ?? edition.annee}</p>
+          <p className="surtitre text-rose-600">Palmarès {vitrine?.annee ?? edition.annee}</p>
           <h2 className="mt-s-3 font-display text-display-m">Les lauréates</h2>
 
           <ul className="mt-s-8 grid gap-s-6 md:grid-cols-3">
@@ -305,6 +317,38 @@ export default async function Accueil() {
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {/* La prochaine édition. Aucune date n'est annoncée tant que l'équipe n'en
+          a pas saisi : le bloc dit seulement où elles apparaîtront. */}
+      {sansCompetition && (
+        <section className="bg-rose-50 py-s-16 md:py-s-20">
+          <div className="conteneur grid gap-s-8 md:grid-cols-[1fr_auto] md:items-end">
+            <div>
+              <p className="surtitre text-rose-600">La suite</p>
+              <h2 className="mt-s-3 font-display text-display-m">La prochaine édition</h2>
+              <p className="mesure mt-s-4 text-corps-l text-encre2">
+                Les dates ne sont pas encore annoncées. Dès qu’elles le seront, tout apparaîtra
+                ici : ouverture des inscriptions, étapes de la compétition, finale digitale et
+                cérémonie. D’ici là, le concept et le palmarès racontent comment ça se joue.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-s-3">
+              <Link
+                href="/le-concept"
+                className="inline-flex min-h-cible items-center rounded-pilule bg-noir px-s-6 font-bold text-white"
+              >
+                Comment ça marche
+              </Link>
+              <Link
+                href="/contact"
+                className="inline-flex min-h-cible items-center rounded-pilule border-2 border-noir px-s-6 font-bold"
+              >
+                Être prévenue
+              </Link>
+            </div>
+          </div>
         </section>
       )}
 
@@ -360,7 +404,8 @@ export default async function Accueil() {
       {/* Partenaires */}
       {partenaires.length > 0 && (
         <section className="conteneur pb-s-16 md:pb-s-24">
-          <h2 className="surtitre text-gris-600">Ils soutiennent l’édition {edition.annee}</h2>
+          {/* Liste unique de partenaires : le titre ne cite pas d'édition. */}
+          <h2 className="surtitre text-gris-600">Ils soutiennent Splendide Compétition</h2>
           <div className="mt-s-6">
             <PartnerGrid partenaires={partenaires} />
           </div>
@@ -368,7 +413,7 @@ export default async function Accueil() {
       )}
 
       <section className="conteneur pb-s-20 md:pb-s-28">
-        <CtaDouble />
+        <CtaDouble inscriptionsOuvertes={false} />
       </section>
     </>
   );

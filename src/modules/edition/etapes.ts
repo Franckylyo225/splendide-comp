@@ -28,12 +28,11 @@ export type Etape = {
 export type EtatEtape = 'terminee' | 'en_cours' | 'a_venir';
 
 const CORRESPONDANCE: Record<string, CodeEtape | null> = {
-  hors_saison: null,
-  inscriptions_ouvertes: 'inscription',
   competition_en_cours: 'qualification',
   votes_ouverts: 'finale_digitale',
   votes_clos: 'finale_digitale',
   resultats: 'ceremonie',
+  archivee: 'ceremonie',
 };
 
 /** L'étape mise en avant. En pleine compétition, les dates sont plus précises

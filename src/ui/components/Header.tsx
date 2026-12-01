@@ -10,7 +10,6 @@ export type EntreeActive =
   | 'concept'
   | 'edition'
   | 'palmares'
-  | 'candidater'
   | 'partenaire'
   | 'autre';
 
@@ -35,16 +34,13 @@ const SECONDAIRES = [
 export function Header({ active = 'autre', showVote = false, variant = 'clair', anneeEdition }: Props) {
   const sombre = variant === 'sombre';
 
-  const principales = [
-    { href: '/le-concept', libelle: 'Le concept', cle: 'concept' as const },
-    {
-      href: anneeEdition ? `/edition/${anneeEdition}` : '/edition',
-      libelle: anneeEdition ? `L’édition ${anneeEdition}` : 'L’édition',
-      cle: 'edition' as const,
-    },
-    { href: '/palmares', libelle: 'Palmarès', cle: 'palmares' as const },
-    { href: '/candidater', libelle: 'Candidater', cle: 'candidater' as const },
-    { href: '/devenir-partenaire', libelle: 'Devenir partenaire', cle: 'partenaire' as const },
+  const principales: { href: string; libelle: string; cle: EntreeActive }[] = [
+    { href: '/le-concept', libelle: 'Le concept', cle: 'concept' },
+    ...(anneeEdition
+      ? [{ href: `/edition/${anneeEdition}`, libelle: `Édition ${anneeEdition}`, cle: 'edition' as const }]
+      : []),
+    { href: '/palmares', libelle: 'Palmarès', cle: 'palmares' },
+    { href: '/devenir-partenaire', libelle: 'Devenir partenaire', cle: 'partenaire' },
   ];
 
   const lienPrincipal = (cle: EntreeActive) =>

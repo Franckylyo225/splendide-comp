@@ -7,7 +7,7 @@ import { Header, type EntreeActive } from '@/ui/components/Header';
  *  L'espace jury et le back-office ont leurs propres gabarits, sans navigation. */
 export default async function LayoutPublic({ children }: { children: React.ReactNode }) {
   const edition = await getEditionCourante();
-  const partenaires = edition ? await partenairesInstitutionnels(edition.id) : [];
+  const partenaires = await partenairesInstitutionnels();
 
   return (
     <>

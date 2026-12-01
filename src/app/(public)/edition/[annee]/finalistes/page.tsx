@@ -51,18 +51,27 @@ export default async function PageFinalistes({
     finalistesPubliees(e.id),
   ]);
 
-  // Les finalistes ne sont pas encore publiées : on le dit, on n'invente rien.
+  // Aucune finaliste publiée : on le dit, on n'invente rien. Une édition
+  // terminée ne promet pas des finalistes « prochainement » : elle renvoie à
+  // son palmarès.
   if (toutes.length === 0) {
+    const terminee = Boolean(e.resultatsPubliesLe);
     return (
       <div className="conteneur py-s-16 text-center">
         <h1 className="font-display text-display-l">Les finalistes {e.annee}</h1>
         <p className="mesure mx-auto mt-s-5 text-corps-l text-gris-600">
-          Les finalistes seront annoncées prochainement. Reviens bientôt, ou suis la compétition sur
-          nos réseaux.
+          {terminee
+            ? `L’édition ${e.annee} est terminée et son palmarès est publié. La liste de ses finalistes n’est pas en ligne.`
+            : 'Les finalistes seront annoncées prochainement. Reviens bientôt, ou suis la compétition sur nos réseaux.'}
         </p>
         <p className="mt-s-6">
-          <Link href={`/edition/${e.annee}`} className="font-bold text-rose-600 underline">
-            Voir le calendrier de l’édition {e.annee}
+          <Link
+            href={terminee ? `/palmares/${e.annee}` : `/edition/${e.annee}`}
+            className="font-bold text-rose-600 underline"
+          >
+            {terminee
+              ? `Voir le palmarès ${e.annee}`
+              : `Voir le calendrier de l’édition ${e.annee}`}
           </Link>
         </p>
       </div>

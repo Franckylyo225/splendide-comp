@@ -116,7 +116,7 @@ export default async function PageNotation({
         <div className="md:col-span-7">
           {e && (
             <p role="alert" className="mb-s-4 rounded-champ bg-alerte-50 p-s-3 text-alerte-900">
-              {decodeURIComponent(e)}
+              {e}
             </p>
           )}
 

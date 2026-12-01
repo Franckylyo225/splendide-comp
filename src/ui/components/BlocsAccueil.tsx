@@ -315,7 +315,9 @@ export function PartnerGrid({
 
 /* --- Double appel à l'action ------------------------------------------ */
 
-export function CtaDouble() {
+/** Les deux portes d'entrée du site. Hors période d'inscription, la première
+ *  ne promet pas une inscription qui n'est pas ouverte. */
+export function CtaDouble({ inscriptionsOuvertes = true }: { inscriptionsOuvertes?: boolean }) {
   return (
     <div className="grid gap-s-4 md:grid-cols-2">
       <Link
@@ -324,7 +326,11 @@ export function CtaDouble() {
       >
         <span>
           <span className="block font-display text-display-s">Tu sais vendre ?</span>
-          <span className="mt-s-2 block">Inscris-toi, c’est gratuit.</span>
+          <span className="mt-s-2 block">
+            {inscriptionsOuvertes
+              ? 'Inscris-toi, c’est gratuit.'
+              : 'Les inscriptions ne sont pas encore ouvertes. Vois les conditions.'}
+          </span>
         </span>
         <ArrowRight
           size={28}

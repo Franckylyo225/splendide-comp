@@ -12,12 +12,11 @@ export const metadata: Metadata = {
 };
 
 const ETAT: Record<string, string> = {
-  hors_saison: 'À venir',
-  inscriptions_ouvertes: 'Inscriptions ouvertes',
   competition_en_cours: 'En cours',
   votes_ouverts: 'Votes ouverts',
   votes_clos: 'Votes clos',
   resultats: 'Terminée',
+  archivee: 'Terminée',
 };
 
 export default async function PageArchives() {
@@ -41,7 +40,9 @@ export default async function PageArchives() {
       <ul className="grid gap-s-6 md:grid-cols-3">
         {editions.map((e) => (
           <li key={e.annee} className="rounded-bloc border-2 border-gris-200 p-s-6">
-            <p className="surtitre text-rose-600">{ETAT[e.phase] ?? ''}</p>
+            <p className="surtitre text-rose-600">
+              {e.resultatsPublies ? 'Terminée' : (ETAT[e.phase] ?? '')}
+            </p>
             <h2 className="mt-s-2 font-display text-display-s">{e.libelle}</h2>
             {e.regionHonneur && (
               <p className="mt-s-2 text-gris-600">Région à l’honneur : {e.regionHonneur}</p>

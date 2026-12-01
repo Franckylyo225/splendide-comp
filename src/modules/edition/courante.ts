@@ -1,4 +1,4 @@
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq, ne } from 'drizzle-orm';
 import { unstable_cache } from 'next/cache';
 import { env } from '@/lib/env';
 import { db } from '@/db/client';
@@ -27,7 +27,7 @@ async function lire(): Promise<EditionCourante | null> {
     .select({ edition: editions, regles: reglesDeVote })
     .from(editions)
     .leftJoin(reglesDeVote, eq(reglesDeVote.editionId, editions.id))
-    .where(eq(editions.estPubliee, true))
+    .where(and(eq(editions.estPubliee, true), ne(editions.phaseCourante, 'archivee')))
     .orderBy(desc(editions.annee))
     .limit(1);
 
