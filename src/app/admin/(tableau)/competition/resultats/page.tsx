@@ -6,6 +6,7 @@ import { aLeDroit, sessionAdmin } from '@/modules/admin/auth';
 import { demandesNonTraitees, editionPilotee } from '@/modules/admin/tableau-de-bord';
 import { calculerClassements, classementPublic, prerequis } from '@/modules/results/calcul';
 import { AdminNav, TitreAdmin } from '@/ui/admin/AdminNav';
+import { EnTeteCompetition } from '@/ui/admin/EnTeteCompetition';
 import { BadgeEtat } from '@/ui/primitives/Badge';
 
 export const metadata: Metadata = { title: 'Résultats', robots: { index: false } };
@@ -40,7 +41,7 @@ export default async function PageResultats({
   return (
     <>
       <AdminNav
-        active="resultats"
+        active="competition"
         edition={{
           annee: edition.annee,
           regionHonneur: edition.regionHonneur,
@@ -48,10 +49,10 @@ export default async function PageResultats({
         }}
         utilisateur={session}
         compteurs={{ demandes }}
-        aVenir={['partenaires', 'contenus', 'demandes', 'journal']}
       />
 
       <div className="min-w-0 flex-1 p-s-6 md:p-s-10">
+        <EnTeteCompetition actif="resultats" />
         <TitreAdmin
           titre="Résultats"
           sousTitre={`Pondération de l’édition : jury ${Math.round(Number(edition.poidsJury) * 100)} %, public ${Math.round(Number(edition.poidsPublic) * 100)} %, ventes ${Math.round(Number(edition.poidsCa) * 100)} %`}
@@ -63,7 +64,7 @@ export default async function PageResultats({
               ? 'Rien n’a été publié : le mot PUBLIER n’a pas été saisi correctement.'
               : e === 'droit'
                 ? 'Seul le super-admin publie les résultats.'
-                : decodeURIComponent(e)}
+                : e}
           </p>
         )}
         {publies && (

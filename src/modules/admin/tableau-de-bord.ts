@@ -1,4 +1,4 @@
-import { desc, eq, sql as raw } from 'drizzle-orm';
+import { and, desc, eq, ne, sql as raw } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { editions, reglesDeVote } from '@/db/schema';
 import { jourDeVote } from '@/lib/format/date';
@@ -14,24 +14,24 @@ export type Indicateur = {
   detail: string;
 };
 
-/** L'édition pilotée par le back-office est celle qui est en ligne, pas le
- *  brouillon de l'année suivante : c'est celle dont on ouvre et ferme les
- *  votes. Les éditions en préparation se gèrent depuis l'écran Éditions. */
+/** L'édition pilotée par le back-office est la plus récente édition en ligne
+ *  qui n'est pas archivée. Une édition archivée reste consultable dans la
+ *  liste des éditions mais ne pilote plus le cockpit. */
 export async function editionPilotee() {
   const [publiee] = await db
     .select({ edition: editions, regles: reglesDeVote })
     .from(editions)
     .leftJoin(reglesDeVote, eq(reglesDeVote.editionId, editions.id))
-    .where(eq(editions.estPubliee, true))
+    .where(and(eq(editions.estPubliee, true), ne(editions.phaseCourante, 'archivee')))
     .orderBy(desc(editions.annee))
     .limit(1);
   if (publiee) return publiee;
 
-  // Aucune édition publiée : on pilote la plus récente, quelle qu'elle soit.
   const [derniere] = await db
     .select({ edition: editions, regles: reglesDeVote })
     .from(editions)
     .leftJoin(reglesDeVote, eq(reglesDeVote.editionId, editions.id))
+    .where(ne(editions.phaseCourante, 'archivee'))
     .orderBy(desc(editions.annee))
     .limit(1);
   return derniere ?? null;
@@ -44,66 +44,52 @@ export async function indicateurs(editionId: string) {
     aujourdhui: number;
     hier: number;
     total: number;
-    votants: number;
     invalides: number;
-    hors_ci: number;
   }>(raw`
     select
       count(*) filter (where jour_vote = ${jour} and etat = 'valide')::int as aujourdhui,
       count(*) filter (where jour_vote = (${jour}::date - 1) and etat = 'valide')::int as hier,
       count(*) filter (where etat = 'valide')::int as total,
-      count(distinct votant_id) filter (where etat = 'valide')::int as votants,
-      count(*) filter (where etat = 'invalide')::int as invalides,
-      count(*) filter (where etat = 'valide' and pays is distinct from 'CI')::int as hors_ci
+      count(*) filter (where etat = 'invalide')::int as invalides
     from votes where edition_id = ${editionId}`);
-
-  const [otp] = await db.execute<{ demandes: number; valides: number }>(raw`
-    select count(*)::int as demandes, count(*) filter (where valide_le is not null)::int as valides
-    from otp_demandes o
-    join participations p on p.id = o.participation_id
-    where p.edition_id = ${editionId}`);
 
   const total = Number(chiffres?.total ?? 0);
   const aujourdhui = Number(chiffres?.aujourdhui ?? 0);
   const hier = Number(chiffres?.hier ?? 0);
   const invalides = Number(chiffres?.invalides ?? 0);
-  const demandes = Number(otp?.demandes ?? 0);
 
   const evolution =
     hier > 0 ? `${aujourdhui >= hier ? '+' : ''}${Math.round(((aujourdhui - hier) / hier) * 100)} % vs hier` : 'premier jour';
 
-  const pourcent = (n: number, d: number) => (d > 0 ? `${Math.round((n / d) * 100)} %` : '—');
-
   const liste: Indicateur[] = [
-    { cle: 'aujourdhui', libelle: 'Votes aujourd’hui', valeur: aujourdhui.toLocaleString('fr-FR'), detail: evolution },
-    { cle: 'total', libelle: 'Votes validés (total)', valeur: total.toLocaleString('fr-FR'), detail: 'depuis l’ouverture' },
-    {
-      cle: 'votants',
-      libelle: 'Votants uniques',
-      valeur: Number(chiffres?.votants ?? 0).toLocaleString('fr-FR'),
-      detail: 'numéros vérifiés',
-    },
-    {
-      cle: 'otp',
-      libelle: 'Complétion OTP',
-      valeur: pourcent(Number(otp?.valides ?? 0), demandes),
-      detail: 'cible ≥ 85 %',
-    },
-    {
-      cle: 'diaspora',
-      libelle: 'Hors +225',
-      valeur: pourcent(Number(chiffres?.hors_ci ?? 0), total),
-      detail: 'diaspora, liste blanche',
-    },
+    { cle: 'aujourdhui', libelle: "Votes aujourd'hui", valeur: aujourdhui.toLocaleString('fr-FR'), detail: evolution },
+    { cle: 'total', libelle: 'Votes validés', valeur: total.toLocaleString('fr-FR'), detail: "depuis l'ouverture" },
     {
       cle: 'invalides',
       libelle: 'Votes invalidés',
-      valeur: pourcent(invalides, total + invalides),
-      detail: 'cible ≤ 2 %',
+      valeur: invalides.toLocaleString('fr-FR'),
+      detail: total + invalides > 0 ? `${Math.round((invalides / (total + invalides)) * 100)} % du total` : 'aucun vote',
     },
   ];
 
   return liste;
+}
+
+export async function resumeCandidates(editionId: string) {
+  const [l] = await db.execute<{
+    total: number;
+    publiees: number;
+    finalistes: number;
+  }>(raw`
+    select count(*)::int as total,
+           count(*) filter (where publiee_le is not null)::int as publiees,
+           count(*) filter (where statut = 'finaliste')::int as finalistes
+    from participations where edition_id = ${editionId}`);
+  return {
+    total: Number(l?.total ?? 0),
+    publiees: Number(l?.publiees ?? 0),
+    finalistes: Number(l?.finalistes ?? 0),
+  };
 }
 
 /** Votes validés par heure, sur le jour en cours, à l'heure d'Abidjan. */
@@ -218,7 +204,7 @@ export async function gardeFousDesactives(editionId: string) {
   const manques: string[] = [];
   if (regles && !regles.exigeOtp) {
     manques.push(
-      'Le vote ne demande aucun code : n’importe quel numéro, même pas le sien, permet de voter.',
+      "Le vote ne demande aucun code : n'importe quel numéro, même pas le sien, permet de voter.",
     );
   }
   if (comptes.length > 0) {

@@ -16,7 +16,7 @@ const TYPES = [
 export async function POST(requete: Request) {
   const session = await sessionAdmin();
   if (!session) redirect('/admin/connexion');
-  if (!aLeDroit(session.role, 'gererCandidates')) redirect('/admin/candidates?e=droit');
+  if (!aLeDroit(session.role, 'gererCandidates')) redirect('/admin/competition/candidates?e=droit');
 
   const f = await requete.formData();
   const participationId = String(f.get('participationId') ?? '');
@@ -27,7 +27,7 @@ export async function POST(requete: Request) {
     .from(participations)
     .where(eq(participations.id, participationId))
     .limit(1);
-  if (!avant) redirect('/admin/candidates?e=introuvable');
+  if (!avant) redirect('/admin/competition/candidates?e=introuvable');
 
   const caBrut = String(f.get('caFcfa') ?? '').trim();
   const publiee = f.get('publiee') === 'on';
@@ -82,5 +82,5 @@ export async function POST(requete: Request) {
 
   invaliderCandidate(slug);
   invaliderEdition();
-  redirect('/admin/candidates?ok=1');
+  redirect('/admin/competition/candidates?ok=1');
 }

@@ -8,10 +8,11 @@ import { invaliderEdition } from '@/modules/admin/invalidation';
 export async function POST(requete: Request) {
   const session = await sessionAdmin();
   if (!session) redirect('/admin/connexion');
-  if (!aLeDroit(session.role, 'configurerEdition')) redirect('/admin/editions?e=droit');
+  if (!aLeDroit(session.role, 'configurerEdition')) redirect('/admin/competition/editions?e=droit');
 
   const f = await requete.formData();
   const editionId = String(f.get('editionId') ?? '');
+  const retour = `/admin/competition/editions?edition=${editionId}`;
 
   const jury = Number(f.get('poidsJury') ?? 0);
   const publicPct = Number(f.get('poidsPublic') ?? 0);
@@ -19,7 +20,7 @@ export async function POST(requete: Request) {
 
   if (jury + publicPct + ca !== 100) {
     redirect(
-      `/admin/editions?e=${encodeURIComponent(
+      `${retour}&e=${encodeURIComponent(
         `La somme des pondérations fait ${jury + publicPct + ca} % : elle doit faire exactement 100 %.`,
       )}`,
     );
@@ -29,7 +30,7 @@ export async function POST(requete: Request) {
   const fermeture = String(f.get('fermeture') ?? '');
   if (ouverture && fermeture && new Date(ouverture) >= new Date(fermeture)) {
     redirect(
-      `/admin/editions?e=${encodeURIComponent('La clôture doit être postérieure à l’ouverture.')}`,
+      `${retour}&e=${encodeURIComponent('La clôture doit être postérieure à l’ouverture.')}`,
     );
   }
 
@@ -69,5 +70,5 @@ export async function POST(requete: Request) {
   );
 
   invaliderEdition();
-  redirect('/admin/editions?ok=1');
+  redirect(`${retour}&ok=1`);
 }

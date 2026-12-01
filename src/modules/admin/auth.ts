@@ -100,8 +100,36 @@ export async function ouvrirSessionAdmin(session: SessionAdmin) {
   (await cookies()).set(COOKIE_ADMIN, jeton, optionsCookieAdmin(env.NODE_ENV === 'production'));
 }
 
-export async function sessionAdmin(): Promise<SessionAdmin | null> {
-  return verifierSessionAdmin((await cookies()).get(COOKIE_ADMIN)?.value, env.SESSION_SECRET);
+/** La session du back-office, **relue en base** à chaque appel.
+ *
+ *  Le cookie est signé, donc fiable, mais il est figé : il porte le rôle et le
+ *  nom tels qu'ils étaient à la connexion, et le middleware le reconduit à
+ *  chaque page. Sans cette relecture, couper l'accès d'un compte ou changer
+ *  son rôle ne prendrait effet qu'à l'expiration de sa session — jusqu'à huit
+ *  heures plus tard. Pour une poignée de comptes, une requête par page est un
+ *  prix dérisoire payé pour que « couper l'accès » coupe vraiment l'accès. */
+export type SessionAdminActive = SessionAdmin & { photoUrl: string | null };
+
+export async function sessionAdmin(): Promise<SessionAdminActive | null> {
+  const session = await verifierSessionAdmin(
+    (await cookies()).get(COOKIE_ADMIN)?.value,
+    env.SESSION_SECRET,
+  );
+  if (!session) return null;
+
+  const [compte] = await db
+    .select({
+      nom: utilisateurs.nom,
+      role: utilisateurs.role,
+      photoUrl: utilisateurs.photoUrl,
+      desactiveLe: utilisateurs.desactiveLe,
+    })
+    .from(utilisateurs)
+    .where(eq(utilisateurs.id, session.utilisateurId))
+    .limit(1);
+
+  if (!compte || compte.desactiveLe) return null;
+  return { ...session, nom: compte.nom, role: compte.role, photoUrl: compte.photoUrl };
 }
 
 export async function fermerSessionAdmin() {
@@ -120,6 +148,9 @@ export const DROITS = {
   publierResultats: ['super_admin'],
   gererContenus: ['super_admin', 'editeur'],
   voirJournal: ['super_admin', 'moderateur'],
+  /** Créer un compte, changer un rôle, couper un accès : le droit qui donne
+   *  tous les autres. Il ne se partage pas. */
+  gererUtilisateurs: ['super_admin'],
 } as const;
 
 export function aLeDroit(role: string, droit: keyof typeof DROITS): boolean {

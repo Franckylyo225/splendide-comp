@@ -7,6 +7,7 @@ import { aLeDroit, sessionAdmin } from '@/modules/admin/auth';
 import { editionPilotee, demandesNonTraitees } from '@/modules/admin/tableau-de-bord';
 import { MOTIFS_INVALIDATION, anomaliesDe, listerVotes } from '@/modules/admin/votes';
 import { AdminNav, TitreAdmin } from '@/ui/admin/AdminNav';
+import { EnTeteCompetition } from '@/ui/admin/EnTeteCompetition';
 import { BadgeEtat } from '@/ui/primitives/Badge';
 
 export const metadata: Metadata = { title: 'Votes', robots: { index: false } };
@@ -42,7 +43,7 @@ export default async function PageVotes({
   return (
     <>
       <AdminNav
-        active="votes"
+        active="competition"
         edition={{
           annee: edition.annee,
           regionHonneur: edition.regionHonneur,
@@ -50,10 +51,10 @@ export default async function PageVotes({
         }}
         utilisateur={session}
         compteurs={{ votes: ouvertes.length, demandes }}
-        aVenir={['partenaires', 'contenus', 'demandes', 'journal']}
       />
 
       <div className="min-w-0 flex-1 p-s-6 md:p-s-10">
+        <EnTeteCompetition actif="votes" />
         <TitreAdmin
           titre="Votes"
           sousTitre={`Édition ${edition.annee} · les numéros ne sont jamais affichés en entier`}
@@ -70,7 +71,7 @@ export default async function PageVotes({
 
         {e && (
           <p role="alert" className="mt-s-5 rounded-champ bg-alerte-50 p-s-4 text-alerte-900">
-            {decodeURIComponent(e)}
+            {e}
           </p>
         )}
         {invalides && (
@@ -145,7 +146,7 @@ export default async function PageVotes({
                 ].map((f) => (
                   <li key={f.cle || 'tous'}>
                     <Link
-                      href={f.cle ? `/admin/votes?etat=${f.cle}` : '/admin/votes'}
+                      href={f.cle ? `/admin/competition/votes?etat=${f.cle}` : '/admin/competition/votes'}
                       aria-current={(etat ?? '') === f.cle ? 'true' : undefined}
                       className={`inline-flex min-h-cible items-center rounded-pilule px-s-5 font-bold ${
                         (etat ?? '') === f.cle

@@ -14,3 +14,11 @@ export function invaliderCandidate(slug: string) {
   revalidateTag(`candidate:${slug}`);
   revalidateTag('finalistes');
 }
+
+/** La liste des partenaires : l'accueil, le pied de page et la page d'édition la
+ *  lisent en cache. Plus étroit que `invaliderEdition()`, qui rafraîchit tout. */
+export function invaliderPartenaires() {
+  for (const balise of ['partenaires', 'edition']) {
+    revalidateTag(balise);
+  }
+}

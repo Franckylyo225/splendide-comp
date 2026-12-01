@@ -8,20 +8,22 @@ type Props = {
   phase: string;
   /** Vrai quand l'utilisateur a le droit de changer la phase. */
   autorise: boolean;
+  /** Écran où revenir après l'action. Par défaut le tableau de bord. */
+  retour?: string;
 };
 
 const CHOIX: { cle: string; libelle: string }[] = [
-  { cle: 'inscriptions_ouvertes', libelle: 'Inscriptions' },
   { cle: 'competition_en_cours', libelle: 'Compétition' },
   { cle: 'votes_ouverts', libelle: 'Votes ouverts' },
   { cle: 'votes_clos', libelle: 'Votes clos' },
   { cle: 'resultats', libelle: 'Résultats' },
+  { cle: 'archivee', libelle: 'Archivée' },
 ];
 
 /** Interrupteur des votes et sélecteur de phase.
  *  Fermer les votes demande la saisie du mot CLOTURER : sans JavaScript, le
  *  champ est simplement toujours visible. */
-export function InterrupteurVotes({ editionId, phase, autorise }: Props) {
+export function InterrupteurVotes({ editionId, phase, autorise, retour }: Props) {
   const [cible, setCible] = useState<string | null>(null);
   const votesOuverts = phase === 'votes_ouverts';
 
@@ -31,7 +33,7 @@ export function InterrupteurVotes({ editionId, phase, autorise }: Props) {
         <div>
           <p className="surtitre text-gris-600">Phase affichée sur le site</p>
           <p className="mt-s-2 font-display text-titre-m">
-            {CHOIX.find((c) => c.cle === phase)?.libelle ?? 'Hors saison'}
+            {CHOIX.find((c) => c.cle === phase)?.libelle ?? phase}
           </p>
         </div>
         {votesOuverts && (
@@ -49,6 +51,7 @@ export function InterrupteurVotes({ editionId, phase, autorise }: Props) {
       ) : (
         <form method="post" action="/admin/actions/phase" className="mt-s-5">
           <input type="hidden" name="editionId" value={editionId} />
+          {retour && <input type="hidden" name="retour" value={retour} />}
 
           <fieldset>
             <legend className="sr-only">Choisir la phase</legend>

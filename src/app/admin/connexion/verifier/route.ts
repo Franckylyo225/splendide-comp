@@ -1,5 +1,8 @@
+import { eq } from 'drizzle-orm';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { db } from '@/db/client';
+import { utilisateurs } from '@/db/schema';
 import { rateLimiter } from '@/lib/adapters';
 import { env } from '@/lib/env';
 import { tronquerIp } from '@/lib/securite/hachage';
@@ -45,6 +48,13 @@ export async function POST(requete: Request) {
     );
     redirect('/admin/connexion');
   }
+
+  // Sans second facteur, la session s'ouvre ici : c'est donc ici qu'il faut
+  // noter la connexion, sinon « dernière connexion » reste vide en recette.
+  await db
+    .update(utilisateurs)
+    .set({ derniereConnexionLe: new Date() })
+    .where(eq(utilisateurs.id, utilisateur.id));
 
   await ouvrirSessionAdmin({
     utilisateurId: utilisateur.id,

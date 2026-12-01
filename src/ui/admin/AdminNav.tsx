@@ -1,26 +1,25 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import clsx from 'clsx';
+import { Avatar } from './Avatar';
 
 export type EntreeAdmin =
   | 'tableau'
-  | 'editions'
-  | 'candidates'
-  | 'votes'
-  | 'jury'
-  | 'resultats'
+  /** Le groupe des cinq écrans d'une édition : éditions, candidates, votes,
+   *  jury, résultats. */
+  | 'competition'
   | 'partenaires'
   | 'contenus'
   | 'demandes'
-  | 'journal';
+  | 'journal'
+  | 'parametres';
 
 const PHASES: Record<string, string> = {
-  hors_saison: 'Hors saison',
-  inscriptions_ouvertes: 'Inscriptions ouvertes',
   competition_en_cours: 'Compétition en cours',
   votes_ouverts: 'Votes ouverts',
   votes_clos: 'Votes clos',
   resultats: 'Résultats',
+  archivee: 'Archivée',
 };
 
 const ROLE: Record<string, string> = {
@@ -32,24 +31,20 @@ const ROLE: Record<string, string> = {
 type Props = {
   active: EntreeAdmin;
   edition: { annee: number; regionHonneur: string | null; phase: string };
-  utilisateur: { nom: string; role: string };
+  utilisateur: { nom: string; role: string; photoUrl?: string | null };
   compteurs?: { votes?: number; demandes?: number };
-  /** Écrans encore à construire : signalés, plutôt que masqués ou en 404. */
-  aVenir?: EntreeAdmin[];
 };
 
-export function AdminNav({ active, edition, utilisateur, compteurs = {}, aVenir = [] }: Props) {
+export function AdminNav({ active, edition, utilisateur, compteurs = {} }: Props) {
   const entrees: { cle: EntreeAdmin; libelle: string; href: string; badge?: number }[] = [
-    { cle: 'tableau', libelle: 'Tableau de bord', href: '/admin' },
-    { cle: 'editions', libelle: 'Éditions', href: '/admin/editions' },
-    { cle: 'candidates', libelle: 'Candidates', href: '/admin/candidates' },
-    { cle: 'votes', libelle: 'Votes', href: '/admin/votes', badge: compteurs.votes },
-    { cle: 'jury', libelle: 'Jury', href: '/admin/jury' },
-    { cle: 'resultats', libelle: 'Résultats', href: '/admin/resultats' },
+    {
+      cle: 'competition',
+      libelle: 'Compétition',
+      href: '/admin',
+      badge: compteurs.votes,
+    },
     { cle: 'partenaires', libelle: 'Partenaires', href: '/admin/partenaires' },
-    { cle: 'contenus', libelle: 'Contenus', href: '/admin/contenus' },
-    { cle: 'demandes', libelle: 'Demandes', href: '/admin/demandes', badge: compteurs.demandes },
-    { cle: 'journal', libelle: 'Journal d’audit', href: '/admin/journal' },
+    { cle: 'parametres', libelle: 'Paramètres', href: '/admin/parametres' },
   ];
 
   return (
@@ -78,42 +73,40 @@ export function AdminNav({ active, edition, utilisateur, compteurs = {}, aVenir 
       </div>
 
       <ul className="flex-1 overflow-y-auto p-s-3">
-        {entrees.map((e) => {
-          const futur = aVenir.includes(e.cle);
-          return (
-            <li key={e.cle}>
-              <Link
-                href={futur ? '/admin' : e.href}
-                aria-current={active === e.cle ? 'page' : undefined}
-                aria-disabled={futur || undefined}
-                className={clsx(
-                  'flex min-h-cible items-center justify-between gap-s-3 rounded-champ px-s-4 font-bold',
-                  active === e.cle
-                    ? 'bg-rose-500 text-white'
-                    : futur
-                      ? 'cursor-not-allowed text-gris-500'
-                      : 'text-gris-300 hover:bg-nuit-800 hover:text-white',
-                )}
-              >
-                <span>
-                  {e.libelle}
-                  {futur && <span className="ml-s-2 text-micro font-normal">à venir</span>}
+        {entrees.map((e) => (
+          <li key={e.cle}>
+            <Link
+              href={e.href}
+              aria-current={active === e.cle ? 'page' : undefined}
+              className={clsx(
+                'flex min-h-cible items-center justify-between gap-s-3 rounded-champ px-s-4 font-bold',
+                active === e.cle
+                  ? 'bg-rose-500 text-white'
+                  : 'text-gris-300 hover:bg-nuit-800 hover:text-white',
+              )}
+            >
+              {e.libelle}
+              {e.badge ? (
+                <span className="rounded-pilule bg-white px-s-2 text-micro font-bold text-nuit-900">
+                  {e.badge}
                 </span>
-                {e.badge ? (
-                  <span className="rounded-pilule bg-white px-s-2 text-micro font-bold text-nuit-900">
-                    {e.badge}
-                  </span>
-                ) : null}
-              </Link>
-            </li>
-          );
-        })}
+              ) : null}
+            </Link>
+          </li>
+        ))}
       </ul>
 
       <div className="border-t border-nuit-700 p-s-5">
-        <p className="font-bold">{utilisateur.nom}</p>
-        <p className="text-petit text-gris-500">{ROLE[utilisateur.role] ?? utilisateur.role}</p>
-        <form method="post" action="/admin/deconnexion" className="mt-s-3">
+        <div className="flex items-center gap-s-3">
+          <Avatar photoUrl={utilisateur.photoUrl ?? null} nom={utilisateur.nom} taille={40} />
+          <div className="min-w-0">
+            <p className="truncate font-bold">{utilisateur.nom}</p>
+            <p className="truncate text-petit text-gris-500">
+              {ROLE[utilisateur.role] ?? utilisateur.role}
+            </p>
+          </div>
+        </div>
+        <form method="post" action="/admin/deconnexion" className="mt-s-4">
           <button
             type="submit"
             className="min-h-cible w-full rounded-pilule border border-nuit-600 px-s-4 font-bold hover:border-white"

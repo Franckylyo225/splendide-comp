@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import { db } from '@/db/client';
@@ -7,6 +8,7 @@ import { dateHeure } from '@/lib/format/date';
 import { aLeDroit, sessionAdmin } from '@/modules/admin/auth';
 import { demandesNonTraitees, editionPilotee } from '@/modules/admin/tableau-de-bord';
 import { AdminNav, TitreAdmin } from '@/ui/admin/AdminNav';
+import { EnTeteCompetition } from '@/ui/admin/EnTeteCompetition';
 import { BadgeEtat } from '@/ui/primitives/Badge';
 
 export const metadata: Metadata = { title: 'Jury', robots: { index: false } };
@@ -72,7 +74,7 @@ export default async function PageJuryAdmin({
   return (
     <>
       <AdminNav
-        active="jury"
+        active="competition"
         edition={{
           annee: edition.annee,
           regionHonneur: edition.regionHonneur,
@@ -80,10 +82,10 @@ export default async function PageJuryAdmin({
         }}
         utilisateur={session}
         compteurs={{ demandes }}
-        aVenir={['partenaires', 'contenus', 'demandes', 'journal']}
       />
 
       <div className="min-w-0 flex-1 p-s-6 md:p-s-10">
+        <EnTeteCompetition actif="jury" />
         <TitreAdmin
           titre="Jury"
           sousTitre={`${lesJures.length} juré(s) · ${lesCriteres.length} critères · ${finalistes.length} finalistes à noter`}
@@ -95,7 +97,7 @@ export default async function PageJuryAdmin({
               ? 'Notation inchangée : le mot CLOTURER n’a pas été saisi correctement.'
               : e === 'droit'
                 ? 'Seul le super-admin gère le jury.'
-                : decodeURIComponent(e)}
+                : e}
           </p>
         )}
         {ok && MESSAGES[ok] && (
@@ -133,6 +135,12 @@ export default async function PageJuryAdmin({
 
                 {peutGerer && (
                   <div className="mt-s-4 flex flex-wrap gap-s-3">
+                    <Link
+                      href={`/admin/competition/jury/noter/${j.id}`}
+                      className="inline-flex min-h-cible items-center rounded-pilule bg-rose-500 px-s-5 font-bold text-white hover:bg-rose-600"
+                    >
+                      Saisir les notes
+                    </Link>
                     <form method="post" action="/admin/actions/jury">
                       <input type="hidden" name="action" value="relancer" />
                       <input type="hidden" name="email" value={j.email} />

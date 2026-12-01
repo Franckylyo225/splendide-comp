@@ -13,6 +13,7 @@ import { formatFcfa } from '@/lib/format/money';
 import { aLeDroit, sessionAdmin } from '@/modules/admin/auth';
 import { demandesNonTraitees, editionPilotee } from '@/modules/admin/tableau-de-bord';
 import { AdminNav, TitreAdmin } from '@/ui/admin/AdminNav';
+import { EnTeteCompetition } from '@/ui/admin/EnTeteCompetition';
 import { BadgeEtat } from '@/ui/primitives/Badge';
 
 export const metadata: Metadata = { title: 'Candidates', robots: { index: false } };
@@ -99,7 +100,7 @@ export default async function PageCandidates({
   return (
     <>
       <AdminNav
-        active="candidates"
+        active="competition"
         edition={{
           annee: edition.annee,
           regionHonneur: edition.regionHonneur,
@@ -107,10 +108,10 @@ export default async function PageCandidates({
         }}
         utilisateur={session}
         compteurs={{ demandes }}
-        aVenir={['partenaires', 'contenus', 'demandes', 'journal']}
       />
 
       <div className="min-w-0 flex-1 p-s-6 md:p-s-10">
+        <EnTeteCompetition actif="candidates" />
         <TitreAdmin
           titre="Candidates"
           sousTitre={`${lignes.length} participation(s) à l’édition ${edition.annee}`}
@@ -118,7 +119,7 @@ export default async function PageCandidates({
 
         {e && (
           <p role="alert" className="mt-s-5 rounded-champ bg-alerte-50 p-s-4 text-alerte-900">
-            {decodeURIComponent(e)}
+            {e}
           </p>
         )}
         {ok && (
@@ -320,7 +321,7 @@ export default async function PageCandidates({
                   </td>
                   <td className="px-s-4 py-s-3">
                     <a
-                      href={`/admin/candidates?fiche=${l.participationId}`}
+                      href={`/admin/competition/candidates?fiche=${l.participationId}`}
                       className="min-h-cible font-bold text-rose-600 underline"
                     >
                       Modifier

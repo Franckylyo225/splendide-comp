@@ -9,14 +9,14 @@ import { demanderLien } from '@/modules/jury/service';
 export async function POST(requete: Request) {
   const session = await sessionAdmin();
   if (!session) redirect('/admin/connexion');
-  if (!aLeDroit(session.role, 'gererJury')) redirect('/admin/jury?e=droit');
+  if (!aLeDroit(session.role, 'gererJury')) redirect('/admin/competition/jury?e=droit');
 
   const f = await requete.formData();
   const action = String(f.get('action') ?? '');
 
   if (action === 'relancer') {
     await demanderLien(String(f.get('email') ?? ''));
-    redirect('/admin/jury?ok=relance');
+    redirect('/admin/competition/jury?ok=relance');
   }
 
   if (action === 'affecter') {
@@ -26,13 +26,13 @@ export async function POST(requete: Request) {
       .update(jures)
       .set({ categoriesAffectees: categories })
       .where(eq(jures.id, jureId));
-    redirect('/admin/jury?ok=affectation');
+    redirect('/admin/competition/jury?ok=affectation');
   }
 
   if (action === 'cloturer') {
     const editionId = String(f.get('editionId') ?? '');
     if (String(f.get('confirmation') ?? '').trim().toUpperCase() !== 'CLOTURER') {
-      redirect('/admin/jury?e=confirmation');
+      redirect('/admin/competition/jury?e=confirmation');
     }
 
     const concernes = await db
@@ -68,8 +68,8 @@ export async function POST(requete: Request) {
                               'jury.notation_cloturee', 'edition', ${editionId})`,
     );
 
-    redirect('/admin/jury?ok=cloture');
+    redirect('/admin/competition/jury?ok=cloture');
   }
 
-  redirect('/admin/jury');
+  redirect('/admin/competition/jury');
 }
