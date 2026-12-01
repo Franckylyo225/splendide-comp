@@ -34,48 +34,12 @@ import {
 /* Énumérations                                                        */
 /* ------------------------------------------------------------------ */
 
-export const phaseEdition = pgEnum('phase_edition', [
-  'competition_en_cours',
-  'votes_ouverts',
-  'votes_clos',
-  'resultats',
-  'archivee',
-]);
-
-export const codePhase = pgEnum('code_phase', [
-  'inscription',
-  'journees_splendide',
-  'qualification',
-  'prospection',
-  'demi_finale',
-  'finale_digitale',
-  'ceremonie',
-]);
-
+/** Trois modes, et trois seulement : la 1re de la catégorie au classement
+ *  final, celle qui a le plus de votes du public, ou un choix à la main. */
 export const modeAttribution = pgEnum('mode_attribution', [
   'score_global',
   'vote_public_seul',
-  'jury_seul',
   'decision_organisateur',
-]);
-
-export const periodeVote = pgEnum('periode_vote', ['jour']);
-export const porteeVote = pgEnum('portee_vote', ['par_categorie', 'global']);
-export const canalOtp = pgEnum('canal_otp', ['whatsapp', 'sms']);
-export const affichageCompteurs = pgEnum('affichage_compteurs', [
-  'masques',
-  'visibles',
-  'masques_derniere_journee',
-]);
-
-export const statutParticipation = pgEnum('statut_participation', [
-  'inscrite',
-  'retenue',
-  'qualifiee',
-  'demi_finaliste',
-  'finaliste',
-  'laureate',
-  'retiree',
 ]);
 
 export const typeConsentement = pgEnum('type_consentement', [
@@ -88,7 +52,6 @@ export const typeConsentement = pgEnum('type_consentement', [
 
 export const fournisseurVideo = pgEnum('fournisseur_video', ['youtube', 'autre']);
 export const etatVote = pgEnum('etat_vote', ['valide', 'invalide']);
-export const etatNote = pgEnum('etat_note', ['brouillon', 'validee', 'verrouillee']);
 
 export const typePartenaire = pgEnum('type_partenaire', [
   'institutionnel',
@@ -116,7 +79,8 @@ export const typeContenu = pgEnum('type_contenu', [
   'faq',
 ]);
 export const typeMedia = pgEnum('type_media', ['image', 'video', 'document']);
-export const roleUtilisateur = pgEnum('role_utilisateur', ['super_admin', 'editeur', 'moderateur']);
+/** Un seul rôle : Administrateur. Couper un accès remplace la rétrogradation. */
+export const roleUtilisateur = pgEnum('role_utilisateur', ['admin']);
 export const acteurAudit = pgEnum('acteur_audit', ['admin', 'jure', 'votant', 'systeme']);
 
 /* ------------------------------------------------------------------ */
@@ -130,42 +94,31 @@ export const editions = pgTable(
     annee: integer('annee').notNull().unique(),
     libelle: text('libelle').notNull(),
     slug: text('slug').notNull().unique(),
-    regionHonneur: text('region_honneur'),
     lieuCeremonie: text('lieu_ceremonie'),
     dateCeremonie: date('date_ceremonie'),
-    phaseCourante: phaseEdition('phase_courante').notNull().default('competition_en_cours'),
-    /** Bandeau d'une phase concurrente affiché en second (brief V23). */
-    bandeauSecondaire: jsonb('bandeau_secondaire'),
-    nbFinalistesParCategorie: integer('nb_finalistes_par_categorie').notNull().default(10),
-    poidsPublic: numeric('poids_public', { precision: 4, scale: 3 }).notNull().default('0.300'),
-    poidsJury: numeric('poids_jury', { precision: 4, scale: 3 }).notNull().default('0.500'),
-    poidsCa: numeric('poids_ca', { precision: 4, scale: 3 }).notNull().default('0.200'),
+    /** Zones, étapes et tout ce qui était paramétrable écran par écran : du
+     *  texte libre, saisi par l'équipe. */
+    description: text('description'),
+    /** La fenêtre de vote vit ici, et nulle part ailleurs. Ce sont ces deux
+     *  dates qui déduisent le statut affiché au back-office : avant
+     *  l'ouverture on complète, entre les deux on vote, après on note. */
+    ouvertureVotes: timestamp('ouverture_votes', { withTimezone: true }),
+    fermetureVotes: timestamp('fermeture_votes', { withTimezone: true }),
+    partPublic: numeric('part_public', { precision: 4, scale: 3 }).notNull().default('0.500'),
+    partJury: numeric('part_jury', { precision: 4, scale: 3 }).notNull().default('0.500'),
+    /** L'IP n'est plus la clé d'unicité du vote, seulement un plafond : chez un
+     *  opérateur mobile ivoirien, des milliers d'abonnés partagent une adresse. */
+    plafondVotesParIpJour: integer('plafond_votes_par_ip_jour').notNull().default(40),
     estPubliee: boolean('est_publiee').notNull().default(false),
     resultatsPubliesLe: timestamp('resultats_publies_le', { withTimezone: true }),
     creeLe: timestamp('cree_le', { withTimezone: true }).notNull().defaultNow(),
     majLe: timestamp('maj_le', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
-    // La somme des pondérations fait 1 : vérifié par la base, pas par un écran.
-    check('editions_somme_poids', sql`${t.poidsPublic} + ${t.poidsJury} + ${t.poidsCa} = 1`),
+    // La somme des deux parts fait 1 : vérifié par la base, pas par un écran.
+    check('editions_somme_parts', sql`${t.partPublic} + ${t.partJury} = 1`),
     check('editions_annee_plausible', sql`${t.annee} between 2024 and 2100`),
   ],
-);
-
-export const zones = pgTable(
-  'zones',
-  {
-    id: uuid('id').defaultRandom().primaryKey(),
-    editionId: uuid('edition_id')
-      .notNull()
-      .references(() => editions.id, { onDelete: 'cascade' }),
-    nom: text('nom').notNull(),
-    slug: text('slug').notNull(),
-    ordre: integer('ordre').notNull().default(0),
-    nbQualifiees: integer('nb_qualifiees'),
-    nbProspection: integer('nb_prospection'),
-  },
-  (t) => [unique('zones_edition_slug').on(t.editionId, t.slug)],
 );
 
 export const categories = pgTable(
@@ -185,28 +138,6 @@ export const categories = pgTable(
   (t) => [unique('categories_edition_code').on(t.editionId, t.code)],
 );
 
-export const phases = pgTable(
-  'phases',
-  {
-    id: uuid('id').defaultRandom().primaryKey(),
-    editionId: uuid('edition_id')
-      .notNull()
-      .references(() => editions.id, { onDelete: 'cascade' }),
-    code: codePhase('code').notNull(),
-    nom: text('nom').notNull(),
-    description: text('description'),
-    dateDebut: date('date_debut'),
-    dateFin: date('date_fin'),
-    /** Texte libre quand la durée n'est pas tranchée : « 2 mois », « À confirmer ». */
-    dureeAffichee: text('duree_affichee'),
-    categoriesConcernees: text('categories_concernees').array(),
-    /** Permet de masquer la demi-finale de vente publique (brief V8). */
-    estActive: boolean('est_active').notNull().default(true),
-    ordre: integer('ordre').notNull().default(0),
-  },
-  (t) => [unique('phases_edition_code').on(t.editionId, t.code)],
-);
-
 export const prix = pgTable('prix', {
   id: uuid('id').defaultRandom().primaryKey(),
   editionId: uuid('edition_id')
@@ -221,37 +152,6 @@ export const prix = pgTable('prix', {
   description: text('description'),
   ordre: integer('ordre').notNull().default(0),
 });
-
-export const reglesDeVote = pgTable(
-  'regles_de_vote',
-  {
-    editionId: uuid('edition_id')
-      .primaryKey()
-      .references(() => editions.id, { onDelete: 'cascade' }),
-    ouverture: timestamp('ouverture', { withTimezone: true }),
-    fermeture: timestamp('fermeture', { withTimezone: true }),
-    votesParPeriode: integer('votes_par_periode').notNull().default(1),
-    periode: periodeVote('periode').notNull().default('jour'),
-    portee: porteeVote('portee').notNull().default('par_categorie'),
-    /** Indicatifs autorisés, sans le « + ». Côte d'Ivoire et diaspora (brief V3). */
-    indicatifsAutorises: text('indicatifs_autorises').array().notNull(),
-    exigeOtp: boolean('exige_otp').notNull().default(true),
-    canalOtpPrimaire: canalOtp('canal_otp_primaire').notNull().default('whatsapp'),
-    canalOtpRepli: canalOtp('canal_otp_repli').notNull().default('sms'),
-    dureeSessionJours: integer('duree_session_jours').notNull().default(30),
-    affichageCompteurs: affichageCompteurs('affichage_compteurs').notNull().default('masques'),
-    plafondVotesParIpJour: integer('plafond_votes_par_ip_jour').notNull().default(40),
-    plafondOtpParIpHeure: integer('plafond_otp_par_ip_heure').notNull().default(5),
-    validiteCodeSecondes: integer('validite_code_secondes').notNull().default(300),
-    tentativesCodeMax: integer('tentatives_code_max').notNull().default(3),
-    reglementVersion: text('reglement_version'),
-    reglementUrl: text('reglement_url'),
-  },
-  (t) => [
-    check('regles_fenetre_ordonnee', sql`${t.fermeture} is null or ${t.ouverture} < ${t.fermeture}`),
-    check('regles_votes_par_periode', sql`${t.votesParPeriode} >= 1`),
-  ],
-);
 
 /* ------------------------------------------------------------------ */
 /* Candidates et participations                                        */
@@ -288,9 +188,7 @@ export const participations = pgTable(
     candidateId: uuid('candidate_id')
       .notNull()
       .references(() => candidates.id, { onDelete: 'restrict' }),
-    zoneId: uuid('zone_id').references(() => zones.id, { onDelete: 'set null' }),
     categorieId: uuid('categorie_id').references(() => categories.id, { onDelete: 'set null' }),
-    statut: statutParticipation('statut').notNull().default('inscrite'),
     /** Affiché seulement si le consentement correspondant est accordé. */
     niveauEtudes: text('niveau_etudes'),
     presentation: text('presentation'),
@@ -298,16 +196,17 @@ export const participations = pgTable(
     videoRef: text('video_ref'),
     videoVignetteUrl: text('video_vignette_url'),
     photoUrl: text('photo_url'),
-    /** Saisi par l'administration ; sert au classement même sans consentement d'affichage. */
-    caCompetitionFcfa: bigint('ca_competition_fcfa', { mode: 'number' }),
+    /** La note du jury, saisie par un administrateur. Les jurés ne passent plus
+     *  par la plateforme : ils transmettent leurs notes, l'équipe les entre. */
+    noteJurySur20: numeric('note_jury_sur20', { precision: 4, scale: 2 }),
     publieeLe: timestamp('publiee_le', { withTimezone: true }),
     ordreAffichage: integer('ordre_affichage').notNull().default(0),
   },
   (t) => [
     unique('participations_edition_candidate').on(t.editionId, t.candidateId),
-    index('participations_edition_statut').on(t.editionId, t.statut),
     index('participations_edition_categorie').on(t.editionId, t.categorieId),
-    index('participations_edition_zone').on(t.editionId, t.zoneId),
+    check('participations_note_sur20', sql`${t.noteJurySur20} is null
+      or (${t.noteJurySur20} >= 0 and ${t.noteJurySur20} <= 20)`),
   ],
 );
 
@@ -332,47 +231,6 @@ export const consentements = pgTable(
 /* Vote                                                                */
 /* ------------------------------------------------------------------ */
 
-export const votants = pgTable('votants', {
-  id: uuid('id').defaultRandom().primaryKey(),
-  /** HMAC-SHA-256 du numéro E.164. Le numéro en clair n'est jamais stocké. */
-  telephoneHash: text('telephone_hash').notNull().unique(),
-  /** Quatre derniers chiffres, pour que le support puisse reconnaître un numéro. */
-  telephone4: text('telephone_4'),
-  indicatifPays: text('indicatif_pays'),
-  premiereVerifLe: timestamp('premiere_verif_le', { withTimezone: true }).notNull().defaultNow(),
-  derniereVerifLe: timestamp('derniere_verif_le', { withTimezone: true }).notNull().defaultNow(),
-  nbVotesTotal: integer('nb_votes_total').notNull().default(0),
-  estBloque: boolean('est_bloque').notNull().default(false),
-  motifBlocage: text('motif_blocage'),
-});
-
-export const otpDemandes = pgTable(
-  'otp_demandes',
-  {
-    id: uuid('id').defaultRandom().primaryKey(),
-    telephoneHash: text('telephone_hash').notNull(),
-    participationId: uuid('participation_id')
-      .notNull()
-      .references(() => participations.id, { onDelete: 'cascade' }),
-    categorieId: uuid('categorie_id').references(() => categories.id, { onDelete: 'set null' }),
-    codeHash: text('code_hash').notNull(),
-    canal: canalOtp('canal').notNull(),
-    envoyeLe: timestamp('envoye_le', { withTimezone: true }).notNull().defaultNow(),
-    expireLe: timestamp('expire_le', { withTimezone: true }).notNull(),
-    tentatives: integer('tentatives').notNull().default(0),
-    /** Consommation unique : c'est ce champ qui garantit l'idempotence du vote. */
-    valideLe: timestamp('valide_le', { withTimezone: true }),
-    ipTronquee: inet('ip_tronquee'),
-    empreinteAppareil: text('empreinte_appareil'),
-    coutUnitaire: numeric('cout_unitaire', { precision: 10, scale: 5 }),
-    fournisseurRef: text('fournisseur_ref'),
-  },
-  (t) => [
-    index('otp_telephone_envoye').on(t.telephoneHash, t.envoyeLe),
-    index('otp_expire').on(t.expireLe),
-  ],
-);
-
 export const votes = pgTable(
   'votes',
   {
@@ -386,9 +244,11 @@ export const votes = pgTable(
     categorieId: uuid('categorie_id')
       .notNull()
       .references(() => categories.id, { onDelete: 'restrict' }),
-    votantId: uuid('votant_id')
-      .references(() => votants.id, { onDelete: 'restrict' }),
-    /** Jour calendaire ivoirien : clé de la règle « un vote par jour ». */
+    /** L'appareil, identifié par un cookie signé que le serveur pose au premier
+     *  passage. Le votant ne peut pas le forger, seulement l'effacer. C'est la
+     *  clé d'unicité : « un vote par appareil et par jour ». */
+    appareil: text('appareil'),
+    /** Jour calendaire ivoirien : l'autre moitié de cette clé. */
     jourVote: date('jour_vote').notNull(),
     creeLe: timestamp('cree_le', { withTimezone: true }).notNull().defaultNow(),
     canalSource: text('canal_source'),
@@ -404,14 +264,17 @@ export const votes = pgTable(
     motifInvalidation: text('motif_invalidation'),
   },
   (t) => [
-    /** LA contrainte du projet : une voix par IP, par catégorie, par jour.
-     *  Partielle, pour qu'un vote invalidé libère la place sans fausser l'historique. */
+    /** LA contrainte du projet : une voix par appareil, par catégorie, par jour.
+     *  Partielle, pour qu'un vote invalidé libère la place sans fausser
+     *  l'historique — et pour que les votes d'avant la migration 0009, qui
+     *  n'ont pas d'appareil, comptent sans bloquer personne. */
     uniqueIndex('votes_unicite')
-      .on(t.editionId, t.ipTronquee, t.categorieId, t.jourVote)
-      .where(sql`${t.etat} = 'valide' and ${t.ipTronquee} is not null`),
+      .on(t.editionId, t.appareil, t.categorieId, t.jourVote)
+      .where(sql`${t.etat} = 'valide' and ${t.appareil} is not null`),
     index('votes_participation_etat').on(t.participationId, t.etat),
     index('votes_edition_cree').on(t.editionId, t.creeLe),
     index('votes_ip_cree').on(t.ipTronquee, t.creeLe),
+    index('votes_appareil_cree').on(t.appareil, t.creeLe),
     check('votes_invalidation_motivee', sql`${t.etat} = 'valide' or ${t.motifInvalidation} is not null`),
   ],
 );
@@ -443,89 +306,6 @@ export const anomalies = pgTable(
     decision: text('decision'),
   },
   (t) => [index('anomalies_edition_detectee').on(t.editionId, t.detecteeLe)],
-);
-
-/* ------------------------------------------------------------------ */
-/* Jury                                                                */
-/* ------------------------------------------------------------------ */
-
-export const jures = pgTable('jures', {
-  id: uuid('id').defaultRandom().primaryKey(),
-  editionId: uuid('edition_id')
-    .notNull()
-    .references(() => editions.id, { onDelete: 'cascade' }),
-  nom: text('nom').notNull(),
-  fonction: text('fonction'),
-  email: text('email').notNull(),
-  telephone: text('telephone'),
-  photoUrl: text('photo_url'),
-  /** Affichage du juré sur la page de l'édition. */
-  publie: boolean('publie').notNull().default(false),
-  categoriesAffectees: uuid('categories_affectees').array().notNull().default(sql`'{}'::uuid[]`),
-  tokenInvitation: text('token_invitation'),
-  tokenExpireLe: timestamp('token_expire_le', { withTimezone: true }),
-  derniereConnexionLe: timestamp('derniere_connexion_le', { withTimezone: true }),
-  notationClotureeLe: timestamp('notation_cloturee_le', { withTimezone: true }),
-});
-
-export const criteresJury = pgTable('criteres_jury', {
-  id: uuid('id').defaultRandom().primaryKey(),
-  editionId: uuid('edition_id')
-    .notNull()
-    .references(() => editions.id, { onDelete: 'cascade' }),
-  nom: text('nom').notNull(),
-  aide: text('aide'),
-  poids: integer('poids').notNull().default(1),
-  noteMax: integer('note_max').notNull().default(10),
-  ordre: integer('ordre').notNull().default(0),
-  /** Verrouillé dès que la notation a commencé : la grille ne bouge plus. */
-  verrouilleLe: timestamp('verrouille_le', { withTimezone: true }),
-});
-
-export const notes = pgTable(
-  'notes',
-  {
-    id: uuid('id').defaultRandom().primaryKey(),
-    jureId: uuid('jure_id')
-      .notNull()
-      .references(() => jures.id, { onDelete: 'cascade' }),
-    participationId: uuid('participation_id')
-      .notNull()
-      .references(() => participations.id, { onDelete: 'cascade' }),
-    critereId: uuid('critere_id')
-      .notNull()
-      .references(() => criteresJury.id, { onDelete: 'cascade' }),
-    valeur: numeric('valeur', { precision: 5, scale: 2 }).notNull(),
-    commentaire: text('commentaire'),
-    etat: etatNote('etat').notNull().default('brouillon'),
-    valideeLe: timestamp('validee_le', { withTimezone: true }),
-    majLe: timestamp('maj_le', { withTimezone: true }).notNull().defaultNow(),
-  },
-  (t) => [
-    unique('notes_jure_participation_critere').on(t.jureId, t.participationId, t.critereId),
-    index('notes_participation_etat').on(t.participationId, t.etat),
-  ],
-);
-
-/** En-tête d'une notation : une ligne par juré et par finaliste, pour porter
- *  le commentaire d'ensemble. L'état de la notation reste déduit des `notes`
- *  elles-mêmes : une seule source de vérité. */
-export const notations = pgTable(
-  'notations',
-  {
-    id: uuid('id').defaultRandom().primaryKey(),
-    jureId: uuid('jure_id')
-      .notNull()
-      .references(() => jures.id, { onDelete: 'cascade' }),
-    participationId: uuid('participation_id')
-      .notNull()
-      .references(() => participations.id, { onDelete: 'cascade' }),
-    commentaireGlobal: text('commentaire_global'),
-    /** Reprise de la vidéo, en secondes : le juré retrouve où il s'était arrêté. */
-    videoPositionSecondes: integer('video_position_secondes'),
-    majLe: timestamp('maj_le', { withTimezone: true }).notNull().defaultNow(),
-  },
-  (t) => [unique('notations_jure_participation').on(t.jureId, t.participationId)],
 );
 
 /* ------------------------------------------------------------------ */
