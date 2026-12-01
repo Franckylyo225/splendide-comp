@@ -35,12 +35,11 @@ import {
 /* ------------------------------------------------------------------ */
 
 export const phaseEdition = pgEnum('phase_edition', [
-  'hors_saison',
-  'inscriptions_ouvertes',
   'competition_en_cours',
   'votes_ouverts',
   'votes_clos',
   'resultats',
+  'archivee',
 ]);
 
 export const codePhase = pgEnum('code_phase', [
@@ -134,7 +133,7 @@ export const editions = pgTable(
     regionHonneur: text('region_honneur'),
     lieuCeremonie: text('lieu_ceremonie'),
     dateCeremonie: date('date_ceremonie'),
-    phaseCourante: phaseEdition('phase_courante').notNull().default('hors_saison'),
+    phaseCourante: phaseEdition('phase_courante').notNull().default('competition_en_cours'),
     /** Bandeau d'une phase concurrente affiché en second (brief V23). */
     bandeauSecondaire: jsonb('bandeau_secondaire'),
     nbFinalistesParCategorie: integer('nb_finalistes_par_categorie').notNull().default(10),
@@ -388,7 +387,6 @@ export const votes = pgTable(
       .notNull()
       .references(() => categories.id, { onDelete: 'restrict' }),
     votantId: uuid('votant_id')
-      .notNull()
       .references(() => votants.id, { onDelete: 'restrict' }),
     /** Jour calendaire ivoirien : clé de la règle « un vote par jour ». */
     jourVote: date('jour_vote').notNull(),
@@ -406,11 +404,11 @@ export const votes = pgTable(
     motifInvalidation: text('motif_invalidation'),
   },
   (t) => [
-    /** LA contrainte du projet : une voix par numéro, par catégorie, par jour.
+    /** LA contrainte du projet : une voix par IP, par catégorie, par jour.
      *  Partielle, pour qu'un vote invalidé libère la place sans fausser l'historique. */
     uniqueIndex('votes_unicite')
-      .on(t.editionId, t.votantId, t.categorieId, t.jourVote)
-      .where(sql`${t.etat} = 'valide'`),
+      .on(t.editionId, t.ipTronquee, t.categorieId, t.jourVote)
+      .where(sql`${t.etat} = 'valide' and ${t.ipTronquee} is not null`),
     index('votes_participation_etat').on(t.participationId, t.etat),
     index('votes_edition_cree').on(t.editionId, t.creeLe),
     index('votes_ip_cree').on(t.ipTronquee, t.creeLe),
@@ -569,32 +567,24 @@ export const resultats = pgTable(
 /* Partenaires, demandes, contenus                                     */
 /* ------------------------------------------------------------------ */
 
+/** Une **seule** liste de partenaires, partagée par tout le site : il n'y a pas
+ *  de rattachement à une édition. L'ordre et le rôle affiché vivent donc ici,
+ *  sur le partenaire lui-même. */
 export const partenaires = pgTable('partenaires', {
   id: uuid('id').defaultRandom().primaryKey(),
   nom: text('nom').notNull(),
   logoUrl: text('logo_url'),
+  /** Référence de stockage du logo téléversé, pour le relire et l'effacer.
+   *  Nulle pour un logo déposé dans `public/` par un développeur. */
+  logoReference: text('logo_reference'),
   siteUrl: text('site_url'),
   type: typePartenaire('type').notNull(),
   description: text('description'),
+  /** « Parrain », « Mentor », « Sponsor d'épreuve » : texte libre, affiché tel quel. */
+  roleAffiche: text('role_affiche'),
+  ordre: integer('ordre').notNull().default(0),
 });
 
-export const partenairesEdition = pgTable(
-  'partenaires_edition',
-  {
-    id: uuid('id').defaultRandom().primaryKey(),
-    editionId: uuid('edition_id')
-      .notNull()
-      .references(() => editions.id, { onDelete: 'cascade' }),
-    partenaireId: uuid('partenaire_id')
-      .notNull()
-      .references(() => partenaires.id, { onDelete: 'cascade' }),
-    niveau: text('niveau'),
-    /** « Parrain », « Mentor », « Sponsor d'épreuve » : évite une table de plus. */
-    roleAffiche: text('role_affiche'),
-    ordre: integer('ordre').notNull().default(0),
-  },
-  (t) => [unique('partenaires_edition_unique').on(t.editionId, t.partenaireId)],
-);
 
 export const demandes = pgTable(
   'demandes',
@@ -667,6 +657,12 @@ export const utilisateurs = pgTable('utilisateurs', {
   motDePasseHash: text('mot_de_passe_hash').notNull(),
   deuxFacteursActif: boolean('deux_facteurs_actif').notNull().default(false),
   deuxFacteursSecret: text('deux_facteurs_secret'),
+  /** Photo de profil. Deux colonnes, parce que ce sont deux choses :
+   *  `photo_url` est ce que l'écran affiche, `photo_reference` ce que le port
+   *  de stockage sait relire et supprimer. Les deux ne coïncident que pour
+   *  l'adaptateur local ; en production, l'URL est celle d'un CDN. */
+  photoUrl: text('photo_url'),
+  photoReference: text('photo_reference'),
   derniereConnexionLe: timestamp('derniere_connexion_le', { withTimezone: true }),
   desactiveLe: timestamp('desactive_le', { withTimezone: true }),
 });

@@ -1,0 +1,1 @@
+ALTER TABLE "partenaires" ADD COLUMN "logo_reference" text;

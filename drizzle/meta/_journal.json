@@ -22,6 +22,27 @@
       "when": 1794141843804,
       "tag": "0002_bent_gideon",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794232313974,
+      "tag": "0003_photo_de_profil",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794242296777,
+      "tag": "0004_logo_partenaire",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794246056179,
+      "tag": "0005_liste_unique_partenaires",
+      "breakpoints": true
     }
   ]
 }

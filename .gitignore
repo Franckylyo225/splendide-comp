@@ -5,6 +5,7 @@ node_modules/
 # build Next.js
 .next/
 .next-budget/
+.next-e2e/
 out/
 next-env.d.ts
 
