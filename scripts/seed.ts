@@ -1,17 +1,38 @@
 /** Jeu de données de développement.
  *
+ *  Deux états possibles, parce que le site en a deux :
+ *
+ *   - **par défaut, « sans compétition »** : seules les archives de l'édition
+ *     2025 sont en ligne. Aucune compétition n'est en cours, aucun vote n'est
+ *     possible, aucune donnée factice n'est publiée. C'est l'état dans lequel
+ *     le site attend que l'équipe crée l'édition suivante depuis le
+ *     back-office (Éditions → Nouvelle édition).
+ *
+ *   - **`--demo`** : ajoute une édition 2026 en pleine finale digitale — 20
+ *     finalistes aux noms de remplacement, 5 jurés, des votes générés, deux
+ *     anomalies — plus un brouillon 2027. C'est ce dont les parcours
+ *     Playwright et le développement des écrans de compétition ont besoin.
+ *
  *  Ce qui vient des sources (brief §« Édition 2025 ») est réel : palmarès,
  *  chiffres, partenaires, montants 2025. Tout le reste est explicitement
- *  factice et marqué comme tel : les 20 finalistes 2026 portent des noms de
- *  remplacement (« Candidate 01 »), les jurés sont numérotés, les votes sont
- *  générés. Aucune personne n'est inventée.
+ *  factice et marqué comme tel. Aucune personne n'est inventée.
  *
- *  Par défaut, la fenêtre de vote de l'édition 2026 est ouverte **maintenant**,
- *  pour que le parcours de vote soit développable et recettable. L'option
- *  `--reel` pose les dates de travail réelles : 20 janvier → 3 février 2027.
+ *  Autres options : `--reel` pose les dates de travail réelles de la finale
+ *  2027 (20 janvier → 3 février), `--securise` rallume le code de vote et le
+ *  second facteur du back-office.
  */
 import './charger-env';
 import postgres from 'postgres';
+import {
+  CRITERES_PAR_DEFAUT,
+  ETAPES_PAR_DEFAUT,
+  FAQ_VOTE_PAR_DEFAUT,
+  INDICATIFS_PAR_DEFAUT,
+  textesPhaseParDefaut,
+} from '../src/modules/edition/modele';
+
+/** Sans ce drapeau, le site reste « sans compétition » : archives 2025 seules. */
+const DEMO = process.argv.includes('--demo');
 
 const REEL = process.argv.includes('--reel');
 
@@ -28,160 +49,41 @@ const FERMETURE_REELLE = new Date('2027-02-03T23:59:59Z');
 const MOT_DE_PASSE_DEV = 'splendide-dev-2026';
 const SECRET_TOTP_DEV = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
 
-const INDICATIFS = ['225', '33', '1', '39', '34', '32', '49', '44', '212', '226', '223', '221', '233'];
-
-/** Textes de bandeau par phase — reprise de l'objet `H` de
- *  design/source-dc/Main.dc.html. En production, l'équipe les saisit à l'étape 10
- *  de l'assistant de lancement. */
-const TEXTES_PHASE = {
-  inscriptions_ouvertes: {
-    surtitre: 'Inscriptions 2026 ouvertes',
-    ligne1: 'Tu sais vendre ?',
-    ligne2: 'Gagne',
-    accent: '1 000 000 FCFA',
-    sous_titre:
-      'Splendide Compétition récompense les meilleures vendeuses de Côte d’Ivoire. Inscription gratuite, avec ou sans diplôme.',
-    action: 'M’inscrire sur WhatsApp',
-  },
-  competition_en_cours: {
-    surtitre: 'Étape en cours : prospection',
-    ligne1: 'Elles vendent',
-    ligne2: 'sur le terrain.',
-    accent: 'Suis-les.',
-    sous_titre:
-      'Les candidates d’Abidjan et du Ghô vendent de vrais produits. La finale digitale arrive : prépare ton vote.',
-    action: 'Suivre la compétition',
-  },
-  votes_ouverts: {
-    surtitre: 'Finale digitale · votes ouverts',
-    ligne1: 'Quelle vendeuse',
-    ligne2: 'remportera',
-    accent: '1 000 000 FCFA ?',
-    sous_titre:
-      '20 finalistes ont vendu sur le terrain. Regarde leur vidéo de vente et choisis ta Splendide. C’est gratuit.',
-    action: 'Voter maintenant',
-  },
-  votes_clos: {
-    surtitre: 'Votes clos · résultats bientôt',
-    ligne1: 'Merci pour',
-    ligne2: 'tes votes.',
-    accent: 'Résultats bientôt',
-    sous_titre:
-      'Les votes sont gelés et vérifiés. Le jury termine. Les lauréates seront proclamées à la cérémonie.',
-    action: 'Revoir les finalistes',
-  },
-};
-
-const FAQ_VOTE = [
-  {
-    q: 'Est-ce que le vote est payant ?',
-    r: 'Non. Le vote est 100 % gratuit. Seule ta connexion internet est à ta charge.',
-  },
-  {
-    q: 'Combien de fois je peux voter ?',
-    r: 'Une fois par catégorie et par jour : un vote Autodidacte et un vote Diplômée, chaque jour, jusqu’à la clôture.',
-  },
-  {
-    q: 'Pourquoi on me demande mon numéro ?',
-    r: 'Pour vérifier que tu es une vraie personne. On t’envoie un code sur WhatsApp. Ton numéro n’est jamais publié ni revendu.',
-  },
-  {
-    q: 'Je vis hors de Côte d’Ivoire, je peux voter ?',
-    r: 'Oui, depuis la plupart des pays où vit la diaspora. La liste des pays est dans le règlement.',
-  },
-];
-
-/** Catalogue des partenaires.
+/** La liste **unique** des partenaires du site : plus de rattachement à une
+ *  édition. Elle réunit les noms cités par le brief (ministères, mairies,
+ *  Agence Emploi Jeunes, RTI…) et ceux du tableau de logos fourni par Gouli &
+ *  Co le 8 novembre 2026. L'ordre du tableau est l'ordre d'affichage, et le
+ *  rôle est celui montré sous le logo.
  *
- *  Deux sources, qui ne disent pas la même chose :
- *   - le brief liste les partenaires de l'édition 2025 (ministères, mairies,
- *     Agence Emploi Jeunes, ADN Consulting, Flash, Life, AfrikMag, RTI,
- *     Educarrière) ;
- *   - le tableau de logos fourni par Gouli & Co le 8 novembre 2026 montre un
- *     autre ensemble, avec sept noms nouveaux et sans les ministères.
- *
- *  On ne fusionne pas les deux : 2025 garde la liste du brief, 2026 reçoit
- *  celle des logos. `[À VALIDER]` Confirmer que ce tableau est bien celui de
- *  l'édition 2026, et préciser le niveau de chaque partenaire.
- */
+ *  `[À VALIDER]` Confirmer la composition et les rôles de cette liste. */
 const CATALOGUE: {
   nom: string;
   type: string;
   logo?: string;
-  /** Vrai quand le nom vient du logo plutôt que du brief. */
-  renomme?: string;
+  role?: string;
 }[] = [
-  // Personnalités et institutions citées par le brief pour 2025
-  { nom: 'M. Amadou Coulibaly', type: 'personnalite' },
-  { nom: 'Prissy la Dégameuse', type: 'personnalite' },
+  { nom: 'M. Amadou Coulibaly', type: 'personnalite', role: 'Parrain de l’édition' },
+  { nom: 'Prissy la Dégameuse', type: 'personnalite', role: 'Mentor' },
+  { nom: 'MTN', type: 'sponsor_leader', logo: 'mtn', role: 'Sponsor principal' },
+  { nom: 'ADN Consulting', type: 'sponsor_epreuve', logo: 'adn-consulting', role: 'Sponsor d’épreuve · offre Contrachap' },
+  { nom: 'Flash Savon de Marseille (G2I)', type: 'sponsor_epreuve', role: 'Sponsor d’épreuve' },
   { nom: 'Ministère de la Communication', type: 'institutionnel' },
   { nom: 'Ministère de la Femme, de la Famille et de l’Enfant', type: 'institutionnel' },
-  { nom: 'Mairie de Koumassi', type: 'institutionnel' },
   { nom: 'Agence Emploi Jeunes', type: 'institutionnel' },
-  { nom: 'Flash Savon de Marseille (G2I)', type: 'sponsor_epreuve' },
-  { nom: 'RTI', type: 'media' },
-
-  // Partenaires dont le logo a été fourni. Les noms suivent le logo, qui est
-  // la marque propre du partenaire.
-  { nom: 'Commune de Yopougon', type: 'institutionnel', logo: 'commune-yopougon', renomme: 'Mairie de Yopougon' },
+  { nom: 'Commune de Yopougon', type: 'institutionnel', logo: 'commune-yopougon' },
+  { nom: 'Mairie de Koumassi', type: 'institutionnel' },
   { nom: 'Conseil national des jeunes de Côte d’Ivoire', type: 'institutionnel', logo: 'cnjci' },
   { nom: 'La Régionale', type: 'institutionnel', logo: 'la-regionale' },
   { nom: 'Kindi Fondation', type: 'institutionnel', logo: 'kindi-fondation' },
-  { nom: 'MTN', type: 'sponsor_leader', logo: 'mtn' },
-  { nom: 'ADN Consulting', type: 'sponsor_epreuve', logo: 'adn-consulting' },
   { nom: 'Ivoire Conseils & Stratégies', type: 'technique', logo: 'ivoire-conseils-strategies' },
   { nom: 'Win’s Design', type: 'technique', logo: 'wins-design' },
   { nom: 'Assistance Juridique', type: 'technique', logo: 'assistance-juridique' },
+  { nom: 'RTI', type: 'media' },
   { nom: 'Life TV', type: 'media', logo: 'life-tv' },
-  { nom: 'Life Radio 107.7', type: 'media', logo: 'life-radio', renomme: 'Life Radio' },
+  { nom: 'Life Radio 107.7', type: 'media', logo: 'life-radio' },
   { nom: 'AfrikMag', type: 'media', logo: 'afrikmag' },
-  { nom: 'Educarrière.ci', type: 'media', logo: 'educarriere', renomme: 'Educarrière' },
+  { nom: 'Educarrière.ci', type: 'media', logo: 'educarriere' },
 ];
-
-/** Édition 2025 : la liste du brief, avec les rôles qu'il précise. */
-const LIENS_2025: { nom: string; role?: string; niveau?: string }[] = [
-  { nom: 'M. Amadou Coulibaly', role: 'Parrain de l’édition', niveau: 'parrain' },
-  { nom: 'Prissy la Dégameuse', role: 'Mentor', niveau: 'mentor' },
-  { nom: 'Ministère de la Communication' },
-  { nom: 'Ministère de la Femme, de la Famille et de l’Enfant' },
-  { nom: 'Commune de Yopougon' },
-  { nom: 'Mairie de Koumassi' },
-  { nom: 'Agence Emploi Jeunes' },
-  { nom: 'ADN Consulting', role: 'Sponsor d’épreuve · offre Contrachap' },
-  { nom: 'Flash Savon de Marseille (G2I)', role: 'Sponsor d’épreuve' },
-  { nom: 'Life TV' },
-  { nom: 'Life Radio 107.7' },
-  { nom: 'AfrikMag' },
-  { nom: 'RTI' },
-  { nom: 'Educarrière.ci' },
-];
-
-/** Édition 2026 : le tableau de logos fourni par Gouli & Co. */
-const LIENS_2026: { nom: string; role?: string }[] = [
-  { nom: 'MTN' },
-  { nom: 'Commune de Yopougon' },
-  { nom: 'Conseil national des jeunes de Côte d’Ivoire' },
-  { nom: 'La Régionale' },
-  { nom: 'Kindi Fondation' },
-  { nom: 'Ivoire Conseils & Stratégies' },
-  { nom: 'Life TV' },
-  { nom: 'Life Radio 107.7' },
-  { nom: 'AfrikMag' },
-  { nom: 'Educarrière.ci' },
-  { nom: 'Win’s Design' },
-  { nom: 'Assistance Juridique' },
-  { nom: 'ADN Consulting' },
-];
-
-/** Grille du jury proposée au brief §7.3, sur 20 points pondérés. */
-const CRITERES = [
-  ['Présentation du produit', 'Le produit est montré, décrit, son usage est clair.', 4],
-  ['Argumentaire commercial', 'Bénéfices, prix, objections anticipées.', 5],
-  ['Force de persuasion', 'Conviction, posture, regard, énergie.', 4],
-  ['Créativité de la vidéo', 'Idée, mise en scène, originalité avec peu de moyens.', 3],
-  ['Appel à l’action', 'On sait quoi faire pour acheter.', 2],
-  ['Qualité de l’expression', 'Clarté du propos, maîtrise du temps imparti.', 2],
-] as const;
 
 /** Tirage déterministe : deux exécutions du jeu de données donnent les mêmes
  *  chiffres, sinon les captures d'écran et les recettes ne sont pas comparables. */
@@ -207,7 +109,7 @@ async function main() {
       TRUNCATE journal_audit, anomalies, compteurs_votes, votes, otp_demandes, votants,
                notes, criteres_jury, jures, resultats, consentements, participations,
                candidates, prix, regles_de_vote, phases, categories, zones,
-               partenaires_edition, partenaires, contenus, medias, demandes,
+               partenaires, contenus, medias, demandes,
                utilisateurs, editions RESTART IDENTITY CASCADE;
     `);
 
@@ -232,11 +134,12 @@ async function main() {
     /* Partenaires                                                       */
     /* ---------------------------------------------------------------- */
     const partenaires: Record<string, string> = {};
-    for (const p of CATALOGUE) {
+    for (const [i, p] of CATALOGUE.entries()) {
       const [ligne] = await sql`
-        insert into partenaires (nom, type, logo_url)
+        insert into partenaires (nom, type, logo_url, role_affiche, ordre)
         values (${p.nom}, ${sql.unsafe(`'${p.type}'::type_partenaire`)},
-                ${p.logo ? `/partenaires/${p.logo}.png` : null})
+                ${p.logo ? `/partenaires/${p.logo}.png` : null},
+                ${p.role ?? null}, ${i + 1})
         returning id`;
       partenaires[p.nom] = ligne.id;
     }
@@ -248,7 +151,7 @@ async function main() {
     const [e2025] = await sql`
       insert into editions (annee, libelle, slug, phase_courante, est_publiee,
                             resultats_publies_le, poids_jury, poids_public, poids_ca)
-      values (2025, 'Édition 2025', '2025', 'resultats', true, '2025-12-15T18:00:00Z', 0.5, 0.3, 0.2)
+      values (2025, 'Édition 2025', '2025', 'archivee', true, '2025-12-15T18:00:00Z', 0.5, 0.3, 0.2)
       returning id`;
 
     const [zone2025] = await sql`
@@ -262,15 +165,14 @@ async function main() {
       insert into categories (edition_id, code, nom, ordre)
       values (${e2025.id}, 'diplomee', 'Diplômée', 2) returning id`;
 
+    // Les votes 2025 sont clos depuis longtemps ; `exige_otp` suit quand même le
+    // réglage de recette, parce que l'édition suivante hérite de ces règles
+    // quand l'équipe la crée depuis le back-office.
     await sql`
-      insert into regles_de_vote (edition_id, ouverture, fermeture, indicatifs_autorises, reglement_version)
-      values (${e2025.id}, '2025-11-20T00:00:00Z', '2025-12-04T23:59:59Z', ${sql.array(INDICATIFS)}, 'v1 · édition 2025')`;
-
-    for (const p of LIENS_2025) {
-      await sql`
-        insert into partenaires_edition (edition_id, partenaire_id, niveau, role_affiche)
-        values (${e2025.id}, ${partenaires[p.nom]}, ${p.niveau ?? null}, ${p.role ?? null})`;
-    }
+      insert into regles_de_vote (edition_id, ouverture, fermeture, indicatifs_autorises,
+                                  reglement_version, exige_otp)
+      values (${e2025.id}, '2025-11-20T00:00:00Z', '2025-12-04T23:59:59Z',
+              ${sql.array(INDICATIFS_PAR_DEFAUT)}, 'v1 · édition 2025', ${SECURISE})`;
 
     // Palmarès réel de l'édition 2025.
     const laureates = [
@@ -310,15 +212,15 @@ async function main() {
       },
     ];
 
-    for (const l of laureates) {
+    for (const [index, l] of laureates.entries()) {
       const [c] = await sql`
         insert into candidates (prenom, nom, slug, activite)
         values (${l.prenom}, ${l.nom}, ${l.slug}, ${l.activite}) returning id`;
       const [part] = await sql`
         insert into participations (edition_id, candidate_id, zone_id, categorie_id, statut,
-                                   niveau_etudes, ca_competition_fcfa, publiee_le)
+                                   niveau_etudes, ca_competition_fcfa, publiee_le, ordre_affichage)
         values (${e2025.id}, ${c.id}, ${zone2025.id}, ${l.categorie}, 'laureate',
-                ${l.niveau}, ${l.ca}, '2025-11-15T00:00:00Z') returning id`;
+                ${l.niveau}, ${l.ca}, '2025-11-15T00:00:00Z', ${index + 1}) returning id`;
       // Consentements : le brief signale que ceux de 2025 restent à régulariser
       // (V11). Le niveau d'études et le chiffre d'affaires sont donc enregistrés
       // comme non accordés, et masqués par le site jusqu'à régularisation.
@@ -381,6 +283,22 @@ async function main() {
                 ],
               })}, now())`;
 
+    // Textes du bandeau pour l'édition 2025.
+    for (const [phase, textes] of Object.entries(textesPhaseParDefaut(2025))) {
+      await sql`
+        insert into contenus (type, edition_id, slug, titre, blocs, publie_le)
+        values ('texte_phase', ${e2025.id}, ${phase}, ${textes.surtitre},
+                ${sql.json(textes)}, now())`;
+    }
+    await sql`
+      insert into contenus (type, edition_id, slug, titre, blocs, publie_le)
+      values ('faq', ${e2025.id}, 'faq-vote', 'Questions sur le vote',
+              ${sql.json({ questions: FAQ_VOTE_PAR_DEFAUT })}, now())`;
+
+    console.log(
+      `Liste des partenaires : ${CATALOGUE.length} enregistrés (${avecLogo} avec logo).`,
+    );
+
     console.log(
       `Comptes du back-office : admin@goulico.ci / ${MOT_DE_PASSE_DEV}` +
         (SECURISE ? ' · second facteur TOTP actif' : ' · second facteur désactivé'),
@@ -393,8 +311,33 @@ async function main() {
     }
 
     console.log(
-      `Édition 2025 : palmarès réel installé (3 lauréates, 5 prix, ${LIENS_2025.length} partenaires, 4 chiffres).`,
+      `Édition 2025 : palmarès réel installé (3 lauréates, 5 prix, 4 chiffres).`,
     );
+
+    /* ================================================================ */
+    /* Sans --demo : on s'arrête là. Le site est « sans compétition »     */
+    /* ================================================================ */
+    if (!DEMO) {
+      // Le journal raconte l'histoire de l'édition archivée, et rien d'autre :
+      // aucune ligne ne doit laisser croire qu'une compétition est en cours.
+      for (const [acteur, acteurId, action] of [
+        ['systeme', null, 'edition.creee'],
+        ['admin', admin.id, 'edition.lancee'],
+        ['admin', admin.id, 'resultats.publies'],
+      ] as const) {
+        await sql`select audit_append(${sql.unsafe(`'${acteur}'::acteur_audit`)}, ${acteurId},
+                                      ${action}, 'edition', ${e2025.id})`;
+      }
+
+      console.log(
+        '\nSite sans compétition : seules les archives 2025 sont en ligne.\n' +
+          '  Aucune édition en cours, aucun vote possible, aucune donnée factice publiée.\n' +
+          '  L’équipe crée l’édition suivante depuis le back-office : Éditions → Nouvelle édition.\n' +
+          '  `pnpm db:seed --demo` installe en plus une édition 2026 en pleine finale\n' +
+          '  (20 finalistes factices, jury, votes générés) : c’est ce qu’attend `pnpm e2e`.',
+      );
+      return;
+    }
 
     /* ================================================================ */
     /* ÉDITION 2026 — en cours, finale digitale, votes ouverts           */
@@ -436,29 +379,20 @@ async function main() {
     await sql`
       insert into regles_de_vote (edition_id, ouverture, fermeture, indicatifs_autorises,
                                   reglement_version, affichage_compteurs, exige_otp)
-      values (${e2026.id}, ${ouverture}, ${fermeture}, ${sql.array(INDICATIFS)},
+      values (${e2026.id}, ${ouverture}, ${fermeture}, ${sql.array(INDICATIFS_PAR_DEFAUT)},
               'v1 · édition 2026', 'masques', ${SECURISE})`;
 
-    // Les sept étapes du format. Les durées contradictoires entre la plaquette et
-    // le dossier partenaire (V7) restent en texte libre ; la demi-finale est
-    // désactivée jusqu'à confirmation (V8).
-    const phasesEdition: [string, string, string | null, string | null, boolean][] = [
-      ['inscription', 'Inscription', 'Vidéo de vente de 3 min envoyée sur WhatsApp', 'Gratuite', true],
-      ['journees_splendide', 'Journées Splendide', 'Ateliers droits des femmes, droit des affaires, techniques commerciales', null, true],
-      ['qualification', 'Qualification : vente en communauté', 'Vente de produits de marques partenaires, points journaliers', 'Durée à confirmer', true],
-      ['prospection', 'Prospection d’entreprise', 'Mise en situation dans le service commercial d’un sponsor', '2 semaines', true],
-      ['demi_finale', 'Demi-finale : vente publique', 'Stand sur un espace public', 'À confirmer', false],
-      ['finale_digitale', 'Finale digitale', 'Vidéo de vente diffusée, votes du public et notes du jury', null, true],
-      ['ceremonie', 'Cérémonie de récompense', 'Certificats, proclamation, lots, couverture média', null, true],
-    ];
+    // Les sept étapes du format, reprises du modèle partagé : les durées
+    // contradictoires entre la plaquette et le dossier partenaire (V7) y restent
+    // en texte libre, et la demi-finale y est désactivée jusqu'à confirmation (V8).
     let ordre = 1;
-    for (const [code, nom, description, duree, active] of phasesEdition) {
-      const estFinale = code === 'finale_digitale';
+    for (const etape of ETAPES_PAR_DEFAUT) {
+      const estFinale = etape.code === 'finale_digitale';
       await sql`
         insert into phases (edition_id, code, nom, description, duree_affichee, est_active, ordre,
                             date_debut, date_fin)
-        values (${e2026.id}, ${sql.unsafe(`'${code}'::code_phase`)}, ${nom}, ${description},
-                ${duree}, ${active}, ${ordre++},
+        values (${e2026.id}, ${sql.unsafe(`'${etape.code}'::code_phase`)}, ${etape.nom},
+                ${etape.description}, ${etape.dureeAffichee}, ${etape.estActive}, ${ordre++},
                 ${estFinale ? ouverture : null}, ${estFinale ? fermeture : null})`;
     }
 
@@ -477,12 +411,6 @@ async function main() {
         (${e2026.id}, 'Prime de la bonne attitude', 100000, 'decision_organisateur', null, 5),
         (${e2026.id}, 'Prime de participation', 60000, 'decision_organisateur',
          'Versée à chaque finaliste.', 6)`;
-
-    for (const [i, p] of LIENS_2026.entries()) {
-      await sql`
-        insert into partenaires_edition (edition_id, partenaire_id, role_affiche, ordre)
-        values (${e2026.id}, ${partenaires[p.nom]}, ${p.role ?? null}, ${i})`;
-    }
 
     /* --- Les 20 finalistes : noms de remplacement, à remplacer par les vraies --- */
     const finalistes: { id: string; participationId: string; categorieId: string; numero: number }[] = [];
@@ -525,10 +453,11 @@ async function main() {
 
     /* --- Jury : 5 jurés numérotés, grille de 6 critères --- */
     const criteres: string[] = [];
-    for (const [nom, aide, poids] of CRITERES) {
+    for (const critere of CRITERES_PAR_DEFAUT) {
       const [cr] = await sql`
         insert into criteres_jury (edition_id, nom, aide, poids, note_max, ordre)
-        values (${e2026.id}, ${nom}, ${aide}, ${poids}, 10, ${criteres.length + 1}) returning id`;
+        values (${e2026.id}, ${critere.nom}, ${critere.aide}, ${critere.poids},
+                ${critere.noteMax}, ${criteres.length + 1}) returning id`;
       criteres.push(cr.id);
     }
 
@@ -628,7 +557,7 @@ async function main() {
     }
 
     /* --- Contenus : textes de phase et FAQ du vote --- */
-    for (const [phase, textes] of Object.entries(TEXTES_PHASE)) {
+    for (const [phase, textes] of Object.entries(textesPhaseParDefaut(2026))) {
       await sql`
         insert into contenus (type, edition_id, slug, titre, blocs, publie_le)
         values ('texte_phase', ${e2026.id}, ${phase}, ${textes.surtitre},
@@ -637,12 +566,11 @@ async function main() {
     await sql`
       insert into contenus (type, edition_id, slug, titre, blocs, publie_le)
       values ('faq', ${e2026.id}, 'faq-vote', 'Questions sur le vote',
-              ${sql.json({ questions: FAQ_VOTE })}, now())`;
+              ${sql.json({ questions: FAQ_VOTE_PAR_DEFAUT })}, now())`;
 
     console.log(
       `Édition 2026 : 20 finalistes (noms de remplacement), 5 jurés, 6 critères, ` +
-        `${nbVotes} votes fictifs, 2 anomalies, ${LIENS_2026.length} partenaires ` +
-        `(${avecLogo} logos).`,
+        `${nbVotes} votes fictifs, 2 anomalies.`,
     );
 
     /* ================================================================ */
@@ -650,10 +578,10 @@ async function main() {
     /* ================================================================ */
     const [e2027] = await sql`
       insert into editions (annee, libelle, slug, phase_courante, est_publiee)
-      values (2027, 'Édition 2027', '2027', 'hors_saison', false) returning id`;
+      values (2027, 'Édition 2027', '2027', 'competition_en_cours', false) returning id`;
     await sql`
       insert into regles_de_vote (edition_id, indicatifs_autorises)
-      values (${e2027.id}, ${sql.array(INDICATIFS)})`;
+      values (${e2027.id}, ${sql.array(INDICATIFS_PAR_DEFAUT)})`;
     console.log('Édition 2027 : brouillon prêt pour l’assistant de lancement.');
 
     /* ================================================================ */

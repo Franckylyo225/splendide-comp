@@ -33,6 +33,12 @@ export async function connecterAdmin(page: Page, email = COMPTES.superAdmin) {
   await page.waitForURL(/\/admin(\?|$)/, { timeout: 15_000 });
 }
 
+/** Supprime une édition créée par un parcours. La cascade emporte ses
+ *  catégories, étapes, prix, critères, règles et contenus. */
+export async function supprimerEdition(annee: number) {
+  await base()`delete from editions where annee = ${annee}`;
+}
+
 export async function phaseDe(annee = 2026) {
   const [l] = await base()`select phase_courante from editions where annee = ${annee}`;
   return String(l.phase_courante);
@@ -91,4 +97,21 @@ export async function lireDeuxFacteurs(email: string): Promise<boolean> {
 
 export async function reglerDeuxFacteurs(email: string, valeur: boolean) {
   await base()`update utilisateurs set deux_facteurs_actif = ${valeur} where email = ${email}`;
+}
+
+/** Supprime un compte créé par un parcours. Le back-office ne le permet pas —
+ *  et c'est voulu, le journal d'audit renvoie à des identifiants qui doivent
+ *  continuer d'exister — mais un jeu de test ne doit rien laisser derrière lui. */
+export async function supprimerCompte(email: string) {
+  await base()`delete from utilisateurs where email = ${email}`;
+}
+
+/** Le secret du second facteur, pour calculer un vrai code dans un parcours. */
+export async function secretDeuxFacteurs(email: string): Promise<string | null> {
+  const [l] = await base()`select deux_facteurs_secret from utilisateurs where email = ${email}`;
+  return (l?.deux_facteurs_secret as string | null) ?? null;
+}
+
+export function codePour(secret: string): string {
+  return new OTPAuth.TOTP({ secret: OTPAuth.Secret.fromBase32(secret) }).generate();
 }

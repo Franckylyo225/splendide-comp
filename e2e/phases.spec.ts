@@ -24,27 +24,14 @@ test.afterAll(async () => {
   await fermerBase();
 });
 
-test('inscriptions ouvertes : le bandeau appelle à s’inscrire, sans compte à rebours', async ({
-  page,
-}) => {
-  await appliquerPhase(page, 'inscriptions_ouvertes');
-  await page.goto('/');
-
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Tu sais vendre ?');
-  await expect(page.getByRole('link', { name: /m’inscrire sur whatsapp/i }).first()).toBeVisible();
-  await expect(page.getByRole('timer')).toHaveCount(0);
-  // Le bouton Voter de l'en-tête n'apparaît qu'en phase votes ouverts.
-  await expect(page.getByRole('link', { name: /^voter$/i })).toHaveCount(0);
-});
-
-test('compétition en cours : le bandeau suit le terrain', async ({ page }) => {
+test("compétition en cours : le bandeau suit le terrain", async ({ page }) => {
   await appliquerPhase(page, 'competition_en_cours');
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Elles vendent');
   await expect(page.getByRole('heading', { name: 'Choisis ta Splendide' })).toBeVisible();
 });
 
-test('votes clos : plus de compte à rebours, plus de bouton Voter', async ({ page }) => {
+test("votes clos : plus de compte à rebours, plus de bouton Voter", async ({ page }) => {
   await appliquerPhase(page, 'votes_clos');
   await page.goto('/');
 
@@ -57,24 +44,19 @@ test('votes clos : plus de compte à rebours, plus de bouton Voter', async ({ pa
   await expect(page.getByRole('link', { name: /^voter$/i })).toHaveCount(0);
 });
 
-test('résultats : les lauréates de l’édition précédente passent devant', async ({ page }) => {
+test("résultats : l'accueil montre le palmarès, pas de vote ni de compte à rebours", async ({ page }) => {
   await appliquerPhase(page, 'resultats');
   await page.goto('/');
 
-  await expect(page.getByRole('heading', { name: 'Les lauréates' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 2, name: 'Les lauréates', exact: true }),
+  ).toBeVisible();
   await expect(page.getByText('Christianne Adjei').first()).toBeVisible();
+  await expect(page.getByRole('link', { name: /^voter$/i })).toHaveCount(0);
+  await expect(page.getByRole('timer')).toHaveCount(0);
 });
 
-test('hors saison : un bandeau neutre, jamais une page vide', async ({ page }) => {
-  await appliquerPhase(page, 'hors_saison');
-  await page.goto('/');
-
-  // Aucun texte de phase n'est saisi pour « hors saison » : le repli prend la main.
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('La compétition');
-  await expect(page.getByRole('heading', { name: /ça a payé/i })).toBeVisible();
-});
-
-test('la fiche candidate suit la phase elle aussi', async ({ page }) => {
+test("la fiche candidate suit la phase elle aussi", async ({ page }) => {
   await appliquerPhase(page, 'votes_clos');
   await page.goto('/vote/candidate-01');
   await expect(page.getByRole('button', { name: /votes clos|résultats le/i })).toBeDisabled();

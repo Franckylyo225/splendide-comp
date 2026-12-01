@@ -25,6 +25,7 @@ const eslintConfig = [
       'node_modules/**',
       '.next/**',
       '.next-budget/**',
+      '.next-e2e/**',
       '.dev/**',
       'out/**',
       'build/**',

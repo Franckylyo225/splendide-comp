@@ -256,6 +256,10 @@ test('10 · votes fermés pendant le parcours : interruption propre', async ({ p
     expect(await nombreDeVotes(numero)).toBe(0);
   } finally {
     await changerPhase(2026, 'votes_ouverts');
+    // Le contexte d'édition est mis en cache et servi pendant sa
+    // régénération : sans ce réchauffage, le parcours suivant tirerait ses
+    // premières requêtes sur une phase encore « votes clos ».
+    await rechauffer(`/vote/${auto}`);
     await supprimerVotant(numero);
   }
 });

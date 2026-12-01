@@ -33,7 +33,7 @@ test.afterAll(async () => {
 
 test('sans session, tout le back-office renvoie à la connexion', async ({ page }) => {
   await page.context().clearCookies();
-  for (const chemin of ['/admin', '/admin/votes', '/admin/resultats', '/admin/candidates']) {
+  for (const chemin of ['/admin', '/admin/competition/votes', '/admin/competition/resultats', '/admin/competition/candidates']) {
     await page.goto(chemin);
     await expect(page).toHaveURL(/\/admin\/connexion/);
   }
@@ -136,7 +136,7 @@ test('invalider un vote le conserve, marqué et motivé, et met à jour le compt
   const vote = await unVoteValide(2026);
   try {
     await connecterAdmin(page);
-    await page.goto('/admin/votes');
+    await page.goto('/admin/competition/votes');
 
     const [avant] = await page
       .locator(`input[name="vote"][value="${vote.id}"]`)
@@ -181,7 +181,7 @@ test('publier les résultats est bloqué tant que les conditions ne sont pas rem
 }) => {
   await changerPhase(2026, 'votes_ouverts');
   await connecterAdmin(page);
-  await page.goto('/admin/resultats');
+  await page.goto('/admin/competition/resultats');
 
   await expect(page.getByText('Les votes sont fermés')).toBeVisible();
   await expect(page.getByRole('button', { name: /^publier$/i })).toBeDisabled();
@@ -189,7 +189,7 @@ test('publier les résultats est bloqué tant que les conditions ne sont pas rem
 
 test('clore la notation verrouille les notes validées', async ({ page }) => {
   await connecterAdmin(page);
-  await page.goto('/admin/jury');
+  await page.goto('/admin/competition/jury');
 
   await page.getByLabel(/saisissez cloturer/i).fill('CLOTURER');
   await page.getByRole('button', { name: 'Clore la notation' }).click();
@@ -197,7 +197,7 @@ test('clore la notation verrouille les notes validées', async ({ page }) => {
   await expect(page.getByText(/notes validées sont verrouillées/i)).toBeVisible();
 
   // La condition « jury clos » du tableau des résultats est maintenant remplie.
-  await page.goto('/admin/resultats');
+  await page.goto('/admin/competition/resultats');
   await expect(page.getByText('Toutes les notes sont verrouillées')).toBeVisible();
 
   await rouvrirNotation(2026);

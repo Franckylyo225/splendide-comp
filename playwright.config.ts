@@ -32,13 +32,18 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
       // Le parcours de vote écrit en base et change la phase de l'édition :
       // il est recetté une seule fois, sur mobile.
-      testIgnore: /(vote|phases|jury|admin)\.spec\.ts/,
+      testIgnore: /(vote|phases|jury|admin|edition|parametres|partenaires)\.spec\.ts/,
     },
   ],
   webServer: {
     // Cache court : un changement de phase doit être visible tout de suite,
     // sans attendre l'expiration des lectures mises en cache.
-    command: 'CACHE_TTL=1 pnpm exec next dev -p 3010',
+    // Et dans son propre dossier de compilation : `next dev` écrit dans
+    // `.next`, et deux serveurs qui s'y partagent le cache webpack se
+    // corrompent mutuellement — le `pnpm dev` de la personne tombe, ou les
+    // parcours expirent sur une navigation interrompue. Même précaution que
+    // `pnpm budget`.
+    command: 'CACHE_TTL=1 NEXT_DIST_DIR=.next-e2e pnpm exec next dev -p 3010',
     url: 'http://127.0.0.1:3010',
     reuseExistingServer: true,
     timeout: 180_000,
