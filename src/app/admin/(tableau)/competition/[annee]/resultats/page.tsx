@@ -1,6 +1,13 @@
 import { notFound } from 'next/navigation';
-import { classementFinal, competitionParAnnee, finalistesDe } from '@/modules/admin/competitions';
+import {
+  categoriesDe,
+  classementFinal,
+  competitionParAnnee,
+  finalistesDe,
+} from '@/modules/admin/competitions';
+import { prerequis, prixAvecLaureates } from '@/modules/results/calcul';
 import { OngletsCompetition } from '@/ui/admin/OngletsCompetition';
+import { FichePrix, PanneauPrix, type PrixAffiche } from '@/ui/admin/PanneauPrix';
 import { Bouton } from '@/ui/primitives/Button';
 
 export const dynamic = 'force-dynamic';
@@ -16,23 +23,60 @@ export const dynamic = 'force-dynamic';
 
 type Props = {
   params: Promise<{ annee: string }>;
-  searchParams: Promise<{ ok?: string; e?: string }>;
+  searchParams: Promise<{
+    ok?: string;
+    e?: string;
+    prix?: string;
+    supprimerPrix?: string;
+  }>;
 };
 
 export default async function Resultats({ params, searchParams }: Props) {
   const { annee } = await params;
-  const { ok, e } = await searchParams;
+  const { ok, e, prix: prixDemande, supprimerPrix } = await searchParams;
 
   const competition = await competitionParAnnee(Number(annee));
   if (!competition) notFound();
 
-  const [finalistes, classements] = await Promise.all([
+  const [finalistes, classements, categories, prixEtLaureates, conditions] = await Promise.all([
     finalistesDe(competition.id),
     classementFinal(competition),
+    categoriesDe(competition.id),
+    prixAvecLaureates(competition.id),
+    prerequis(competition.id),
   ]);
 
   const notees = finalistes.filter((f) => f.noteJurySur20 !== null).length;
   const proclames = competition.resultatsPubliesLe !== null;
+  const base = `/admin/competition/${competition.annee}/resultats`;
+
+  const prixAffiches: PrixAffiche[] = prixEtLaureates.map(({ prix, categorie, laureates }) => ({
+    id: prix.id,
+    nom: prix.nom,
+    montantFcfa: prix.montantFcfa,
+    modeAttribution: prix.modeAttribution,
+    categorieId: prix.categorieId,
+    laureateChoisieId: prix.laureateChoisieId,
+    description: prix.description,
+    categorie,
+    laureates: laureates.map((l) => ({
+      participationId: l.participationId,
+      prenom: l.prenom,
+      nom: l.nom,
+      scoreFinal: l.scoreFinal,
+    })),
+  }));
+
+  const prixEnEdition =
+    prixDemande && prixDemande !== 'nouveau'
+      ? (prixAffiches.find((p) => p.id === prixDemande) ?? null)
+      : null;
+  const ficheOuverte = !proclames && Boolean(prixDemande);
+  const prixEnSuppression = supprimerPrix
+    ? (prixAffiches.find((p) => p.id === supprimerPrix) ?? null)
+    : null;
+
+  const peutProclamer = !proclames && conditions.every((c) => c.satisfait);
 
   return (
     <>
@@ -224,10 +268,106 @@ export default async function Resultats({ params, searchParams }: Props) {
         </section>
       ))}
 
-      <p className="mt-s-10 rounded-champ border border-gris-200 bg-gris-50 p-s-5 text-petit text-gris-700">
-        L’attribution des prix et la proclamation arrivent à l’étape suivante. Tant que les
-        résultats ne sont pas proclamés, ce classement n’est écrit nulle part : il se recalcule à
-        chaque affichage.
+      <PanneauPrix
+        base={base}
+        prix={prixAffiches}
+        enSuppression={prixEnSuppression}
+        gele={proclames}
+      />
+
+      {ficheOuverte && (
+        <FichePrix
+          base={base}
+          prix={prixEnEdition}
+          categories={categories.map((c) => ({ id: c.id, nom: c.nom }))}
+          finalistes={finalistes.map((f) => ({
+            participationId: f.participationId,
+            prenom: f.prenom,
+            nom: f.nom,
+            numero: f.numero,
+          }))}
+        />
+      )}
+
+      {/* La proclamation : définitive, et donc protégée par trois conditions
+          bloquantes et un mot à saisir. */}
+      <section className="mt-s-12 rounded-champ border-2 border-nuit-900 bg-white p-s-5">
+        <h3 className="font-display text-titre-l">Proclamer les résultats</h3>
+
+        {proclames ? (
+          <p className="mt-s-3 text-gris-700">
+            Proclamés le{' '}
+            <strong>
+              {competition.resultatsPubliesLe!.toLocaleDateString('fr-FR', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+              })}
+            </strong>
+            . Les scores sont figés : la page publique les lit, elle ne recalcule rien.
+          </p>
+        ) : (
+          <>
+            <p className="mt-s-3 text-gris-700">
+              La proclamation fige le classement et le publie. Elle est <strong>définitive</strong>.
+            </p>
+
+            <ul className="mt-s-5 space-y-s-3">
+              {conditions.map((c) => (
+                <li key={c.cle} className="flex items-start gap-s-3">
+                  <span
+                    aria-hidden="true"
+                    className={
+                      c.satisfait
+                        ? 'mt-1 size-5 shrink-0 rounded-full bg-succes'
+                        : 'mt-1 size-5 shrink-0 rounded-full border-2 border-avert bg-avert-50'
+                    }
+                  />
+                  <span>
+                    <span className="font-bold">
+                      {c.libelle} {c.satisfait ? '— fait' : '— à faire'}
+                    </span>
+                    <span className="block text-petit text-gris-600">{c.detail}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+
+            <form
+              method="post"
+              action={`/admin/actions/resultats/${competition.annee}/publier`}
+              className="mt-s-6 flex flex-wrap items-end gap-s-4"
+            >
+              <div>
+                <label htmlFor="confirmation" className="block font-bold">
+                  Saisissez PUBLIER pour confirmer
+                </label>
+                <input
+                  id="confirmation"
+                  name="confirmation"
+                  required
+                  autoComplete="off"
+                  disabled={!peutProclamer}
+                  className="mt-s-2 min-h-cible w-[220px] rounded-champ border border-gris-300 px-s-3 disabled:bg-gris-50"
+                />
+              </div>
+              <Bouton type="submit" taille="compact" variante="sombre" disabled={!peutProclamer}>
+                Publier les résultats
+              </Bouton>
+            </form>
+
+            {!peutProclamer && (
+              <p className="mt-s-3 text-petit text-gris-600">
+                Les trois conditions ci-dessus doivent être remplies.
+              </p>
+            )}
+          </>
+        )}
+      </section>
+
+      <p className="mt-s-10 text-petit text-gris-700">
+        Tant que les résultats ne sont pas proclamés, ce classement n’est écrit nulle part : il se
+        recalcule à chaque affichage.
       </p>
     </>
   );

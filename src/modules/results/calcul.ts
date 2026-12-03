@@ -3,28 +3,28 @@ import { db } from '@/db/client';
 import {
   candidates,
   categories,
-  criteresJury,
   editions,
-  jures,
-  notes,
   participations,
   prix,
   resultats,
   votes,
 } from '@/db/schema';
-import { classerCategorie, classerVotePublic, ecartType, noteJurySur1, type LigneClassement } from './score';
+import { detailSql } from '@/lib/erreurs';
+import { statutEdition } from '@/modules/edition/statut';
+import { classerCategorie, classerVotePublic, type LigneClassement } from './score';
 
 /** Prépare les données, appelle le calcul pur, et fige le résultat.
- *  Rien n'est écrit tant que l'administration n'a pas publié : l'écran de
- *  contrôle montre d'abord ce que donnerait la publication. */
+ *
+ *  Rien n'est écrit tant que l'équipe n'a pas proclamé : l'écran montre
+ *  d'abord ce que donnerait la publication, recalculé à chaque affichage. Une
+ *  fois proclamés, les scores ne bougent plus — la page publique les lit, elle
+ *  ne recalcule jamais.
+ */
 
 export type LigneResultat = LigneClassement & {
   prenom: string;
   nom: string;
   numero: number;
-  caFcfa: number | null;
-  nbJures: number;
-  ecartTypeJury: number;
 };
 
 export type ClassementCategorie = {
@@ -43,45 +43,22 @@ async function donneesEdition(editionId: string) {
     .where(eq(categories.editionId, editionId))
     .orderBy(asc(categories.ordre));
 
+  // Être publiée, c'est être en lice : il n'y a plus de statut de candidate.
   const finalistes = await db
     .select({
       participationId: participations.id,
       categorieId: participations.categorieId,
       numero: participations.ordreAffichage,
-      caFcfa: participations.caCompetitionFcfa,
+      noteJurySur20: participations.noteJurySur20,
       prenom: candidates.prenom,
       nom: candidates.nom,
     })
     .from(participations)
     .innerJoin(candidates, eq(candidates.id, participations.candidateId))
-    .where(and(eq(participations.editionId, editionId), eq(participations.statut, 'finaliste')))
+    .where(eq(participations.editionId, editionId))
     .orderBy(asc(participations.ordreAffichage));
 
   const ids = finalistes.map((f) => f.participationId);
-
-  const criteres = await db
-    .select({ id: criteresJury.id, poids: criteresJury.poids, noteMax: criteresJury.noteMax })
-    .from(criteresJury)
-    .where(eq(criteresJury.editionId, editionId));
-
-  const lesNotes =
-    ids.length > 0
-      ? await db
-          .select({
-            participationId: notes.participationId,
-            jureId: notes.jureId,
-            critereId: notes.critereId,
-            valeur: notes.valeur,
-          })
-          .from(notes)
-          .innerJoin(jures, eq(jures.id, notes.jureId))
-          .where(
-            and(
-              inArray(notes.participationId, ids),
-              inArray(notes.etat, ['validee', 'verrouillee']),
-            ),
-          )
-      : [];
 
   // Le constructeur de requêtes plutôt que du SQL brut : passer un tableau
   // JavaScript à `any()` dans un gabarit produit une liste de paramètres,
@@ -95,11 +72,13 @@ async function donneesEdition(editionId: string) {
             premier: min(votes.creeLe),
           })
           .from(votes)
+          // `etat = 'valide'` est décisif : une voix invalidée reste en base,
+          // marquée et motivée, mais elle ne compte pas dans le classement.
           .where(and(inArray(votes.participationId, ids), eq(votes.etat, 'valide')))
           .groupBy(votes.participationId)
       : [];
 
-  return { edition, lesCategories, finalistes, criteres, lesNotes, comptages };
+  return { edition, lesCategories, finalistes, comptages };
 }
 
 /** Classement par catégorie, tel qu'il serait publié. Ne touche à rien. */
@@ -107,10 +86,9 @@ export async function calculerClassements(editionId: string): Promise<Classement
   const d = await donneesEdition(editionId);
   if (!d) return [];
 
-  const poids = {
-    public: Number(d.edition.poidsPublic),
-    jury: Number(d.edition.poidsJury),
-    ca: Number(d.edition.poidsCa),
+  const parts = {
+    public: Number(d.edition.partPublic),
+    jury: Number(d.edition.partJury),
   };
 
   const votesPar = new Map(
@@ -123,39 +101,19 @@ export async function calculerClassements(editionId: string): Promise<Classement
   return d.lesCategories.map((categorie) => {
     const dedans = d.finalistes.filter((f) => f.categorieId === categorie.id);
 
-    const entrees = dedans.map((f) => {
-      const sesNotes = d.lesNotes
-        .filter((n) => n.participationId === f.participationId)
-        .map((n) => ({ jureId: n.jureId, critereId: n.critereId, valeur: Number(n.valeur) }));
-      return {
+    const classees = classerCategorie(
+      dedans.map((f) => ({
         participationId: f.participationId,
         votes: votesPar.get(f.participationId)?.n ?? 0,
-        jurySur1: noteJurySur1(sesNotes, d.criteres),
-        caFcfa: f.caFcfa,
+        noteJurySur20: f.noteJurySur20 === null ? null : Number(f.noteJurySur20),
         premierVoteLe: votesPar.get(f.participationId)?.premier ?? null,
-      };
-    });
-
-    const classees = classerCategorie(entrees, poids);
+      })),
+      parts,
+    );
 
     const lignes: LigneResultat[] = classees.map((l) => {
       const f = dedans.find((x) => x.participationId === l.participationId)!;
-      const sesNotes = d.lesNotes.filter((n) => n.participationId === l.participationId);
-      const parJure = new Map<string, number>();
-      for (const n of sesNotes) {
-        const critere = d.criteres.find((c) => c.id === n.critereId);
-        if (!critere) continue;
-        parJure.set(n.jureId, (parJure.get(n.jureId) ?? 0) + Number(n.valeur) * critere.poids);
-      }
-      return {
-        ...l,
-        prenom: f.prenom,
-        nom: f.nom,
-        numero: f.numero,
-        caFcfa: f.caFcfa,
-        nbJures: parJure.size,
-        ecartTypeJury: ecartType([...parJure.values()]),
-      };
+      return { ...l, prenom: f.prenom, nom: f.nom, numero: f.numero };
     });
 
     return { categorieId: categorie.id, categorie: categorie.nom, lignes };
@@ -173,8 +131,7 @@ export async function classementPublic(editionId: string) {
     d.finalistes.map((f) => ({
       participationId: f.participationId,
       votes: votesPar.get(f.participationId) ?? 0,
-      jurySur1: null,
-      caFcfa: null,
+      noteJurySur20: null,
       premierVoteLe: null,
     })),
   );
@@ -185,53 +142,145 @@ export async function classementPublic(editionId: string) {
   });
 }
 
-/** Ce qui doit être vrai avant de publier. */
-export async function prerequis(editionId: string) {
+export type Prerequis = { cle: string; libelle: string; satisfait: boolean; detail: string };
+
+/** Ce qui doit être vrai avant de proclamer.
+ *
+ *  Les trois conditions sont bloquantes. Proclamer est définitif : on ne
+ *  rattrape pas une note oubliée après coup, et un prix sans lauréate
+ *  déterminée ne se publie pas. */
+export async function prerequis(editionId: string): Promise<Prerequis[]> {
   const d = await donneesEdition(editionId);
   if (!d) return [];
 
-  const sansCa = d.finalistes.filter((f) => f.caFcfa === null).length;
-  const juresOuverts = await db
-    .select({ id: jures.id })
-    .from(jures)
-    .where(and(eq(jures.editionId, editionId), raw`${jures.notationClotureeLe} is null`));
+  const statut = statutEdition(d.edition, new Date());
+  const sansNote = d.finalistes.filter((f) => f.noteJurySur20 === null).length;
+  const publiables = d.finalistes.length > 0;
+
+  const lesPrix = await db.select().from(prix).where(eq(prix.editionId, editionId));
+  const classements = await calculerClassements(editionId);
+  const public100 = await classementPublic(editionId);
+
+  const prixSansLaureate = lesPrix.filter(
+    (p) => laureatesDuPrix(p, classements, public100).length === 0,
+  );
 
   return [
     {
       cle: 'votes',
       libelle: 'Les votes sont fermés',
-      satisfait: d.edition.phaseCourante !== 'votes_ouverts',
+      satisfait: statut !== 'votes_ouverts',
       detail:
-        d.edition.phaseCourante === 'votes_ouverts'
-          ? 'Fermez les votes depuis le tableau de bord avant de publier.'
+        statut === 'votes_ouverts'
+          ? 'Fermez les votes depuis l’onglet Votes avant de proclamer.'
           : 'Les compteurs ne bougent plus.',
     },
     {
-      cle: 'jury',
-      libelle: 'La notation du jury est close',
-      satisfait: juresOuverts.length === 0,
-      detail:
-        juresOuverts.length === 0
-          ? 'Toutes les notes sont verrouillées.'
-          : `${juresOuverts.length} juré(s) peuvent encore modifier leurs notes.`,
+      cle: 'notes',
+      libelle: 'Chaque finaliste a une note du jury',
+      satisfait: publiables && sansNote === 0,
+      detail: !publiables
+        ? 'Aucune finaliste : il n’y a rien à classer.'
+        : sansNote === 0
+          ? 'Les notes sont toutes saisies.'
+          : `${sansNote} finaliste(s) sans note : leur composante jury vaudrait 0.`,
     },
     {
-      cle: 'ca',
-      libelle: 'Le chiffre d’affaires est saisi pour chaque finaliste',
-      satisfait: sansCa === 0,
+      cle: 'prix',
+      libelle: 'Chaque prix a une lauréate déterminée',
+      satisfait: lesPrix.length > 0 && prixSansLaureate.length === 0,
       detail:
-        sansCa === 0
-          ? 'Toutes les finalistes ont un chiffre d’affaires.'
-          : `${sansCa} finaliste(s) sans chiffre d’affaires : leur composante vaudra 0.`,
+        lesPrix.length === 0
+          ? 'Aucun prix défini : ajoutez-en au moins un.'
+          : prixSansLaureate.length === 0
+            ? 'Tous les prix trouvent leur lauréate.'
+            : `À compléter : ${prixSansLaureate.map((p) => p.nom).join(', ')}.`,
     },
   ];
 }
 
-/** Fige les résultats et les publie. Les valeurs écrites ne bougent plus :
- *  la page publique les lit, elle ne recalcule jamais (brief §6.6). */
-export async function publierResultats(editionId: string, utilisateurId: string) {
+type PrixLigne = typeof prix.$inferSelect;
+
+/** Qui reçoit ce prix, selon son mode.
+ *
+ *  Trois modes, et trois seulement :
+ *   - `score_global` : la ou les premières de **sa** catégorie au classement
+ *     final. Sans catégorie rattachée, le prix ne désigne personne — c'est un
+ *     réglage incomplet, pas un classement toutes catégories.
+ *   - `vote_public_seul` : celles qui ont le plus de voix, toutes catégories
+ *     confondues.
+ *   - `decision_organisateur` : la finaliste choisie à la main. */
+export function laureatesDuPrix(
+  p: PrixLigne,
+  classements: ClassementCategorie[],
+  public100: LigneResultat[],
+): LigneResultat[] {
+  if (p.modeAttribution === 'vote_public_seul') {
+    return public100.slice(0, p.nbLaureates);
+  }
+
+  if (p.modeAttribution === 'score_global') {
+    if (!p.categorieId) return [];
+    const categorie = classements.find((c) => c.categorieId === p.categorieId);
+    return (categorie?.lignes ?? []).slice(0, p.nbLaureates);
+  }
+
+  if (!p.laureateChoisieId) return [];
+  const choisie = classements
+    .flatMap((c) => c.lignes)
+    .find((l) => l.participationId === p.laureateChoisieId);
+  return choisie ? [choisie] : [];
+}
+
+/** Les prix d'une édition avec leur lauréate pressentie, pour l'écran. */
+export async function prixAvecLaureates(editionId: string) {
+  const [lesPrix, classements, public100] = await Promise.all([
+    db
+      .select()
+      .from(prix)
+      .where(eq(prix.editionId, editionId))
+      .orderBy(asc(prix.ordre), asc(prix.nom)),
+    calculerClassements(editionId),
+    classementPublic(editionId),
+  ]);
+
+  return lesPrix.map((p) => ({
+    prix: p,
+    categorie: classements.find((c) => c.categorieId === p.categorieId)?.categorie ?? null,
+    laureates: laureatesDuPrix(p, classements, public100),
+  }));
+}
+
+export type ResultatPublication =
+  { ok: true; ecrits: number; hashRacine: string | null } | { ok: false; message: string };
+
+/** Fige les résultats et les proclame.
+ *
+ *  La racine du journal d'audit est enregistrée avec les résultats : c'est une
+ *  preuve d'intégrité publiable — elle dit « voici l'état du journal au moment
+ *  où nous avons gelé ces chiffres ». */
+export async function publierResultats(
+  editionId: string,
+  utilisateurId: string,
+  confirmation: string,
+): Promise<ResultatPublication> {
+  if (confirmation.trim().toUpperCase() !== 'PUBLIER') {
+    return { ok: false, message: 'Saisissez PUBLIER pour proclamer les résultats.' };
+  }
+
   const [edition] = await db.select().from(editions).where(eq(editions.id, editionId)).limit(1);
-  if (!edition) return { ok: false as const, message: 'Édition introuvable.' };
+  if (!edition) return { ok: false, message: 'Édition introuvable.' };
+  if (edition.resultatsPubliesLe) {
+    return { ok: false, message: 'Les résultats de cette édition sont déjà proclamés.' };
+  }
+
+  const manques = (await prerequis(editionId)).filter((p) => !p.satisfait);
+  if (manques.length > 0) {
+    return {
+      ok: false,
+      message: `Avant de proclamer : ${manques.map((m) => m.libelle.toLowerCase()).join(' ; ')}.`,
+    };
+  }
 
   const classements = await calculerClassements(editionId);
   const public100 = await classementPublic(editionId);
@@ -243,51 +292,49 @@ export async function publierResultats(editionId: string, utilisateurId: string)
   const hashRacine = racine?.hash ?? null;
   const maintenant = new Date();
 
-  // On repart d'une table propre : republier remplace, et la trace de
-  // l'opération reste au journal.
+  // On repart d'une table propre : une édition ne se proclame qu'une fois,
+  // mais un essai interrompu ne doit pas laisser de lignes orphelines.
   await db.delete(resultats).where(eq(resultats.editionId, editionId));
 
   let ecrits = 0;
-  for (const p of lesPrix) {
-    const gagnantes =
-      p.modeAttribution === 'vote_public_seul'
-        ? public100.slice(0, p.nbLaureates)
-        : p.modeAttribution === 'score_global'
-          ? (classements.find((c) => c.categorieId === p.categorieId)?.lignes ?? []).slice(
-              0,
-              p.nbLaureates,
-            )
-          : [];
-
-    for (const g of gagnantes) {
-      const detail = classements
-        .flatMap((c) => c.lignes)
-        .find((l) => l.participationId === g.participationId);
-
-      await db.insert(resultats).values({
-        editionId,
-        prixId: p.id,
-        participationId: g.participationId,
-        rang: g.rang,
-        scorePublic: String(g.scorePublic.toFixed(5)),
-        scoreJury: String(g.scoreJury.toFixed(5)),
-        scoreCa: String(g.scoreCa.toFixed(5)),
-        scoreFinal: String(g.scoreFinal.toFixed(5)),
-        votesComptes: g.votes,
-        noteMoyenne: detail ? String((detail.scoreJury * 20).toFixed(3)) : null,
-        caRetenu: detail?.caFcfa ?? null,
-        calculeLe: maintenant,
-        publieLe: maintenant,
-        calculePar: utilisateurId,
-        hashJournalALaCloture: hashRacine,
-      });
-      ecrits++;
+  try {
+    for (const p of lesPrix) {
+      for (const g of laureatesDuPrix(p, classements, public100)) {
+        await db.insert(resultats).values({
+          editionId,
+          prixId: p.id,
+          participationId: g.participationId,
+          rang: g.rang,
+          // `score_public` et `score_jury` sont les deux composantes déjà
+          // pondérées, sur 20. `score_ca` reste nul : le chiffre d'affaires ne
+          // pèse plus. Les éditions déjà proclamées gardent le leur.
+          scorePublic: g.pointsPublic.toFixed(5),
+          scoreJury: g.pointsJury.toFixed(5),
+          scoreFinal: g.scoreFinal.toFixed(5),
+          votesComptes: g.votes,
+          noteMoyenne: g.noteJurySur20 === null ? null : g.noteJurySur20.toFixed(3),
+          calculeLe: maintenant,
+          publieLe: maintenant,
+          calculePar: utilisateurId,
+          hashJournalALaCloture: hashRacine,
+        });
+        ecrits++;
+      }
     }
+  } catch (e) {
+    // Une proclamation qui échoue sans rien dire est le pire des cas : c'est
+    // le soir de la cérémonie, et l'écran reste blanc. On remet la table dans
+    // l'état où on l'a trouvée et on nomme la cause.
+    await db.delete(resultats).where(eq(resultats.editionId, editionId));
+    return {
+      ok: false,
+      message: `Les résultats n'ont pas pu être figés : ${detailSql(e)}. Rien n'a été publié.`,
+    };
   }
 
   await db
     .update(editions)
-    .set({ phaseCourante: 'resultats', resultatsPubliesLe: maintenant })
+    .set({ resultatsPubliesLe: maintenant })
     .where(eq(editions.id, editionId));
 
   await db.execute(
@@ -296,5 +343,5 @@ export async function publierResultats(editionId: string, utilisateurId: string)
                             ${JSON.stringify({ laureates: ecrits, racine: hashRacine })}::jsonb)`,
   );
 
-  return { ok: true as const, ecrits, hashRacine };
+  return { ok: true, ecrits, hashRacine };
 }

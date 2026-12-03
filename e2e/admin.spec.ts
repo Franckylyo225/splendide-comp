@@ -3,8 +3,9 @@ import {
   effacerVotesDEssai,
   fermerBase,
   ipUnique,
+  messageDeLAdresse,
   ouvrirVotes,
-  rechauffer,
+  attendreVote,
 } from './aide-vote';
 import {
   COMPTES,
@@ -185,7 +186,7 @@ test('fermer puis rouvrir les votes bascule le site public', async ({ page }) =>
   expect(await votesOuvertsEnBase()).toBe(false);
 
   // Le site public suit, sans attendre.
-  await rechauffer('/vote/candidate-01');
+  await attendreVote('candidate-01', false);
   await page.goto('/vote/candidate-01');
   await expect(page.getByRole('button', { name: /^voter pour/i })).toHaveCount(0);
 
@@ -195,7 +196,7 @@ test('fermer puis rouvrir les votes bascule le site public', async ({ page }) =>
   await expect(page.getByRole('button', { name: /fermer les votes maintenant/i })).toBeVisible();
   expect(await votesOuvertsEnBase()).toBe(true);
 
-  await rechauffer('/vote/candidate-01');
+  await attendreVote('candidate-01', true);
 });
 
 test('ajouter, modifier puis retirer une finaliste', async ({ page }) => {
@@ -285,7 +286,7 @@ test('la note du jury se saisit, et le classement suit aussitôt', async ({ page
   );
   const forge = await page.request.post('/admin/actions/resultats/2026/notes', { form: champs });
   expect(forge.url()).toMatch(/e=/);
-  expect(decodeURIComponent(forge.url())).toContain('entre 0 et 20');
+  expect(messageDeLAdresse(forge.url())).toContain('entre 0 et 20');
 
   // Et la note valide est restée : rien n'a été écrit.
   await page.goto('/admin/competition/2026/resultats');

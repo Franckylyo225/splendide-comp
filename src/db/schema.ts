@@ -145,7 +145,9 @@ export const categories = pgTable(
   (t) => [unique('categories_edition_code').on(t.editionId, t.code)],
 );
 
-export const prix = pgTable('prix', {
+export const prix = pgTable(
+  'prix',
+  {
   id: uuid('id').defaultRandom().primaryKey(),
   editionId: uuid('edition_id')
     .notNull()
@@ -158,7 +160,20 @@ export const prix = pgTable('prix', {
   nbLaureates: integer('nb_laureates').notNull().default(1),
   description: text('description'),
   ordre: integer('ordre').notNull().default(0),
-});
+  /** Le mode `decision_organisateur` ne se déduit de rien : la lauréate est
+   *  choisie à la main, donc stockée. Les deux autres modes se calculent. */
+  laureateChoisieId: uuid('laureate_choisie_id').references(() => participations.id, {
+    onDelete: 'set null',
+  }),
+  },
+  (t) => [
+    // Un choix n'a de sens que pour le mode qui l'attend.
+    check(
+      'prix_choix_manuel_seulement',
+      sql`${t.laureateChoisieId} is null or ${t.modeAttribution} = 'decision_organisateur'`,
+    ),
+  ],
+);
 
 /* ------------------------------------------------------------------ */
 /* Candidates et participations                                        */
@@ -333,10 +348,13 @@ export const resultats = pgTable(
       .notNull()
       .references(() => participations.id, { onDelete: 'restrict' }),
     rang: integer('rang').notNull().default(1),
-    scorePublic: numeric('score_public', { precision: 6, scale: 5 }),
-    scoreJury: numeric('score_jury', { precision: 6, scale: 5 }),
-    scoreCa: numeric('score_ca', { precision: 6, scale: 5 }),
-    scoreFinal: numeric('score_final', { precision: 6, scale: 5 }),
+    /** Sur 20, pas entre 0 et 1 : la première du vote public obtient
+     *  20 × la part publique. `numeric(6,5)` plafonnait à 9,99999 et faisait
+     *  échouer la proclamation (migration 0012). */
+    scorePublic: numeric('score_public', { precision: 8, scale: 5 }),
+    scoreJury: numeric('score_jury', { precision: 8, scale: 5 }),
+    scoreCa: numeric('score_ca', { precision: 8, scale: 5 }),
+    scoreFinal: numeric('score_final', { precision: 8, scale: 5 }),
     /** Valeurs figées à la clôture : la page publique les lit, elle ne recalcule rien. */
     votesComptes: integer('votes_comptes'),
     noteMoyenne: numeric('note_moyenne', { precision: 6, scale: 3 }),

@@ -6,6 +6,7 @@ import { competitionParAnnee } from '@/modules/admin/competitions';
 import { LIBELLE_STATUT } from '@/modules/edition/statut';
 import { AdminNav } from '@/ui/admin/AdminNav';
 import { BadgeEtat } from '@/ui/primitives/Badge';
+import { Bouton } from '@/ui/primitives/Button';
 
 export const dynamic = 'force-dynamic';
 
@@ -46,6 +47,22 @@ export default async function LayoutCompetition({
           <BadgeEtat ton={competition.statut === 'votes_ouverts' ? 'succes' : 'neutre'}>
             {LIBELLE_STATUT[competition.statut]}
           </BadgeEtat>
+          {competition.estPubliee ? (
+            <span className="text-petit text-gris-600">En ligne</span>
+          ) : (
+            // Mettre en ligne se défait : rien à saisir. Le retrait, lui,
+            // fait disparaître des pages déjà partagées — il est dans l'onglet
+            // Finalistes, avec son mot à écrire.
+            <form
+              method="post"
+              action={`/admin/actions/competition/${competition.annee}/en-ligne`}
+            >
+              <input type="hidden" name="action" value="mettre" />
+              <Bouton type="submit" taille="compact" variante="secondaire">
+                Mettre en ligne
+              </Bouton>
+            </form>
+          )}
         </div>
 
         {children}

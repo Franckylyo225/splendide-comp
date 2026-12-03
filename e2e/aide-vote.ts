@@ -98,16 +98,73 @@ export async function votesRecus(slug: string) {
   return Number(ligne.n);
 }
 
-/** Les lectures sont mises en cache (CACHE_TTL=1 s en recette) et servies
- *  pendant leur régénération. Après un changement de réglage, il faut laisser
- *  l'entrée expirer, déclencher sa régénération, puis la laisser aboutir. */
-export async function rechauffer(chemin: string) {
-  const racine = process.env.PW_BASE_URL ?? 'http://127.0.0.1:3010';
-  // En développement, la régénération recompile : deux passes valent mieux
-  // qu'une, et l'attente est franche.
-  for (let i = 0; i < 2; i++) {
-    await new Promise((r) => setTimeout(r, 1300));
-    await fetch(racine + chemin).catch(() => {});
-    await new Promise((r) => setTimeout(r, 1500));
+const RACINE = process.env.PW_BASE_URL ?? 'http://127.0.0.1:3010';
+
+/** Attend qu'une page **serve réellement** l'état voulu.
+ *
+ *  Les lectures sont mises en cache (CACHE_TTL = 1 s en recette) et servies
+ *  pendant leur régénération : après un changement en base, la page montre
+ *  encore l'ancien état pendant un instant.
+ *
+ *  La première version de cet outil faisait deux pauses fixes et espérait. Ça
+ *  tenait tant qu'un seul fichier de parcours tournait ; dès que deux fichiers
+ *  se suivaient, la régénération prenait plus longtemps que la pause et le
+ *  parcours suivant échouait — sur un test différent à chaque fois, ce qui est
+ *  la signature d'une attente mal fondée. On interroge donc la page jusqu'à ce
+ *  qu'elle réponde ce qu'on attend, et on échoue avec une phrase lisible si ça
+ *  n'arrive pas. */
+export async function attendreLaPage(
+  chemin: string,
+  condition: (html: string) => boolean,
+  attendu: string,
+  limiteMs = 25_000,
+): Promise<void> {
+  const limite = Date.now() + limiteMs;
+  let dernier = '';
+
+  while (Date.now() < limite) {
+    try {
+      const reponse = await fetch(RACINE + chemin, { cache: 'no-store' });
+      dernier = await reponse.text();
+      if (condition(dernier)) return;
+    } catch {
+      // Le serveur recompile : on retentera.
+    }
+    await new Promise((r) => setTimeout(r, 400));
   }
+
+  throw new Error(
+    `${chemin} ne sert toujours pas « ${attendu} » après ${limiteMs / 1000} s ` +
+      `(${dernier.length} octets reçus).`,
+  );
+}
+
+/** Attend que la fiche d'une finaliste propose — ou ne propose plus — de voter. */
+export async function attendreVote(slug: string, ouvert: boolean) {
+  await attendreLaPage(
+    `/vote/${slug}`,
+    (html) => html.includes('Voter pour') === ouvert,
+    ouvert ? 'le bouton Voter' : 'aucun bouton Voter',
+  );
+}
+
+/** Attend qu'une page contienne — ou ne contienne plus — un texte. */
+export async function attendreTexte(chemin: string, texte: string, present = true) {
+  await attendreLaPage(
+    chemin,
+    (html) => html.includes(texte) === present,
+    present ? texte : `l'absence de « ${texte} »`,
+  );
+}
+
+/** Le message porté par une adresse de retour (`?ok=` ou `?e=`).
+ *
+ *  À lire avec `URLSearchParams`, jamais avec `decodeURIComponent` : celui-ci
+ *  ne traduit pas le `+` en espace, et les deux encodages circulent dans le
+ *  back-office — `URLSearchParams.toString()` écrit `+`, `encodeURIComponent`
+ *  écrit `%20`. Les deux sont corrects côté serveur ; seule la lecture naïve
+ *  s'y trompe. */
+export function messageDeLAdresse(url: string): string {
+  const parametres = new URL(url).searchParams;
+  return parametres.get('ok') ?? parametres.get('e') ?? '';
 }

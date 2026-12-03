@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { fermerBase, fermerVotes, ouvrirVotes, rechauffer, votesAVenir } from './aide-vote';
+import {
+  attendreTexte,
+  attendreVote,
+  fermerBase,
+  fermerVotes,
+  ouvrirVotes,
+  votesAVenir,
+} from './aide-vote';
 
 /** L'accueil change de visage selon le **statut déduit** de l'édition.
  *
@@ -13,13 +20,13 @@ test.describe.configure({ mode: 'serial' });
 
 test.afterAll(async () => {
   await ouvrirVotes();
-  await rechauffer('/');
+  await attendreTexte('/', 'Quelle vendeuse');
   await fermerBase();
 });
 
 test('votes ouverts : le bandeau appelle à voter', async ({ page }) => {
   await ouvrirVotes();
-  await rechauffer('/');
+  await attendreTexte('/', 'Quelle vendeuse');
   await page.goto('/');
 
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Quelle vendeuse');
@@ -30,7 +37,7 @@ test('votes à venir : plus de bouton Voter, mais les finalistes restent visible
   page,
 }) => {
   await votesAVenir();
-  await rechauffer('/vote/candidate-01');
+  await attendreVote('candidate-01', false);
 
   await page.goto('/vote/candidate-01');
   await expect(page.getByRole('button', { name: /^voter pour/i })).toHaveCount(0);
@@ -40,7 +47,7 @@ test('votes à venir : plus de bouton Voter, mais les finalistes restent visible
 
 test('votes fermés : plus de compte à rebours, plus de vote possible', async ({ page }) => {
   await fermerVotes();
-  await rechauffer('/');
+  await attendreTexte('/', 'Merci pour');
   await page.goto('/');
 
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Merci pour');
@@ -54,12 +61,12 @@ test('la bascule se fait seule : aucune écriture entre les deux états', async 
   // Fenêtre à venir, puis fenêtre ouverte : la seule chose qui change est
   // l'heure qu'il est, pas une colonne de statut.
   await votesAVenir();
-  await rechauffer('/vote/candidate-01');
+  await attendreVote('candidate-01', false);
   await page.goto('/vote/candidate-01');
   await expect(page.getByRole('button', { name: /^voter pour/i })).toHaveCount(0);
 
   await ouvrirVotes();
-  await rechauffer('/vote/candidate-01');
+  await attendreVote('candidate-01', true);
   await page.goto('/vote/candidate-01');
   await expect(page.getByRole('button', { name: /^voter pour/i }).first()).toBeEnabled();
 });

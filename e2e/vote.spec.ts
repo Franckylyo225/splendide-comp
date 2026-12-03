@@ -5,7 +5,7 @@ import {
   fermerVotes,
   ipUnique,
   ouvrirVotes,
-  rechauffer,
+  attendreVote,
   retirerDuSite,
   slugsFinalistes,
   votesAVenir,
@@ -36,6 +36,11 @@ test.beforeAll(async () => {
 test.beforeEach(async () => {
   await effacerVotesDEssai();
   await ouvrirVotes();
+  // Et on **attend** que la fiche serve l'édition rouverte. Sans cela, le
+  // service de vote lit une fiche encore en cache — fermée par le parcours
+  // précédent — et refuse la première voix par `votes_fermes`. L'écriture en
+  // base ne suffit pas : c'est le cache que le vote consulte.
+  await attendreVote(finalistes[0].slug, true);
 });
 
 test.afterAll(async () => {
@@ -61,7 +66,7 @@ function deuxCategories() {
  *  recette) et servies pendant leur régénération. */
 async function remettreEnEtat(slug: string) {
   await ouvrirVotes();
-  await rechauffer(`/vote/${slug}`);
+  await attendreVote(slug, true);
 }
 
 /** Un appareil neuf : contexte vierge, et son IP à lui. */
@@ -211,7 +216,7 @@ test('7 · votes fermés pendant le parcours : interruption propre', async ({ br
 
   // Les votes ferment alors que la page est déjà ouverte.
   await fermerVotes();
-  await rechauffer(`/vote/${premiere.slug}`);
+  await attendreVote(premiere.slug, false);
 
   const refus = await page.evaluate(
     (slug) =>
@@ -234,7 +239,7 @@ test('7 · votes fermés pendant le parcours : interruption propre', async ({ br
 test('8 · votes pas encore ouverts : le bouton annonce la date', async ({ browser }) => {
   const { premiere } = deuxCategories();
   await votesAVenir();
-  await rechauffer(`/vote/${premiere.slug}`);
+  await attendreVote(premiere.slug, false);
 
   const { contexte, page } = await nouvelAppareil(browser);
   await page.goto(`/vote/${premiere.slug}`);
@@ -252,7 +257,7 @@ test('9 · édition retirée du site : plus aucun vote ne passe', async ({ brows
   const avant = await votesRecus(premiere.slug);
 
   await retirerDuSite();
-  await rechauffer(`/vote/${premiere.slug}`);
+  await attendreVote(premiere.slug, false);
 
   const refus = await page.evaluate(
     (slug) =>

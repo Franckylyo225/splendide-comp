@@ -13,6 +13,13 @@ export default defineConfig({
   // La suite est courte, la sérialisation coûte moins cher que la flakiness.
   fullyParallel: false,
   workers: 1,
+  // Le serveur de recette est un `next dev` : il **compile** chaque route au
+  // premier passage, et la suite en traverse une quarantaine à la file. Trente
+  // secondes suffisaient quand un seul fichier tournait ; sur la suite entière,
+  // le premier chargement d'un écran dépasse ce délai et fait échouer un test
+  // qui, isolé, passe en une seconde. Ce n'est pas de la lenteur applicative :
+  // en production les pages sont déjà construites.
+  timeout: 60_000,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
@@ -32,7 +39,7 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
       // Le parcours de vote écrit en base et change la phase de l'édition :
       // il est recetté une seule fois, sur mobile.
-      testIgnore: /(vote|phases|jury|admin|edition|parametres|partenaires)\.spec\.ts/,
+      testIgnore: /(vote|phases|admin|edition|parametres|partenaires|resultats)\.spec\.ts/,
     },
   ],
   webServer: {

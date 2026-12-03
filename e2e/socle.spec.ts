@@ -7,6 +7,11 @@ test.describe('socle', () => {
     await page.goto('/socle');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
+    // `getComputedStyle` rend la police de repli tant qu'Anton n'est pas
+    // chargée. Sous charge, elle arrive après l'assertion : on attend donc que
+    // le navigateur le dise, au lieu de parier.
+    await page.evaluate(() => document.fonts.ready);
+
     const famille = await page
       .getByTestId('titre-display')
       .evaluate((el) => getComputedStyle(el).fontFamily);

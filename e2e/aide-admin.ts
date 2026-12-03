@@ -145,3 +145,71 @@ export async function supprimerFinalisteDEssai(slug: string) {
       select id from candidates where slug = ${slug})`;
   await sql`delete from candidates where slug = ${slug}`;
 }
+
+/** Annule une proclamation faite par un parcours.
+ *
+ *  Le back-office ne le permet pas — proclamer est définitif, et c'est voulu —
+ *  mais un parcours ne doit pas laisser l'édition 2026 proclamée derrière lui :
+ *  tous les autres fichiers la supposent en pleine finale. */
+export async function annulerProclamation(annee = 2026) {
+  const sql = base();
+  await sql`
+    delete from resultats
+    where edition_id = (select id from editions where annee = ${annee})`;
+  await sql`update editions set resultats_publies_le = null where annee = ${annee}`;
+}
+
+/** Les prix à « choix manuel » d'une édition, et leur lauréate. */
+export async function reglerChoixManuels(annee = 2026, choisir: boolean) {
+  const sql = base();
+  if (!choisir) {
+    await sql`
+      update prix set laureate_choisie_id = null
+      where edition_id = (select id from editions where annee = ${annee})`;
+    return;
+  }
+  const [premiere] = await sql`
+    select p.id from participations p
+    join editions e on e.id = p.edition_id
+    where e.annee = ${annee} and p.publiee_le is not null
+    order by p.ordre_affichage limit 1`;
+  await sql`
+    update prix set laureate_choisie_id = ${premiere.id}
+    where edition_id = (select id from editions where annee = ${annee})
+      and mode_attribution = 'decision_organisateur'`;
+}
+
+/** Donne une note à toutes les finalistes, ou les efface. */
+export async function noterToutLeMonde(annee = 2026, noter: boolean) {
+  await base()`
+    update participations set note_jury_sur20 = ${noter ? 15.5 : null}
+    where edition_id = (select id from editions where annee = ${annee})`;
+}
+
+/** Supprime un prix créé par un parcours, par son nom. */
+export async function supprimerPrixDEssai(nom: string) {
+  await base()`delete from prix where nom = ${nom}`;
+}
+
+export async function editionEstPubliee(annee = 2026): Promise<boolean> {
+  const [l] = await base()`select est_publiee from editions where annee = ${annee}`;
+  return Boolean(l.est_publiee);
+}
+
+/** Supprime une édition créée par l'assistant, avec tout ce qu'elle porte. */
+export async function supprimerEditionDEssai(annee: number) {
+  const sql = base();
+  await sql`
+    delete from votes where edition_id = (select id from editions where annee = ${annee})`;
+  await sql`delete from editions where annee = ${annee}`;
+}
+
+/** L'identifiant d'un prix déjà proclamé, pour éprouver le refus de
+ *  suppression. Nul si rien n'est proclamé. */
+export async function unPrixProclame(annee = 2026): Promise<string | null> {
+  const [l] = await base()`
+    select distinct r.prix_id from resultats r
+    join editions e on e.id = r.edition_id
+    where e.annee = ${annee} limit 1`;
+  return (l?.prix_id as string | undefined) ?? null;
+}

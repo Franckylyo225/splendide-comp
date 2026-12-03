@@ -7,6 +7,7 @@ import {
   finalistesDe,
   type FinalisteAdmin,
 } from '@/modules/admin/competitions';
+import { EtapesAssistant } from '@/ui/admin/EtapesAssistant';
 import { OngletsCompetition } from '@/ui/admin/OngletsCompetition';
 import { Bouton, LienBouton } from '@/ui/primitives/Button';
 import { BadgeEtat } from '@/ui/primitives/Badge';
@@ -19,9 +20,23 @@ export const dynamic = 'force-dynamic';
  *  fenêtres JavaScript : la liste reste une liste, l'écran marche sans script,
  *  et un refus réaffiche la fiche sur la bonne finaliste. */
 
+const MESSAGES_FINALISTE: Record<string, string> = {
+  ajout: 'Finaliste ajoutée.',
+  maj: 'Modifications enregistrées.',
+  retrait: 'Finaliste retirée.',
+};
+
 type Props = {
   params: Promise<{ annee: string }>;
-  searchParams: Promise<{ modifier?: string; retirer?: string; ok?: string; e?: string }>;
+  searchParams: Promise<{
+    modifier?: string;
+    retirer?: string;
+    ok?: string;
+    e?: string;
+    /** Présent quand on arrive par l'assistant de création : l'écran affiche
+     *  alors le fil des trois étapes et le bouton qui mène à la vérification. */
+    assistant?: string;
+  }>;
 };
 
 function Carte({ f, annee }: { f: FinalisteAdmin; annee: number }) {
@@ -79,7 +94,7 @@ function Carte({ f, annee }: { f: FinalisteAdmin; annee: number }) {
 
 export default async function Finalistes({ params, searchParams }: Props) {
   const { annee } = await params;
-  const { modifier, retirer, ok, e } = await searchParams;
+  const { modifier, retirer, ok, e, assistant } = await searchParams;
 
   const competition = await competitionParAnnee(Number(annee));
   if (!competition) notFound();
@@ -95,7 +110,11 @@ export default async function Finalistes({ params, searchParams }: Props) {
 
   return (
     <>
-      <OngletsCompetition annee={competition.annee} actif="finalistes" />
+      {assistant ? (
+        <EtapesAssistant active={2} />
+      ) : (
+        <OngletsCompetition annee={competition.annee} actif="finalistes" />
+      )}
 
       <div className="mt-s-8 flex flex-wrap items-start justify-between gap-s-4">
         <div>
@@ -114,11 +133,11 @@ export default async function Finalistes({ params, searchParams }: Props) {
 
       {ok && (
         <p role="status" className="mt-s-5 rounded-champ bg-succes-50 p-s-4 font-bold text-succes-900">
-          {ok === 'ajout'
-            ? 'Finaliste ajoutée.'
-            : ok === 'maj'
-              ? 'Modifications enregistrées.'
-              : 'Finaliste retirée.'}
+          {/* Les actions sur les finalistes renvoient un code court ; les
+              autres (mise en ligne, retrait) renvoient leur phrase. Sans ce
+              repli, un message inconnu s'affichait comme « Finaliste
+              retirée », ce qui était faux et inquiétant. */}
+          {MESSAGES_FINALISTE[ok] ?? ok}
         </p>
       )}
       {e && (
@@ -295,12 +314,65 @@ export default async function Finalistes({ params, searchParams }: Props) {
         </ul>
       )}
 
+      {assistant && (
+        <div className="mt-s-8 rounded-champ border border-gris-200 bg-gris-50 p-s-5">
+          <p className="text-petit text-gris-700">
+            Tout est déjà enregistré. Vous pouvez quitter et reprendre cette compétition à tout
+            moment depuis l’accueil.
+          </p>
+          <LienBouton
+            href={`/admin/competition/${competition.annee}/verifier`}
+            taille="compact"
+            className="mt-s-4"
+          >
+            Continuer vers la vérification
+          </LienBouton>
+        </div>
+      )}
+
       <p className="mt-s-8 text-petit text-gris-600">
         L’ordre d’affichage suit le numéro de chaque finaliste.{' '}
         <Link href={`/edition/${competition.annee}/finalistes`} className="font-bold text-rose-600 underline">
           Voir la page publique
         </Link>
       </p>
+
+      {/* Retirer du site : les pages de cette édition disparaissent, et des
+          gens ont peut-être partagé leurs liens. D'où le mot à écrire. */}
+      {competition.estPubliee && !competition.resultatsPubliesLe && (
+        <section
+          aria-label="Retirer du site"
+          className="mt-s-10 rounded-champ border border-gris-200 bg-gris-50 p-s-5"
+        >
+          <h3 className="font-bold">Retirer du site</h3>
+          <p className="mt-s-2 text-petit text-gris-600">
+            Les pages de cette compétition cessent d’être accessibles, y compris les fiches déjà
+            partagées. Rien n’est effacé : la remettre en ligne suffit.
+          </p>
+          <form
+            method="post"
+            action={`/admin/actions/competition/${competition.annee}/en-ligne`}
+            className="mt-s-4 flex flex-wrap items-end gap-s-3"
+          >
+            <input type="hidden" name="action" value="retirer" />
+            <div>
+              <label htmlFor="retrait" className="block font-bold">
+                Saisissez RETIRER
+              </label>
+              <input
+                id="retrait"
+                name="confirmation"
+                required
+                autoComplete="off"
+                className="mt-s-2 min-h-cible w-[200px] rounded-champ border border-gris-300 px-s-3"
+              />
+            </div>
+            <Bouton type="submit" taille="compact" variante="danger">
+              Retirer du site
+            </Bouton>
+          </form>
+        </section>
+      )}
     </>
   );
 }
