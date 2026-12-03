@@ -35,6 +35,11 @@ export const MESSAGES = {
   dejaVoteCategorie: (categorie: string) =>
     `Tu as déjà voté pour une ${categorie} aujourd’hui. Reviens demain !`,
   votesFermesPendantParcours: 'Les votes viennent de fermer. Merci d’avoir participé !',
+  /** Jeton absent, expiré, ou émis pour un autre appareil : dans les trois cas
+   *  recharger la page est la bonne réponse, et en dire plus renseignerait un
+   *  attaquant. */
+  pageARecharger: 'Cette page a expiré. Recharge-la, puis vote de nouveau.',
+  captchaRefuse: 'Nous n’avons pas pu vérifier que tu es bien une personne. Réessaie.',
   tropDeDemandes: 'Trop de demandes depuis cette connexion. Réessaie dans quelques minutes.',
   serviceIndisponible: 'On rencontre un souci technique. Réessaie dans 2 minutes.',
   horsLigne: 'Connexion perdue. Ton vote n’est pas encore enregistré.',

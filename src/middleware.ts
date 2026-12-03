@@ -8,6 +8,7 @@ import {
 import {
   COOKIE_APPAREIL,
   ENTETE_APPAREIL,
+  ENTETE_APPAREIL_CONNU,
   nouvelAppareil,
   optionsCookieAppareil,
   signerAppareil,
@@ -49,6 +50,9 @@ export async function middleware(requete: NextRequest) {
 
   const entetes = new Headers(requete.headers);
   entetes.set(ENTETE_APPAREIL, appareil);
+  // Les deux en-têtes sont écrasés à chaque requête : un client ne peut donc
+  // pas se déclarer « reconnu ».
+  entetes.set(ENTETE_APPAREIL_CONNU, appareilConnu ? '1' : '0');
   const reponse = NextResponse.next({ request: { headers: entetes } });
 
   if (!appareilConnu) {

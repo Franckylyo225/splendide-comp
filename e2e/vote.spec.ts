@@ -291,3 +291,43 @@ test('10 · réseau coupé : le vote n’est pas enregistré, et on le dit', asy
 
   await contexte.close();
 });
+
+test('11 · un client qui ne garde pas son cookie ne vote pas', async ({ playwright }) => {
+  // LE scénario qu'un captcha ne couvrirait pas : le vote fonctionne sans
+  // JavaScript, donc un script emprunterait ce chemin-là et ne produirait
+  // jamais de jeton de captcha. Ce qui le tient, c'est l'exigence d'un
+  // appareil **reconnu** : sans cookie conservé, le middleware en fabrique un
+  // neuf à chaque requête, et le vote est refusé.
+  const { premiere } = deuxCategories();
+  const avant = await votesRecus(premiere.slug);
+  const ip = ipUnique();
+
+  // Un **contexte neuf à chaque appel** : c'est ce que fait un script qui
+  // n'enregistre pas les cookies. Un contexte réutilisé garderait le cookie
+  // posé par la première réponse, et la deuxième requête voterait
+  // légitimement — ce qui est le comportement voulu, mais pas ce qu'on
+  // éprouve ici.
+  for (let i = 0; i < 5; i++) {
+    const sansCookie = await playwright.request.newContext({
+      baseURL: process.env.PW_BASE_URL ?? 'http://127.0.0.1:3010',
+      extraHTTPHeaders: { 'x-forwarded-for': ip },
+    });
+    const reponse = await sansCookie.post(`/vote/${premiere.slug}/voter`);
+    expect(reponse.ok()).toBe(true); // redirigé vers la fiche, pas une erreur
+    await sansCookie.dispose();
+  }
+
+  expect(await votesRecus(premiere.slug), 'aucune voix sans cookie conservé').toBe(avant);
+
+  // Et par la route JSON, même refus, avec un message qui dit quoi faire.
+  const json = await playwright.request.newContext({
+    baseURL: process.env.PW_BASE_URL ?? 'http://127.0.0.1:3010',
+    extraHTTPHeaders: { 'x-forwarded-for': ip },
+  });
+  const reponse = await json.post('/api/vote', { data: { slug: premiere.slug } });
+  expect(reponse.status()).toBe(400);
+  expect((await reponse.json()).code).toBe('appareil_manquant');
+  await json.dispose();
+
+  expect(await votesRecus(premiere.slug)).toBe(avant);
+});

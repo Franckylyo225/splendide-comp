@@ -1,7 +1,7 @@
 /** Sélection des implémentations selon l'environnement.
  *  C'est le seul endroit du projet où l'on décide « réel » ou « local ». */
 import { env } from '@/lib/env';
-import { AlwaysPassCaptcha } from './captcha';
+import { AlwaysPassCaptcha, TurnstileCaptcha } from './captcha';
 import { ConsoleMailer } from './courriel';
 import { HorlogeSysteme } from './horloge';
 import { MemoryRateLimiter } from './limites';
@@ -27,7 +27,9 @@ export const rateLimiter: RateLimiter =
   env.RATE_LIMITER === 'memory' ? new MemoryRateLimiter() : pasEncore('upstash', 'RATE_LIMITER');
 
 export const captcha: CaptchaVerifier =
-  env.CAPTCHA === 'pass' ? new AlwaysPassCaptcha() : pasEncore('turnstile', 'CAPTCHA');
+  env.CAPTCHA === 'pass'
+    ? new AlwaysPassCaptcha()
+    : new TurnstileCaptcha(env.TURNSTILE_SECRET ?? '');
 
 export const stockage: FileStorage =
   env.STORAGE === 'local' ? new LocalFileStorage() : pasEncore('r2', 'STORAGE');

@@ -9,11 +9,16 @@ import { voter } from '@/modules/vote/service';
 export async function POST(requete: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const url = new URL(requete.url);
-  const { appareil, ip, empreinte } = await contexteRequete(url);
+  const { appareil, appareilConnu, ip, empreinte } = await contexteRequete(url);
 
+  // Pas de jeton de captcha ici : ce chemin est celui des navigateurs sans
+  // JavaScript, qui ne peuvent pas en produire. C'est l'appareil reconnu qui
+  // le tient.
   const resultat = await voter({
     slug,
     appareil,
+    appareilConnu,
+    jetonCaptcha: null,
     ip,
     empreinte,
     source: url.searchParams.get('src'),

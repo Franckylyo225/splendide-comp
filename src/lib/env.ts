@@ -27,6 +27,10 @@ const schema = z.object({
   /** Choix des adaptateurs. `console` et `memory` ne contactent aucun service. */
   RATE_LIMITER: z.enum(['memory', 'upstash']).default('memory'),
   CAPTCHA: z.enum(['pass', 'turnstile']).default('pass'),
+  /** Clés Turnstile. La clé publique est servie au navigateur, le secret ne
+   *  quitte jamais le serveur. Sans elles, `CAPTCHA` reste sur `pass`. */
+  TURNSTILE_SITE_KEY: z.string().optional(),
+  TURNSTILE_SECRET: z.string().optional(),
   STORAGE: z.enum(['local', 'r2']).default('local'),
   MAILER: z.enum(['console', 'resend']).default('console'),
   ANALYTICS: z.enum(['noop', 'plausible']).default('noop'),

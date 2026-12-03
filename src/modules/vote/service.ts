@@ -1,7 +1,7 @@
 import { and, eq, sql as raw } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { votes } from '@/db/schema';
-import { horloge, rateLimiter } from '@/lib/adapters';
+import { captcha, horloge, rateLimiter } from '@/lib/adapters';
 import { detailSql } from '@/lib/erreurs';
 import { jourDeVote } from '@/lib/format/date';
 import { tronquerIp } from '@/lib/securite/hachage';
@@ -77,6 +77,13 @@ async function dejaVoteAujourdhui(
 export async function voter(entree: {
   slug: string;
   appareil: string | null;
+  /** Vrai quand le client a présenté son cookie d'appareil. Faux quand le
+   *  middleware vient de le fabriquer — ce qui, au moment de voter, veut dire
+   *  que le cookie n'a pas été conservé. */
+  appareilConnu: boolean;
+  /** Jeton du captcha, quand le navigateur exécute JavaScript. Absent sur le
+   *  chemin sans script, qui reste légitime. */
+  jetonCaptcha: string | null;
   ip: string | null;
   empreinte: string | null;
   source: string | null;
@@ -92,7 +99,32 @@ export async function voter(entree: {
     return { ok: false, code: 'appareil_manquant', message: MESSAGES.serviceIndisponible };
   }
 
+  // L'appareil doit avoir été **présenté**, pas fabriqué à l'instant. C'est ce
+  // qui oblige un client automatisé à conserver son cookie — et dès qu'il le
+  // conserve, son appareil est stable et l'index `votes_unicite` ne lui laisse
+  // qu'une voix par catégorie et par jour.
+  //
+  // Une vraie votante n'est jamais gênée : elle charge la fiche avant de
+  // cliquer, et c'est ce chargement qui pose le cookie. Seul un navigateur qui
+  // refuse les cookies est écarté, et sans cookie il n'y a pas d'appareil,
+  // donc pas de règle « une voix par appareil » possible.
+  if (!entree.appareilConnu) {
+    return { ok: false, code: 'appareil_manquant', message: MESSAGES.pageARecharger };
+  }
+
   const ipTronquee = tronquerIp(entree.ip);
+
+  // Le captcha ne juge que les requêtes venues d'un navigateur qui exécute
+  // JavaScript. Sans jeton de captcha, on ne refuse pas : le vote sans script
+  // est une exigence du projet. C'est le jeton de vote ci-dessus qui tient ce
+  // chemin-là.
+  if (captcha.nom !== 'pass' && entree.jetonCaptcha) {
+    const humain = await captcha.verifier(entree.jetonCaptcha, ipTronquee ?? undefined);
+    if (!humain) {
+      return { ok: false, code: 'erreur_technique', message: MESSAGES.captchaRefuse };
+    }
+  }
+
   const edition = contexteEdition(fiche);
   const participation = contexteParticipation(fiche);
 

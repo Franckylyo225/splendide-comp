@@ -30,8 +30,10 @@ export async function gardeFousDesactives(): Promise<string[]> {
 
   if (process.env.CAPTCHA !== 'turnstile') {
     manques.push(
-      'Le vote n’est protégé par aucun captcha : un script peut voter en boucle, ' +
-        'limité seulement par le plafond de votes par adresse IP et par jour.',
+      'Le vote n’est protégé par aucun captcha. Ce n’est pas bloquant — un vote ' +
+        'exige déjà un appareil reconnu, donc un script doit conserver son cookie ' +
+        'et retombe sous la règle « une voix par appareil et par jour » — mais le ' +
+        'captcha reste la protection qui manque contre les fermes de clics.',
     );
   }
 

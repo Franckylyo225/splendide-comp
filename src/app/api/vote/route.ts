@@ -7,6 +7,8 @@ import { voter } from '@/modules/vote/service';
 const schema = z.object({
   slug: z.string().min(1).max(120),
   source: z.string().max(16).nullable().optional(),
+  /** Jeton du widget Turnstile, quand il est en service. */
+  captcha: z.string().max(4096).nullable().optional(),
 });
 
 export async function POST(requete: Request) {
@@ -15,10 +17,12 @@ export async function POST(requete: Request) {
     return NextResponse.json({ ok: false, message: MESSAGES.serviceIndisponible }, { status: 400 });
   }
 
-  const { appareil, ip, empreinte } = await contexteRequete();
+  const { appareil, appareilConnu, ip, empreinte } = await contexteRequete();
   const resultat = await voter({
     slug: corps.data.slug,
     appareil,
+    appareilConnu,
+    jetonCaptcha: corps.data.captcha ?? null,
     ip,
     empreinte,
     source: corps.data.source ?? null,

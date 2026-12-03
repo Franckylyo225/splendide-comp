@@ -1,5 +1,5 @@
 import { headers } from 'next/headers';
-import { ENTETE_APPAREIL } from './appareil';
+import { ENTETE_APPAREIL, ENTETE_APPAREIL_CONNU } from './appareil';
 
 /** Extraction des éléments de contexte d'une requête, au même endroit pour les
  *  routes JSON et pour les formulaires sans JavaScript.
@@ -13,6 +13,9 @@ export async function contexteRequete(url?: URL) {
   const h = await headers();
   return {
     appareil: h.get(ENTETE_APPAREIL),
+    /** Vrai quand le client a présenté son cookie. Faux quand le middleware
+     *  vient de fabriquer l'appareil, faute de cookie. */
+    appareilConnu: h.get(ENTETE_APPAREIL_CONNU) === '1',
     ip: h.get('x-forwarded-for') ?? h.get('x-real-ip'),
     empreinte: empreinteLegere(h.get('user-agent'), h.get('accept-language')),
     source: url?.searchParams.get('src') ?? null,

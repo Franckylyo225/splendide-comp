@@ -28,6 +28,22 @@ export const DUREE_APPAREIL_SECONDES = 400 * 24 * 3600;
  *  jamais du client : le middleware l'écrase à chaque requête. */
 export const ENTETE_APPAREIL = 'x-sp-appareil';
 
+/** Et celui qui dit si cet appareil a été **présenté par le client** — cookie
+ *  valide reçu — ou **fabriqué à l'instant** parce qu'il n'y en avait pas.
+ *
+ *  La distinction est ce qui tient le vote. Sans elle, un client qui n'envoie
+ *  aucun cookie reçoit un appareil neuf à chaque requête et vote sans limite :
+ *  c'est exactement ce que fait un script, et un captcha n'y changerait rien
+ *  puisque le vote doit aussi fonctionner sans JavaScript.
+ *
+ *  Exiger un appareil **reconnu** oblige à conserver le cookie. Et dès qu'il
+ *  est conservé, l'appareil est stable : l'index `votes_unicite` ne laisse
+ *  qu'une voix par catégorie et par jour.
+ *
+ *  Une vraie votante n'est jamais gênée : elle charge la fiche avant de
+ *  cliquer, et c'est ce chargement qui pose le cookie. */
+export const ENTETE_APPAREIL_CONNU = 'x-sp-appareil-connu';
+
 function cle(secret: string) {
   return new TextEncoder().encode(secret);
 }
