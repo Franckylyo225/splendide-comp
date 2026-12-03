@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { fermerBase, partsEnBase } from './aide-vote';
 
 /** Le site public : aucune entrée de navigation ne doit mener nulle part, et
  *  rien ne doit déborder à 360 px. */
@@ -29,6 +30,8 @@ async function liensInternes(page: Page): Promise<string[]> {
       .filter((h) => h.startsWith('/') && !h.startsWith('//')),
   );
 }
+
+test.afterAll(fermerBase);
 
 test.describe('navigation', () => {
   test('toutes les pages du site public répondent', async ({ request }) => {
@@ -72,17 +75,32 @@ test.describe('accueil', () => {
     await expect(page.getByRole('heading', { name: /ça a payé/i })).toBeVisible();
   });
 
-  test('montre la pondération réellement enregistrée', async ({ page }) => {
+  test('montre les deux parts réellement enregistrées', async ({ page }) => {
+    // Deux composantes, pas trois : le chiffre d'affaires ne pèse plus dans le
+    // classement. Le jeu de données pose 0,375 / 0,625, valeurs renormalisées
+    // par la migration 0009 depuis l'ancien réglage 0,300 / 0,500 / 0,200.
     await page.goto('/');
     const barre = page.getByRole('img', { name: /classement/i });
-    await expect(barre).toHaveAttribute('aria-label', /50 % jury, 30 % public, 20 % ventes/);
+    // Les parts **réellement enregistrées**, lues en base : un autre parcours
+    // peut les avoir changées, et les coder en dur ferait échouer ce test pour
+    // une raison qui n'a rien à voir avec ce qu'il vérifie.
+    const attendu = await partsEnBase();
+    const etiquette = (await barre.getAttribute('aria-label')) ?? '';
+    const [jury, publik] = [...etiquette.matchAll(/(\d+) %/g)].map((m) => Number(m[1]));
+    // Exactement 100 % à elles deux : on arrondit une part et on déduit
+    // l'autre, sinon 0,625 et 0,375 donneraient 63 % + 38 % = 101 %.
+    expect(jury + publik, etiquette).toBe(100);
+    expect(jury).toBe(attendu.jury);
+    expect(publik).toBe(attendu.public);
   });
 
-  test('la frise désigne la finale digitale comme étape en cours', async ({ page }) => {
-    await page.goto('/');
-    const frise = page.getByRole('list', { name: 'Étapes de la compétition' });
-    const finale = frise.getByRole('listitem').filter({ hasText: 'Finale digitale' });
-    await expect(finale).toContainText('En cours');
+  test('le programme de l’édition est du texte libre, repris de la base', async ({ page }) => {
+    // Les étapes ne sont plus un écran par étape : elles vivent dans la
+    // description de l'édition, saisie en back-office.
+    await page.goto('/edition/2026');
+    const programme = page.locator('#programme');
+    await expect(programme).toContainText('Finale digitale');
+    await expect(programme).toContainText('Cérémonie de récompense');
   });
 });
 
@@ -90,9 +108,14 @@ test.describe('pages légales', () => {
   test('le règlement reprend les règles enregistrées, pas un texte figé', async ({ page }) => {
     await page.goto('/reglement-des-votes');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Règlement des votes');
-    await expect(page.getByText(/1 vote par numéro, par catégorie/)).toBeVisible();
-    await expect(page.getByText(/Côte d’Ivoire/).first()).toBeVisible();
-    await expect(page.getByText(/30 % du classement/)).toBeVisible();
+    // La règle publiée doit être celle qu'applique le site : une voix par
+    // appareil, et les parts réellement enregistrées.
+    await expect(page.getByText(/Une voix par appareil, par catégorie et par jour/)).toBeVisible();
+    await expect(page.getByText(/voix par jour et par connexion internet/)).toBeVisible();
+    await expect(page.getByText(/% du classement de chaque/)).toBeVisible();
+    // Et plus un mot de numéro de téléphone ni de code reçu.
+    await expect(page.getByText(/code à six chiffres/i)).toHaveCount(0);
+    await expect(page.getByText(/aucune inscription/i).first()).toBeVisible();
   });
 
   test('chaque page légale porte un sommaire ancré', async ({ page }) => {
@@ -124,7 +147,7 @@ test.describe('palmarès', () => {
 test.describe('bandeau des pages secondaires', () => {
   const AVEC_BANDEAU = [
     { chemin: '/le-concept', titre: 'Une compétition commerciale.', fil: 'Le concept' },
-    { chemin: '/edition/2026', titre: 'Région à l’honneur', fil: 'Édition 2026' },
+    { chemin: '/edition/2026', titre: 'Édition 2026', fil: 'Édition 2026' },
     { chemin: '/palmares', titre: 'Elles ont gagné', fil: 'Palmarès' },
     { chemin: '/archives', titre: 'Toutes les éditions', fil: 'Archives' },
     { chemin: '/contact', titre: 'Écris-nous.', fil: 'Contact' },

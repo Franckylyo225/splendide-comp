@@ -4,6 +4,7 @@ import {
   fermerBase,
   ipUnique,
   messageDeLAdresse,
+  partsEnBase,
   ouvrirVotes,
   attendreVote,
 } from './aide-vote';
@@ -248,6 +249,7 @@ test('ajouter, modifier puis retirer une finaliste', async ({ page }) => {
 });
 
 test('les deux parts du classement doivent faire 100 %', async ({ page }) => {
+  const avant = await partsEnBase();
   await connecterAdmin(page);
   await page.goto('/admin/competition/2026/resultats');
 
@@ -256,10 +258,12 @@ test('les deux parts du classement doivent faire 100 %', async ({ page }) => {
   await page.getByRole('button', { name: /enregistrer les parts/i }).click();
   await expect(page.getByRole('alert')).toContainText('90 % ensemble');
 
-  await page.getByLabel('Part du public').fill('50');
-  await page.getByLabel('Part du jury').fill('50');
+  // Et on remet les parts comme on les a trouvées : le site public les
+  // publie, et un autre parcours vérifie qu'il publie les bonnes.
+  await page.getByLabel('Part du public').fill(String(avant.public));
+  await page.getByLabel('Part du jury').fill(String(avant.jury));
   await page.getByRole('button', { name: /enregistrer les parts/i }).click();
-  await expect(page.getByRole('status')).toContainText('Part du public : 50 %');
+  await expect(page.getByRole('status')).toContainText(`Part du public : ${avant.public} %`);
 });
 
 test('la note du jury se saisit, et le classement suit aussitôt', async ({ page }) => {

@@ -167,10 +167,10 @@ async function lire() {
       /** Zones et étapes, en texte libre : il n'y a plus d'écran par étape. */
       description: e.description,
       statut,
-      parts: {
-        jury: Math.round(Number(e.partJury) * 100),
-        public: Math.round(Number(e.partPublic) * 100),
-      },
+      // On arrondit **une** part et on déduit l'autre : arrondir les deux
+      // séparément donne 63 % + 38 % = 101 %, ce qui est faux à l'écran et
+      // fausse la largeur des segments de la barre.
+      parts: partsEnPourcents(Number(e.partPublic)),
       ouverture: e.ouvertureVotes?.toISOString() ?? null,
       fermeture: e.fermetureVotes?.toISOString() ?? null,
     },
@@ -183,6 +183,12 @@ async function lire() {
     partenaires: lesPartenaires,
     laureates,
   };
+}
+
+/** Les deux parts en pourcentages entiers dont la somme fait exactement 100. */
+export function partsEnPourcents(partPublic: number): { public: number; jury: number } {
+  const pourcentPublic = Math.round(partPublic * 100);
+  return { public: pourcentPublic, jury: 100 - pourcentPublic };
 }
 
 export type DonneesAccueil = NonNullable<Awaited<ReturnType<typeof lire>>>;

@@ -2,6 +2,7 @@ import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { unstable_cache } from 'next/cache';
 import { env } from '@/lib/env';
 import { db } from '@/db/client';
+import { statutEdition } from '@/modules/edition/statut';
 import {
   candidates,
   categories,
@@ -101,7 +102,8 @@ async function lire(annee: number) {
     edition: {
       annee: edition.annee,
       libelle: edition.libelle,
-      phase: edition.phaseCourante,
+      /** Déduit des dates, pas stocké : voir `modules/edition/statut.ts`. */
+      statut: statutEdition(edition, new Date()),
       dateCeremonie: edition.dateCeremonie,
       resultatsPublies: edition.resultatsPubliesLe !== null,
     },
@@ -122,8 +124,7 @@ export const editionsPubliees = unstable_cache(
       .select({
         annee: editions.annee,
         libelle: editions.libelle,
-        regionHonneur: editions.regionHonneur,
-        phase: editions.phaseCourante,
+        description: editions.description,
         resultatsPublies: editions.resultatsPubliesLe,
       })
       .from(editions)

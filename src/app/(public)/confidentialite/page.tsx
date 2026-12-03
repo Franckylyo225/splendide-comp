@@ -38,20 +38,26 @@ const SECTIONS: SectionLegale[] = [
     contenu: (
       <>
         <p>
-          <strong>Ce que nous conservons :</strong> votre numéro de téléphone sous forme hachée,
-          jamais en clair, ses quatre derniers chiffres pour le support, l’indicatif du pays, la
-          date et l’heure du vote, une adresse IP tronquée et une empreinte technique de navigateur.
+          <strong>Ce que nous ne demandons pas :</strong> ni numéro de téléphone, ni adresse
+          e-mail, ni nom. Voter ne demande aucune inscription.
         </p>
         <p>
-          <strong>Pourquoi :</strong> garantir qu’un numéro ne vote qu’une fois par catégorie et par
-          jour, et détecter les tentatives de fraude.
+          <strong>Ce que nous conservons :</strong> un identifiant d’appareil que notre serveur
+          dépose sur votre navigateur au premier passage, la date et l’heure du vote, une adresse
+          de connexion <strong>tronquée</strong> — les derniers chiffres sont retirés, de sorte
+          qu’elle ne désigne pas un abonné — une empreinte technique de navigateur, et la page d’où
+          vient le vote.
+        </p>
+        <p>
+          <strong>Pourquoi :</strong> garantir qu’un appareil ne vote qu’une fois par catégorie et
+          par jour, tenir le plafond par connexion, et détecter les tentatives de fraude.
         </p>
         <p>
           <strong>Combien de temps :</strong> six mois après la proclamation des résultats, puis
           suppression. Seuls les totaux anonymes sont conservés au-delà.
         </p>
         <p>
-          <strong>Jamais :</strong> votre numéro n’est publié, ni cédé, ni utilisé pour vous
+          <strong>Jamais :</strong> rien de tout cela n’est publié, cédé, ni utilisé pour vous
           envoyer de la publicité.
         </p>
       </>
@@ -97,8 +103,9 @@ const SECTIONS: SectionLegale[] = [
     contenu: (
       <p>
         Vous pouvez demander l’accès à vos données, leur rectification ou leur suppression en nous
-        écrivant sur WhatsApp au {CONTACT.whatsapp}. Pour un vote, précisez les quatre derniers
-        chiffres de votre numéro : c’est la seule information en clair dont nous disposons.
+        écrivant sur WhatsApp au {CONTACT.whatsapp}. Pour un vote, nous ne disposons d’aucune
+        information qui vous identifie : effacer les données de votre navigateur suffit à effacer
+        l’identifiant d’appareil, et nous ne pourrons plus relier aucune voix à vous.
       </p>
     ),
   },

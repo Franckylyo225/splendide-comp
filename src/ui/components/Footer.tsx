@@ -172,11 +172,11 @@ export function Footer({ partenairesInstitutionnels = [], annee }: Props) {
           </ul>
         </div>
 
-        <div className="mt-s-8 flex flex-col gap-s-3 text-petit text-gris-500 md:flex-row md:items-center md:justify-between">
+        {/* L'espace jury a disparu : les jurés transmettent leurs notes à
+            l'équipe, qui les saisit. Un lien vers une page 404 dans le pied de
+            page de toutes les pages du site est pire qu'un lien absent. */}
+        <div className="mt-s-8 text-petit text-gris-500">
           <p>© {anneeAffichee} Splendide Compétition · Gouli &amp; Co</p>
-          <Link href="/jury" className="hover:text-gris-300">
-            Espace jury
-          </Link>
         </div>
       </div>
     </footer>

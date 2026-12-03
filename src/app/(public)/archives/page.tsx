@@ -11,14 +11,6 @@ export const metadata: Metadata = {
   description: 'Toutes les éditions de Splendide Compétition, année par année.',
 };
 
-const ETAT: Record<string, string> = {
-  competition_en_cours: 'En cours',
-  votes_ouverts: 'Votes ouverts',
-  votes_clos: 'Votes clos',
-  resultats: 'Terminée',
-  archivee: 'Terminée',
-};
-
 export default async function PageArchives() {
   const editions = await editionsPubliees();
 
@@ -40,12 +32,17 @@ export default async function PageArchives() {
       <ul className="grid gap-s-6 md:grid-cols-3">
         {editions.map((e) => (
           <li key={e.annee} className="rounded-bloc border-2 border-gris-200 p-s-6">
+            {/* Une édition dont les résultats sont proclamés est terminée ;
+                les autres sont en cours. Les dates diraient davantage, mais
+                une archive n'a pas besoin de ce détail. */}
             <p className="surtitre text-rose-600">
-              {e.resultatsPublies ? 'Terminée' : (ETAT[e.phase] ?? '')}
+              {e.resultatsPublies ? 'Terminée' : 'En cours'}
             </p>
             <h2 className="mt-s-2 font-display text-display-s">{e.libelle}</h2>
-            {e.regionHonneur && (
-              <p className="mt-s-2 text-gris-600">Région à l’honneur : {e.regionHonneur}</p>
+            {e.description && (
+              <p className="mt-s-2 line-clamp-3 whitespace-pre-line text-gris-600">
+                {e.description}
+              </p>
             )}
             <div className="mt-s-5 flex flex-wrap gap-s-4">
               <Link

@@ -45,20 +45,24 @@ const MOTIFS = [
  *  concrets que l'équipe recevra par WhatsApp pendant la finale. */
 const FAQ_SUPPORT = [
   {
-    q: 'Je n’ai pas reçu le code',
-    r: 'Attends 30 secondes, puis appuie sur « Recevoir par SMS ». Vérifie aussi que ton numéro est bien écrit : il compte 10 chiffres et commence par 01, 05 ou 07.',
-  },
-  {
-    q: 'Mon numéro n’est pas ivoirien',
-    r: 'Les votes sont ouverts à la Côte d’Ivoire et à une liste de pays de la diaspora, publiée dans le règlement. Si ton pays n’y est pas, tu ne peux pas voter cette année.',
+    q: 'Faut-il s’inscrire pour voter ?',
+    r: 'Non. Ouvre la fiche d’une finaliste et appuie sur Voter : c’est tout. Aucun numéro de téléphone, aucune adresse e-mail, aucun compte.',
   },
   {
     q: 'Le bouton dit « déjà voté »',
-    r: 'Tu as déjà voté aujourd’hui dans cette catégorie. Tu peux voter dans l’autre catégorie tout de suite, et de nouveau demain à partir de 00 h 00.',
+    r: 'Tu as déjà voté aujourd’hui dans cette catégorie. Tu peux voter dans l’autre catégorie tout de suite, et de nouveau demain à partir de 00 h 00, heure d’Abidjan.',
   },
   {
     q: 'Mon vote a-t-il bien été compté ?',
-    r: 'Si tu as vu l’écran « Merci ! », ton vote est enregistré. En cas de doute, réessaie : un même numéro ne peut pas voter deux fois le même jour dans la même catégorie.',
+    r: 'Si tu as vu « Ton vote est enregistré », il est compté. En cas de doute, réessaie : un même appareil ne peut pas voter deux fois le même jour dans la même catégorie, donc tu ne risques pas de voter en double.',
+  },
+  {
+    q: 'Je suis à l’étranger, puis-je voter ?',
+    r: 'Oui. Le vote est ouvert à tous, où que tu sois.',
+  },
+  {
+    q: 'Rien ne se passe quand j’appuie sur Voter',
+    r: 'Vérifie ta connexion et réessaie. Le vote fonctionne même sans JavaScript : si l’écran reste bloqué, recharge la page et appuie de nouveau.',
   },
 ];
 

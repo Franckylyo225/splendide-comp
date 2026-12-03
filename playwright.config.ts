@@ -20,6 +20,12 @@ export default defineConfig({
   // qui, isolé, passe en une seconde. Ce n'est pas de la lenteur applicative :
   // en production les pages sont déjà construites.
   timeout: 60_000,
+  // Et le budget d'une assertion. Cinq secondes — le défaut — suffisent sur un
+  // site déjà construit ; ici une soumission de formulaire déclenche un POST,
+  // une redirection et la **compilation** de l'écran d'arrivée. Sous charge, la
+  // page arrive juste après l'expiration, et le test échoue en affirmant que
+  // rien ne s'est passé alors que tout s'est passé une seconde trop tard.
+  expect: { timeout: 15_000 },
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',

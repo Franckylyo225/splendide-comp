@@ -10,7 +10,8 @@ test.describe('en-tête', () => {
   test('nomme l’édition courante dans la navigation', async ({ page, isMobile }) => {
     await page.goto('/');
     if (isMobile) await page.getByRole('group').getByLabel('Ouvrir le menu').click();
-    await expect(page.getByRole('link', { name: 'L’édition 2026' })).toBeVisible();
+    // « Édition {année} » n'apparaît que si une édition active est publiée.
+    await expect(page.getByRole('link', { name: 'Édition 2026' }).first()).toBeVisible();
   });
 });
 
@@ -30,14 +31,18 @@ test.describe('menu mobile', () => {
     await expect(menu).toBeHidden();
     await page.getByLabel('Ouvrir le menu').click();
     await expect(menu).toBeVisible();
-    await expect(menu.getByRole('link', { name: 'Candidater' })).toBeVisible();
+    // Le menu mène aux pages secondaires et au WhatsApp de l'équipe : les
+    // candidates sont ajoutées par l'équipe, il n'y a plus d'inscription
+    // publique à proposer ici.
+    await expect(menu.getByRole('link', { name: 'Archives' })).toBeVisible();
+    await expect(menu.getByRole('link', { name: /\+225/ })).toBeVisible();
 
     await contexte.close();
   });
 });
 
 test.describe('pied de page', () => {
-  test('porte les coordonnées, les pages légales et l’accès jury', async ({ page }) => {
+  test('porte les coordonnées et les pages légales', async ({ page }) => {
     await page.goto('/');
     const pied = page.getByRole('contentinfo');
 
@@ -56,7 +61,9 @@ test.describe('pied de page', () => {
       await expect(pied.getByRole('link', { name: libelle })).toBeVisible();
     }
 
-    await expect(pied.getByRole('link', { name: 'Espace jury' })).toBeVisible();
+    // Plus d'espace jury : le lien pointerait sur une 404, dans le pied de
+    // page de tout le site.
+    await expect(pied.getByRole('link', { name: 'Espace jury' })).toHaveCount(0);
   });
 
   test('n’affiche que les partenaires institutionnels de l’édition', async ({ page }) => {

@@ -168,3 +168,15 @@ export function messageDeLAdresse(url: string): string {
   const parametres = new URL(url).searchParams;
   return parametres.get('ok') ?? parametres.get('e') ?? '';
 }
+
+/** Les deux parts du classement, en pourcentages entiers, telles qu'elles sont
+ *  **réellement enregistrées**. Un test qui vérifie que le site publie les
+ *  bonnes parts doit les lire ici, pas les coder en dur : le jeu de données
+ *  peut changer, et un autre parcours peut les avoir modifiées. */
+export async function partsEnBase(annee = 2026) {
+  const [l] = await base()`select part_public, part_jury from editions where annee = ${annee}`;
+  // Arrondir une part et déduire l'autre, comme le fait le site : arrondir les
+  // deux séparément donnerait 101 %.
+  const pourcentPublic = Math.round(Number(l.part_public) * 100);
+  return { public: pourcentPublic, jury: 100 - pourcentPublic };
+}

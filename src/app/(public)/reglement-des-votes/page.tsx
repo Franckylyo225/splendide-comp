@@ -2,10 +2,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { desc, eq } from 'drizzle-orm';
 import { db } from '@/db/client';
-import { editions, prix, reglesDeVote } from '@/db/schema';
+import { editions, prix } from '@/db/schema';
 import { CONTACT } from '@/lib/contact';
 import { dateHeure, dateLongue } from '@/lib/format/date';
-import { INDICATIFS_DEFAUT } from '@/lib/format/telephone';
+import { partsEnPourcents } from '@/modules/edition/accueil';
+import { statutEdition } from '@/modules/edition/statut';
 import { PageLegale, type SectionLegale } from '@/ui/components/PageLegale';
 
 export const revalidate = 60;
@@ -16,54 +17,42 @@ export const metadata: Metadata = {
     'Règlement du vote du public de la finale digitale de Splendide Compétition : gratuité, période, limites, fraude, données et résultats.',
 };
 
-const PAYS: Record<string, string> = {
-  '225': 'Côte d’Ivoire',
-  '33': 'France',
-  '1': 'États-Unis et Canada',
-  '39': 'Italie',
-  '34': 'Espagne',
-  '32': 'Belgique',
-  '49': 'Allemagne',
-  '44': 'Royaume-Uni',
-  '212': 'Maroc',
-  '226': 'Burkina Faso',
-  '223': 'Mali',
-  '221': 'Sénégal',
-  '233': 'Ghana',
-};
-
 /** Le règlement n'est pas un texte figé dans le code : il est composé à partir
- *  des règles réellement appliquées par le site (`regles_de_vote`). Changer une
- *  limite en back-office change le règlement publié — c'est la seule façon de
- *  garantir qu'ils ne divergent jamais. */
+ *  des règles réellement appliquées par le site — la fenêtre de vote, les deux
+ *  parts du classement, le plafond par adresse IP. Changer un réglage en
+ *  back-office change le règlement publié. C'est la seule façon de garantir
+ *  qu'ils ne divergent jamais.
+ *
+ *  La version précédente de cette page décrivait un vote vérifié par un code
+ *  reçu sur WhatsApp. Ce n'est plus la règle : le vote se fait en un clic, et
+ *  son unicité tient à l'appareil. Publier l'ancien texte aurait été publier
+ *  une règle fausse. */
 export default async function PageReglement() {
-  const [ligne] = await db
-    .select({ edition: editions, regles: reglesDeVote })
+  const [e] = await db
+    .select()
     .from(editions)
-    .leftJoin(reglesDeVote, eq(reglesDeVote.editionId, editions.id))
     .where(eq(editions.estPubliee, true))
     .orderBy(desc(editions.annee))
     .limit(1);
 
-  const e = ligne?.edition;
-  const r = ligne?.regles;
-  const lesPrix = e
-    ? await db.select().from(prix).where(eq(prix.editionId, e.id))
-    : [];
+  const lesPrix = e ? await db.select().from(prix).where(eq(prix.editionId, e.id)) : [];
   const prixPublic = lesPrix.find((p) => p.modeAttribution === 'vote_public_seul');
 
-  const indicatifs = r?.indicatifsAutorises ?? INDICATIFS_DEFAUT;
-  const poidsPublic = e ? Math.round(Number(e.poidsPublic) * 100) : null;
+  // Arrondir les deux parts séparément donnerait 101 % : on en arrondit une et
+  // on déduit l'autre.
+  const parts = e ? partsEnPourcents(Number(e.partPublic)) : null;
+  const partPublic = parts?.public ?? null;
+  const partJury = parts?.jury ?? null;
+  const statut = e ? statutEdition(e, new Date()) : null;
 
-  // Entre deux éditions, le règlement reste consultable mais il ne doit pas
+  // Entre deux éditions, le règlement reste consultable — mais il ne doit pas
   // laisser croire qu'un vote est ouvert.
-  const votesPasses = Boolean(
-    e && e.phaseCourante !== 'votes_ouverts' && r?.fermeture && r.fermeture < new Date(),
-  );
+  const votesPasses = statut === 'votes_clos' || statut === 'resultats_publies';
+  const votesAVenir = statut === 'votes_a_venir' || statut === 'brouillon';
 
   const periode =
-    r?.ouverture && r?.fermeture
-      ? `du ${dateHeure(r.ouverture)} au ${dateHeure(r.fermeture)}, heure d’Abidjan`
+    e?.ouvertureVotes && e?.fermetureVotes
+      ? `du ${dateHeure(e.ouvertureVotes)} au ${dateHeure(e.fermetureVotes)}, heure d’Abidjan`
       : 'dates à confirmer';
 
   const sections: SectionLegale[] = [
@@ -82,9 +71,9 @@ export default async function PageReglement() {
       titre: 'Gratuité',
       contenu: (
         <p>
-          Le vote est gratuit. Seul le coût éventuel de la connexion internet reste à la charge du
-          votant. Aucun SMS surtaxé n’est utilisé, et aucun paiement n’est jamais demandé pour
-          voter.
+          Le vote est gratuit et ne demande aucune inscription. Seul le coût éventuel de la
+          connexion internet reste à la charge du votant. Aucun SMS surtaxé n’est utilisé, et aucun
+          paiement n’est jamais demandé pour voter.
         </p>
       ),
     },
@@ -93,12 +82,16 @@ export default async function PageReglement() {
       titre: 'Période',
       contenu: votesPasses ? (
         <>
-          <p>Les votes de l’édition {e?.annee} étaient ouverts {periode}.</p>
+          <p>
+            Les votes de l’édition {e?.annee} étaient ouverts {periode}.
+          </p>
           <p>
             Ils sont clos. Ce règlement est celui de la dernière édition : il sera mis à jour dès
             que la prochaine finale digitale sera programmée.
           </p>
         </>
+      ) : votesAVenir ? (
+        <p>Les votes ouvriront {periode}.</p>
       ) : (
         <p>Les votes sont ouverts {periode}.</p>
       ),
@@ -107,19 +100,10 @@ export default async function PageReglement() {
       id: 'qui',
       titre: 'Qui peut voter',
       contenu: (
-        <>
-          <p>
-            Toute personne disposant d’un numéro de téléphone mobile joignable dans l’un des pays
-            suivants :
-          </p>
-          <ul className="list-disc space-y-s-1 pl-s-6">
-            {indicatifs.map((i) => (
-              <li key={i}>
-                {PAYS[i] ?? `Indicatif +${i}`} <span className="text-gris-600">(+{i})</span>
-              </li>
-            ))}
-          </ul>
-        </>
+        <p>
+          Toute personne, où qu’elle se trouve. Il n’y a ni inscription, ni compte, ni numéro de
+          téléphone à fournir : il suffit d’ouvrir la fiche d’une finaliste.
+        </p>
       ),
     },
     {
@@ -127,11 +111,9 @@ export default async function PageReglement() {
       titre: 'Comment voter',
       contenu: (
         <p>
-          Depuis la fiche d’une finaliste, en saisissant son numéro de téléphone puis le code à six
-          chiffres reçu sur {r?.canalOtpPrimaire === 'sms' ? 'SMS' : 'WhatsApp'}
-          {r?.canalOtpRepli ? `, ou par ${r.canalOtpRepli === 'sms' ? 'SMS' : 'WhatsApp'} en cas de non-réception` : ''}.
-          Le code est valable {Math.round((r?.validiteCodeSecondes ?? 300) / 60)} minutes et accepte{' '}
-          {r?.tentativesCodeMax ?? 3} tentatives.
+          Depuis la fiche d’une finaliste, en appuyant sur le bouton Voter. Un seul appui suffit.
+          Le vote fonctionne aussi sans JavaScript, pour les téléphones et les connexions les plus
+          modestes.
         </p>
       ),
     },
@@ -139,53 +121,83 @@ export default async function PageReglement() {
       id: 'limite',
       titre: 'Limite de votes',
       contenu: (
-        <p>
-          {r?.votesParPeriode ?? 1} vote par numéro
-          {r?.portee === 'par_categorie' ? ', par catégorie' : ''}, et par jour calendaire, à l’heure
-          d’Abidjan. Un numéro vérifié reste reconnu pendant{' '}
-          {r?.dureeSessionJours ?? 30} jours : il n’est pas nécessaire de recevoir un nouveau code à
-          chaque vote.
-        </p>
+        <>
+          <p>
+            <strong>Une voix par appareil, par catégorie et par jour calendaire</strong>, à l’heure
+            d’Abidjan. Il est donc possible de voter chaque jour, et dans chaque catégorie.
+          </p>
+          <p>
+            L’appareil est reconnu par un identifiant que notre serveur dépose sur le navigateur au
+            premier passage. Cet identifiant ne contient aucune donnée personnelle et ne sert qu’à
+            cette limite.
+          </p>
+          <p>
+            Un plafond de {e?.plafondVotesParIpJour ?? 40} voix par jour et par connexion internet
+            s’applique également, afin qu’un même réseau ne puisse pas peser indûment sur le
+            résultat. Ce plafond est volontairement large : plusieurs personnes partagent souvent la
+            même connexion.
+          </p>
+        </>
       ),
     },
     {
       id: 'ce-que-le-vote-decide',
       titre: 'Ce que le vote décide',
       contenu: (
-        <p>
-          Le vote du public compte pour {poidsPublic ?? '[à confirmer]'} % du classement de chaque
-          catégorie.
-          {prixPublic
-            ? ` Le prix « ${prixPublic.nom} » est attribué à 100 % par le vote du public, toutes catégories confondues.`
-            : ''}
-        </p>
+        <>
+          <p>
+            Le vote du public compte pour {partPublic ?? '[à confirmer]'} % du classement de chaque
+            catégorie ; la note du jury pour {partJury ?? '[à confirmer]'} %.
+          </p>
+          <p>
+            Dans chaque catégorie, le vote du public est ramené sur 20 par rapport à la finaliste la
+            plus votée : celle qui reçoit le plus de voix obtient le maximum, les autres en
+            proportion de leurs voix.
+            {prixPublic
+              ? ` Le prix « ${prixPublic.nom} » est, lui, attribué à 100 % par le vote du public, toutes catégories confondues.`
+              : ''}
+          </p>
+        </>
       ),
     },
     {
       id: 'fraude',
       titre: 'Fraude',
       contenu: (
-        <p>
-          Tout vote obtenu par un numéro virtuel, un automate, un contournement des limites ou une
-          incitation rémunérée peut être invalidé. L’organisateur peut invalider des votes jusqu’à
-          la proclamation ; chaque invalidation est motivée et consignée dans un journal d’audit
-          infalsifiable.
-        </p>
+        <>
+          <p>
+            Tout vote obtenu par un automate, par un contournement des limites ou par une incitation
+            rémunérée peut être invalidé. L’organisateur peut invalider des votes jusqu’à la
+            proclamation ; chaque invalidation est motivée et consignée dans un journal d’audit
+            infalsifiable.
+          </p>
+          <p>
+            Un vote invalidé n’est jamais effacé : il reste enregistré, marqué comme invalide et
+            accompagné de son motif. C’est ce qui rend le résultat vérifiable.
+          </p>
+        </>
       ),
     },
     {
       id: 'donnees',
       titre: 'Données personnelles',
       contenu: (
-        <p>
-          Le numéro de téléphone est utilisé uniquement pour vérifier l’unicité du vote. Il est
-          conservé sous forme hachée, jamais en clair, et n’est ni publié, ni cédé, ni utilisé à des
-          fins commerciales.{' '}
-          <Link href="/confidentialite" className="font-bold text-rose-600 underline">
-            Voir la politique de confidentialité
-          </Link>
-          .
-        </p>
+        <>
+          <p>
+            Aucun numéro de téléphone, aucune adresse e-mail et aucun nom ne sont demandés pour
+            voter. Sont enregistrés avec chaque voix : l’identifiant d’appareil décrit plus haut,
+            l’adresse de connexion <strong>tronquée</strong> — les derniers chiffres sont retirés,
+            de sorte qu’elle ne désigne pas un abonné — et la page d’où vient le vote.
+          </p>
+          <p>
+            Ces éléments servent uniquement à faire respecter les limites et à repérer les
+            anomalies. Ils ne sont ni publiés, ni cédés, ni utilisés à des fins commerciales.{' '}
+            <Link href="/confidentialite" className="font-bold text-rose-600 underline">
+              Voir la politique de confidentialité
+            </Link>
+            .
+          </p>
+        </>
       ),
     },
     {
@@ -194,7 +206,8 @@ export default async function PageReglement() {
       contenu: (
         <p>
           Les compteurs sont gelés à la clôture, vérifiés, puis proclamés lors de la cérémonie. La
-          méthode de calcul est publiée avec les résultats.
+          méthode de calcul est publiée avec les résultats, et les scores proclamés ne sont jamais
+          recalculés.
         </p>
       ),
     },
@@ -211,12 +224,7 @@ export default async function PageReglement() {
     {
       id: 'acceptation',
       titre: 'Acceptation',
-      contenu: (
-        <p>
-          Voter vaut acceptation du présent règlement
-          {r?.reglementVersion ? `, version ${r.reglementVersion}` : ''}.
-        </p>
-      ),
+      contenu: <p>Voter vaut acceptation du présent règlement.</p>,
     },
   ];
 
@@ -224,8 +232,8 @@ export default async function PageReglement() {
     <PageLegale
       titre="Règlement des votes"
       chapo="Ce règlement décrit exactement les règles appliquées par le site. Il est composé à partir des paramètres de l’édition en cours : si une règle change, ce texte change avec elle."
-      version={r?.reglementVersion ?? null}
-      miseAJour={r?.ouverture ? dateLongue(r.ouverture, { annee: true }) : null}
+      version={null}
+      miseAJour={e?.ouvertureVotes ? dateLongue(e.ouvertureVotes, { annee: true }) : null}
       avertissement="Projet de règlement : il doit être relu et validé par un juriste avant l’ouverture des votes."
       sections={sections}
     />

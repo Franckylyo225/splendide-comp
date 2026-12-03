@@ -35,10 +35,7 @@ export default async function PageConditions() {
       contenu: (
         <ul className="list-disc space-y-s-2 pl-s-6">
           <li>Être une femme âgée de 20 à 40 ans.</li>
-          <li>
-            Résider dans l’une des zones de l’édition
-            {edition?.regionHonneur ? `, dont la région à l’honneur : ${edition.regionHonneur}` : ''}.
-          </li>
+          <li>Résider dans l’une des zones annoncées pour l’édition.</li>
           <li>Disposer d’une pièce d’identité valide.</li>
           <li>Avec ou sans diplôme : chaque profil a sa catégorie.</li>
         </ul>

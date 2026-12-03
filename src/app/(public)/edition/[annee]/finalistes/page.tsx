@@ -3,9 +3,10 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { eq } from 'drizzle-orm';
 import { db } from '@/db/client';
-import { editions, reglesDeVote } from '@/db/schema';
+import { editions } from '@/db/schema';
 import { dateHeure } from '@/lib/format/date';
 import { filtresEdition, finalistesPubliees } from '@/modules/candidates/requetes';
+import { statutEdition } from '@/modules/edition/statut';
 import { MESSAGES } from '@/modules/vote/messages';
 import { CandidateCard } from '@/ui/components/CandidateCard';
 import { Countdown } from '@/ui/components/Countdown';
@@ -30,22 +31,21 @@ export default async function PageFinalistes({
   searchParams,
 }: {
   params: Promise<{ annee: string }>;
-  searchParams: Promise<{ categorie?: string; zone?: string }>;
+  searchParams: Promise<{ categorie?: string }>;
 }) {
   const { annee } = await params;
-  const { categorie: categorieChoisie, zone: zoneChoisie } = await searchParams;
+  const { categorie: categorieChoisie } = await searchParams;
 
-  const [edition] = await db
-    .select({ edition: editions, regles: reglesDeVote })
+  const [e] = await db
+    .select()
     .from(editions)
-    .leftJoin(reglesDeVote, eq(reglesDeVote.editionId, editions.id))
     .where(eq(editions.annee, Number(annee)))
     .limit(1);
 
-  if (!edition || !edition.edition.estPubliee) notFound();
+  if (!e || !e.estPubliee) notFound();
 
-  const e = edition.edition;
-  const votesOuverts = e.phaseCourante === 'votes_ouverts';
+  // La fenêtre de vote vit sur l'édition, et le statut s'en déduit.
+  const votesOuverts = statutEdition(e, new Date()) === 'votes_ouverts';
   const [filtres, toutes] = await Promise.all([
     filtresEdition(e.id),
     finalistesPubliees(e.id),
@@ -81,19 +81,13 @@ export default async function PageFinalistes({
   const codeCategorie = categorieChoisie ?? filtres.categories[0]?.code;
   const categorie = filtres.categories.find((c) => c.code === codeCategorie) ?? filtres.categories[0];
 
-  const parCategorie = toutes.filter((f) => f.categorie.id === categorie?.id);
-  const affichees = zoneChoisie
-    ? parCategorie.filter((f) => f.zone?.nom === zoneChoisie)
-    : parCategorie;
+  // Les zones ont disparu du modèle : il ne reste qu'un filtre, la catégorie.
+  // C'est aussi celle qui compte — c'est dans sa catégorie qu'une finaliste
+  // est classée.
+  const affichees = toutes.filter((f) => f.categorie.id === categorie?.id);
 
   const lienCategorie = (code: string) =>
-    `/edition/${e.annee}/finalistes?categorie=${encodeURIComponent(code)}${
-      zoneChoisie ? `&zone=${encodeURIComponent(zoneChoisie)}` : ''
-    }`;
-  const lienZone = (nom: string) =>
-    `/edition/${e.annee}/finalistes?categorie=${encodeURIComponent(categorie?.code ?? '')}${
-      nom ? `&zone=${encodeURIComponent(nom)}` : ''
-    }`;
+    `/edition/${e.annee}/finalistes?categorie=${encodeURIComponent(code)}`;
 
   return (
     <div className="conteneur py-s-10">
@@ -113,18 +107,18 @@ export default async function PageFinalistes({
         <div>
           <h1 className="font-display text-display-l">Les {toutes.length} finalistes</h1>
           <p className="mesure mt-s-3 text-corps-l text-gris-600">
-            Choisis ta Splendide. Le vote est gratuit et vérifié par un code WhatsApp.
+            Choisis ta Splendide. Le vote est gratuit, en un clic, sans inscription.
           </p>
         </div>
 
-        {votesOuverts && edition.regles?.fermeture && (
+        {votesOuverts && e.fermetureVotes && (
           <div className="rounded-bloc bg-nuit-900 p-s-5">
             <p className="surtitre text-rose-300">Clôture dans</p>
             <div className="mt-s-3">
-              <Countdown echeance={edition.regles.fermeture.toISOString()} />
+              <Countdown echeance={e.fermetureVotes.toISOString()} />
             </div>
             <p className="mt-s-3 text-petit text-gris-500">
-              {dateHeure(edition.regles.fermeture)}, heure d’Abidjan
+              {dateHeure(e.fermetureVotes)}, heure d’Abidjan
             </p>
           </div>
         )}
@@ -142,16 +136,6 @@ export default async function PageFinalistes({
             compte: toutes.filter((f) => f.categorie.id === c.id).length,
           }))}
         />
-
-        <FiltreLiens
-          etiquette="Zone"
-          actif={zoneChoisie ?? ''}
-          lien={lienZone}
-          options={[
-            { valeur: '', libelle: 'Toutes' },
-            ...filtres.zones.map((z) => ({ valeur: z.nom, libelle: z.nom })),
-          ]}
-        />
       </div>
 
       <p className="mt-s-6 text-petit text-gris-600">
@@ -161,12 +145,12 @@ export default async function PageFinalistes({
 
       {affichees.length === 0 ? (
         <div className="mt-s-8 rounded-bloc border-2 border-gris-200 p-s-10 text-center">
-          <p className="text-corps-l">Aucune finaliste dans cette zone.</p>
+          <p className="text-corps-l">Aucune finaliste dans cette catégorie.</p>
           <Link
-            href={lienZone('')}
+            href={`/edition/${e.annee}/finalistes`}
             className="mt-s-4 inline-flex min-h-cible-candidate items-center rounded-pilule border-2 border-noir px-s-6 font-bold"
           >
-            Réinitialiser
+            Voir toutes les catégories
           </Link>
         </div>
       ) : (
