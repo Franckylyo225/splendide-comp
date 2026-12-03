@@ -1,8 +1,7 @@
 import { redirect } from 'next/navigation';
-import { aLeDroit, sessionAdmin } from '@/modules/admin/auth';
+import { sessionAdmin } from '@/modules/admin/auth';
 import {
   changerAcces,
-  changerRole,
   creerCompte,
   modifierCompte,
   reinitialiserMotDePasse,
@@ -12,14 +11,14 @@ import {
 
 const RETOUR = '/admin/parametres?onglet=utilisateurs';
 
-/** Les comptes des autres. Réservé au super-admin : c'est le droit qui donne
- *  tous les autres. */
+/** Les comptes des autres.
+ *
+ *  Il n'y a plus de rôle à attribuer ni à changer : tout compte est
+ *  administrateur. Ce qui se règle ici, c'est l'identité, l'accès (coupé ou
+ *  rétabli, immédiatement), le mot de passe et la suppression. */
 export async function POST(requete: Request) {
   const session = await sessionAdmin();
   if (!session) redirect('/admin/connexion');
-  if (!aLeDroit(session.role, 'gererUtilisateurs')) {
-    redirect(`${RETOUR}&e=${encodeURIComponent('Seul le super-admin gère les comptes.')}`);
-  }
 
   const f = await requete.formData();
   const champ = (nom: string) => String(f.get(nom) ?? '');
@@ -33,21 +32,16 @@ export async function POST(requete: Request) {
         {
           nom: champ('nom'),
           email: champ('email'),
-          role: champ('role'),
           motDePasse: champ('motDePasse'),
         },
         session.utilisateurId,
       );
       break;
 
-    case 'role':
-      retour = await changerRole(id, champ('role'), session.utilisateurId);
-      break;
-
     case 'modifier':
       retour = await modifierCompte(
         id,
-        { nom: champ('nom'), email: champ('email'), role: champ('role') },
+        { nom: champ('nom'), email: champ('email') },
         session.utilisateurId,
       );
       break;

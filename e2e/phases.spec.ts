@@ -1,67 +1,65 @@
-import { expect, test, type Page } from '@playwright/test';
-import { changerPhase, fermerBase } from './aide-vote';
+import { expect, test } from '@playwright/test';
+import { fermerBase, fermerVotes, ouvrirVotes, rechauffer, votesAVenir } from './aide-vote';
 
-/** L'accueil change de visage selon la phase de l'édition, et ce changement se
- *  fait en base, sans déploiement (brief §4). Ces parcours écrivent dans la
- *  base : ils sont joués une seule fois, sur mobile. */
+/** L'accueil change de visage selon le **statut déduit** de l'édition.
+ *
+ *  Il n'y a plus de phase à poser : on déplace les dates de vote, et le site
+ *  suit. C'est tout l'intérêt de la refonte — les deux premières bascules se
+ *  font seules, le jour venu, sans que personne clique.
+ *
+ *  Ces parcours écrivent en base : ils sont joués une seule fois, sur mobile. */
 
 test.describe.configure({ mode: 'serial' });
 
-/** Les lectures sont mises en cache (CACHE_TTL=1 s en recette) et servies
- *  pendant leur régénération : une première requête déclenche le rafraîchissement,
- *  la suivante sert le contenu à jour. */
-async function appliquerPhase(page: Page, phase: string) {
-  await changerPhase(2026, phase);
-  // Trois temps : laisser l'entrée de cache expirer, déclencher sa
-  // régénération par une requête jetable, puis laisser celle-ci aboutir.
-  await page.waitForTimeout(1200);
-  await page.request.get('/');
-  await page.waitForTimeout(600);
-}
-
 test.afterAll(async () => {
-  await changerPhase(2026, 'votes_ouverts');
+  await ouvrirVotes();
+  await rechauffer('/');
   await fermerBase();
 });
 
-test("compétition en cours : le bandeau suit le terrain", async ({ page }) => {
-  await appliquerPhase(page, 'competition_en_cours');
+test('votes ouverts : le bandeau appelle à voter', async ({ page }) => {
+  await ouvrirVotes();
+  await rechauffer('/');
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Elles vendent');
-  await expect(page.getByRole('heading', { name: 'Choisis ta Splendide' })).toBeVisible();
+
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Quelle vendeuse');
+  await expect(page.getByRole('link', { name: /voter/i }).first()).toBeVisible();
 });
 
-test("votes clos : plus de compte à rebours, plus de bouton Voter", async ({ page }) => {
-  await appliquerPhase(page, 'votes_clos');
+test('votes à venir : plus de bouton Voter, mais les finalistes restent visibles', async ({
+  page,
+}) => {
+  await votesAVenir();
+  await rechauffer('/vote/candidate-01');
+
+  await page.goto('/vote/candidate-01');
+  await expect(page.getByRole('button', { name: /^voter pour/i })).toHaveCount(0);
+  // La fiche existe toujours : on prépare son choix.
+  await expect(page.getByRole('heading', { level: 1, name: /Candidate 01/ })).toBeVisible();
+});
+
+test('votes fermés : plus de compte à rebours, plus de vote possible', async ({ page }) => {
+  await fermerVotes();
+  await rechauffer('/');
   await page.goto('/');
 
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Merci pour');
   await expect(page.getByRole('timer')).toHaveCount(0);
 
-  // Les cartes passent en « Voir la fiche ».
-  await page.goto('/edition/2026/finalistes');
-  await expect(page.getByRole('link', { name: /voir la fiche/i }).first()).toBeVisible();
-  await expect(page.getByRole('link', { name: /^voter$/i })).toHaveCount(0);
-});
-
-test("résultats : l'accueil montre le palmarès, pas de vote ni de compte à rebours", async ({ page }) => {
-  await appliquerPhase(page, 'resultats');
-  await page.goto('/');
-
-  await expect(
-    page.getByRole('heading', { level: 2, name: 'Les lauréates', exact: true }),
-  ).toBeVisible();
-  await expect(page.getByText('Christianne Adjei').first()).toBeVisible();
-  await expect(page.getByRole('link', { name: /^voter$/i })).toHaveCount(0);
-  await expect(page.getByRole('timer')).toHaveCount(0);
-});
-
-test("la fiche candidate suit la phase elle aussi", async ({ page }) => {
-  await appliquerPhase(page, 'votes_clos');
   await page.goto('/vote/candidate-01');
   await expect(page.getByRole('button', { name: /votes clos|résultats le/i })).toBeDisabled();
+});
 
-  await appliquerPhase(page, 'votes_ouverts');
+test('la bascule se fait seule : aucune écriture entre les deux états', async ({ page }) => {
+  // Fenêtre à venir, puis fenêtre ouverte : la seule chose qui change est
+  // l'heure qu'il est, pas une colonne de statut.
+  await votesAVenir();
+  await rechauffer('/vote/candidate-01');
+  await page.goto('/vote/candidate-01');
+  await expect(page.getByRole('button', { name: /^voter pour/i })).toHaveCount(0);
+
+  await ouvrirVotes();
+  await rechauffer('/vote/candidate-01');
   await page.goto('/vote/candidate-01');
   await expect(page.getByRole('button', { name: /^voter pour/i }).first()).toBeEnabled();
 });

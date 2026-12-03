@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import * as OTPAuth from 'otpauth';
 import {
-  ROLES_AVEC_DEUX_FACTEURS,
-  aLeDroit,
   codeTotpCorrect,
+  deuxFacteursManquant,
+  exigeDeuxFacteurs,
   genererSecretTotp,
   hacherMotDePasse,
   motDePasseCorrect,
@@ -48,26 +48,25 @@ describe('second facteur', () => {
   });
 });
 
-describe('droits', () => {
-  it('seul le super-admin configure une édition et publie les résultats', () => {
-    expect(aLeDroit('super_admin', 'configurerEdition')).toBe(true);
-    expect(aLeDroit('editeur', 'configurerEdition')).toBe(false);
-    expect(aLeDroit('moderateur', 'publierResultats')).toBe(false);
+describe('second facteur attendu de tous les comptes', () => {
+  it('le réclame dès qu’un compte ne l’a pas', () => {
+    // Il n'y a plus de rôle « sans pouvoir » : tout compte peut ouvrir, fermer
+    // et invalider des votes, donc tout compte doit porter un second facteur.
+    expect(deuxFacteursManquant({ deuxFacteursActif: false })).toBe(true);
+    expect(deuxFacteursManquant({ deuxFacteursActif: true })).toBe(false);
   });
 
-  it('le modérateur invalide des votes, l’éditeur non', () => {
-    expect(aLeDroit('moderateur', 'invaliderVotes')).toBe(true);
-    expect(aLeDroit('editeur', 'invaliderVotes')).toBe(false);
-  });
-
-  it('l’éditeur gère les candidates et les contenus', () => {
-    expect(aLeDroit('editeur', 'gererCandidates')).toBe(true);
-    expect(aLeDroit('editeur', 'gererContenus')).toBe(true);
-  });
-
-  it('les rôles qui touchent aux votes exigent un second facteur', () => {
-    expect(ROLES_AVEC_DEUX_FACTEURS).toContain('super_admin');
-    expect(ROLES_AVEC_DEUX_FACTEURS).toContain('moderateur');
-    expect(ROLES_AVEC_DEUX_FACTEURS).not.toContain('editeur');
+  it('ne l’exige à la connexion que s’il est posé et prêt', () => {
+    // Un compte marqué actif mais sans clé enregistrée ne doit pas se
+    // retrouver enfermé dehors.
+    expect(
+      exigeDeuxFacteurs({ role: 'admin', deuxFacteursActif: true, deuxFacteursSecret: 'XXXX' }),
+    ).toBe(true);
+    expect(
+      exigeDeuxFacteurs({ role: 'admin', deuxFacteursActif: true, deuxFacteursSecret: null }),
+    ).toBe(false);
+    expect(
+      exigeDeuxFacteurs({ role: 'admin', deuxFacteursActif: false, deuxFacteursSecret: 'XXXX' }),
+    ).toBe(false);
   });
 });

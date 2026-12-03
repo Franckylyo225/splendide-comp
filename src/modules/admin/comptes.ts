@@ -11,7 +11,6 @@ import {
   hacherMotDePasse,
   motDePasseCorrect,
   urlTotp,
-  type Role,
 } from './auth';
 
 /** Comptes du back-office : son profil, ceux des autres, et l'état de la
@@ -31,24 +30,6 @@ import {
  *     qui ne perd rien.
  */
 
-export const ROLES: { cle: Role; libelle: string; detail: string }[] = [
-  {
-    cle: 'super_admin',
-    libelle: 'Super-admin',
-    detail: 'Tout : éditions, phases, votes, jury, résultats, comptes.',
-  },
-  {
-    cle: 'editeur',
-    libelle: 'Éditeur de contenus',
-    detail: 'Contenus et candidates. Ne change ni la phase ni les votes.',
-  },
-  {
-    cle: 'moderateur',
-    libelle: 'Modérateur des votes',
-    detail: 'Votes, anomalies, invalidations. Ne configure pas l’édition.',
-  },
-];
-
 /** Longueur minimale d'un mot de passe du back-office. Douze caractères, pas
  *  de règle de composition : la longueur protège, les symboles obligatoires
  *  font surtout écrire le mot de passe sur un papier. */
@@ -64,7 +45,6 @@ export type Compte = {
   id: string;
   nom: string;
   email: string;
-  role: Role;
   deuxFacteursActif: boolean;
   deuxFacteursPret: boolean;
   photoUrl: string | null;
@@ -123,7 +103,6 @@ export async function listerComptes(): Promise<Compte[]> {
     id: u.id,
     nom: u.nom,
     email: u.email,
-    role: u.role as Role,
     deuxFacteursActif: u.deuxFacteursActif,
     deuxFacteursPret: Boolean(u.deuxFacteursSecret),
     photoUrl: u.photoUrl,
@@ -139,7 +118,6 @@ export async function compteParId(id: string): Promise<Compte | null> {
     id: u.id,
     nom: u.nom,
     email: u.email,
-    role: u.role as Role,
     deuxFacteursActif: u.deuxFacteursActif,
     deuxFacteursPret: Boolean(u.deuxFacteursSecret),
     photoUrl: u.photoUrl,
@@ -343,7 +321,7 @@ export async function desactiverDeuxFacteurs(id: string, motDePasse: string): Pr
     .update(utilisateurs)
     .set({ deuxFacteursActif: false, deuxFacteursSecret: null })
     .where(eq(utilisateurs.id, id));
-  await tracer(id, 'deux_facteurs.desactive', id, { role: u.role });
+  await tracer(id, 'deux_facteurs.desactive', id);
 
   return { ok: true, message: 'Second facteur désactivé.' };
 }
@@ -393,7 +371,7 @@ export async function tracesDuCompte(id: string): Promise<TracesCompte> {
 }
 
 export async function creerCompte(
-  entree: { nom: string; email: string; role: string; motDePasse: string },
+  entree: { nom: string; email: string; motDePasse: string },
   parId: string,
 ): Promise<Retour> {
   const nom = entree.nom.trim();
@@ -401,7 +379,6 @@ export async function creerCompte(
 
   if (nom.length < 2) return { ok: false, message: 'Le nom est trop court.' };
   if (!emailPlausible(email)) return { ok: false, message: 'Cette adresse e-mail n’est pas valide.' };
-  if (!ROLES.some((r) => r.cle === entree.role)) return { ok: false, message: 'Rôle inconnu.' };
   const probleme = verifierMotDePasse(entree.motDePasse, email);
   if (probleme) return { ok: false, message: probleme };
 
@@ -417,40 +394,16 @@ export async function creerCompte(
     .values({
       nom,
       email,
-      role: entree.role as Role,
       motDePasseHash: await hacherMotDePasse(entree.motDePasse),
     })
     .returning({ id: utilisateurs.id });
 
-  await tracer(parId, 'compte.cree', cree.id, { email, role: entree.role });
+  await tracer(parId, 'compte.cree', cree.id, { email });
 
   return {
     ok: true,
     message: `Compte créé pour ${email}. Transmettez-lui son mot de passe de visu, pas par écrit.`,
   };
-}
-
-export async function changerRole(id: string, role: string, parId: string): Promise<Retour> {
-  if (!ROLES.some((r) => r.cle === role)) return { ok: false, message: 'Rôle inconnu.' };
-  if (id === parId) {
-    return {
-      ok: false,
-      message: 'On ne change pas son propre rôle : demandez-le à un autre super-admin.',
-    };
-  }
-
-  const cible = await compteParId(id);
-  if (!cible) return { ok: false, message: 'Compte introuvable.' };
-  if (cible.role === role) return { ok: true, message: 'Rôle inchangé.' };
-
-  if (cible.role === 'super_admin' && (await dernierSuperAdmin(id))) {
-    return { ok: false, message: 'C’est le dernier super-admin actif : son rôle ne peut pas changer.' };
-  }
-
-  await db.update(utilisateurs).set({ role: role as Role }).where(eq(utilisateurs.id, id));
-  await tracer(parId, 'compte.role_change', id, { avant: cible.role, apres: role });
-
-  return { ok: true, message: `${cible.nom} est désormais ${libelleRole(role)}.` };
 }
 
 export async function changerAcces(
@@ -466,8 +419,8 @@ export async function changerAcces(
   if (!cible) return { ok: false, message: 'Compte introuvable.' };
   if (Boolean(cible.desactiveLe) === !actif) return { ok: true, message: 'Accès inchangé.' };
 
-  if (!actif && cible.role === 'super_admin' && (await dernierSuperAdmin(id))) {
-    return { ok: false, message: 'C’est le dernier super-admin actif : il ne peut pas être désactivé.' };
+  if (!actif && (await dernierCompteActif(id))) {
+    return { ok: false, message: 'C’est le dernier compte actif : il ne peut pas être désactivé.' };
   }
 
   await db
@@ -513,12 +466,10 @@ puis changez-le immédiatement depuis Paramètres → Mon profil.</p>`,
   };
 }
 
-/** Modification d'un compte par un super-admin : identité et rôle d'un coup.
- *  Le rôle suit les mêmes règles que `changerRole` — on ne touche pas au sien,
- *  et le dernier super-admin actif reste super-admin. */
+/** Modification d'un compte : son identité. Il n'y a plus de rôle à changer. */
 export async function modifierCompte(
   id: string,
-  entree: { nom: string; email: string; role: string },
+  entree: { nom: string; email: string },
   parId: string,
 ): Promise<Retour> {
   const nom = entree.nom.trim();
@@ -528,7 +479,6 @@ export async function modifierCompte(
   if (!cible) return { ok: false, message: 'Compte introuvable.' };
   if (nom.length < 2) return { ok: false, message: 'Le nom est trop court.' };
   if (!emailPlausible(email)) return { ok: false, message: 'Cette adresse e-mail n’est pas valide.' };
-  if (!ROLES.some((r) => r.cle === entree.role)) return { ok: false, message: 'Rôle inconnu.' };
 
   const [prise] = await db
     .select({ id: utilisateurs.id })
@@ -539,35 +489,14 @@ export async function modifierCompte(
     return { ok: false, message: 'Cette adresse est déjà utilisée par un autre compte.' };
   }
 
-  const roleChange = entree.role !== cible.role;
-  if (roleChange && id === parId) {
-    return {
-      ok: false,
-      message: 'On ne change pas son propre rôle : demandez-le à un autre super-admin.',
-    };
-  }
-  if (roleChange && cible.role === 'super_admin' && (await dernierSuperAdmin(id))) {
-    return { ok: false, message: 'C’est le dernier super-admin actif : son rôle ne peut pas changer.' };
-  }
-
-  await db
-    .update(utilisateurs)
-    .set({ nom, email, role: entree.role as Role })
-    .where(eq(utilisateurs.id, id));
+  await db.update(utilisateurs).set({ nom, email }).where(eq(utilisateurs.id, id));
 
   await tracer(parId, 'compte.modifie', id, {
     nom_avant: cible.nom,
     email_avant: cible.email !== email ? cible.email : undefined,
-    role_avant: roleChange ? cible.role : undefined,
-    role_apres: roleChange ? entree.role : undefined,
   });
 
-  return {
-    ok: true,
-    message: roleChange
-      ? `${nom} est à jour, et désormais ${libelleRole(entree.role)}.`
-      : `${nom} est à jour.`,
-  };
+  return { ok: true, message: `${nom} est à jour.` };
 }
 
 /** Suppression définitive. Le journal garde l'identité du compte — sinon ses
@@ -584,8 +513,8 @@ export async function supprimerCompte(
   if (id === parId) {
     return { ok: false, message: 'On ne supprime pas son propre compte.' };
   }
-  if (cible.role === 'super_admin' && (await dernierSuperAdmin(id))) {
-    return { ok: false, message: 'C’est le dernier super-admin actif : il ne peut pas être supprimé.' };
+  if (await dernierCompteActif(id)) {
+    return { ok: false, message: 'C’est le dernier compte actif : il ne peut pas être supprimé.' };
   }
   if (confirmation.trim().toUpperCase() !== 'SUPPRIMER') {
     return {
@@ -600,7 +529,6 @@ export async function supprimerCompte(
   await tracer(parId, 'compte.supprime', id, {
     nom: cible.nom,
     email: cible.email,
-    role: cible.role,
     traces,
   });
 
@@ -608,20 +536,17 @@ export async function supprimerCompte(
 
   return {
     ok: true,
-    message: `Compte de ${cible.nom} supprimé. Le journal d’audit garde son nom et son rôle.`,
+    message: `Compte de ${cible.nom} supprimé. Le journal d’audit garde son nom et son adresse.`,
   };
 }
 
-function libelleRole(role: string): string {
-  return ROLES.find((r) => r.cle === role)?.libelle ?? role;
-}
-
-/** Vrai quand, ce compte mis de côté, il ne reste aucun super-admin actif.
- *  Un back-office sans super-admin ne se répare pas depuis le back-office. */
-async function dernierSuperAdmin(id: string): Promise<boolean> {
+/** Vrai quand, ce compte mis de côté, il ne reste aucun compte actif.
+ *  Un back-office sans administrateur ne se répare pas depuis le back-office :
+ *  c'est la seule protection qui subsiste maintenant qu'il n'y a qu'un rôle. */
+async function dernierCompteActif(id: string): Promise<boolean> {
   const [ligne] = await db.execute<{ n: number }>(raw`
     select count(*)::int as n from utilisateurs
-    where role = 'super_admin' and desactive_le is null and id <> ${id}`);
+    where desactive_le is null and id <> ${id}`);
   return Number(ligne?.n ?? 0) === 0;
 }
 

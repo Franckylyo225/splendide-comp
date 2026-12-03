@@ -19,19 +19,16 @@ const BOUTON_SOBRE = 'min-h-[48px] rounded-pilule border-2 border-noir px-s-6 fo
  *  on la montre ici pour qu'un oubli se voie, pas pour la dupliquer. */
 export function PanneauSecurite({
   compte,
-  secondFacteurAttendu,
   cleEnAttente,
   gardeFous,
   sansSecondFacteur,
   audit,
-  peutVerifier,
   dureeSessionHeures,
   longueurMotDePasse,
 }: {
   /** Le compte connecté : les deux premières sections agissent sur lui. */
   compte: Compte;
   /** Vrai quand le rôle exige un second facteur en production. */
-  secondFacteurAttendu: boolean;
   /** Clé préparée mais pas encore confirmée par un code. */
   cleEnAttente: { secret: string; url: string } | null;
   /** Garde-fous désactivés sur l'édition pilotée. */
@@ -39,7 +36,6 @@ export function PanneauSecurite({
   /** Comptes sensibles encore sans second facteur. */
   sansSecondFacteur: Compte[];
   audit: EtatAudit;
-  peutVerifier: boolean;
   dureeSessionHeures: number;
   longueurMotDePasse: number;
 }) {
@@ -109,10 +105,8 @@ export function PanneauSecurite({
           <h2 className="font-display text-titre-m">Mon second facteur</h2>
           {compte.deuxFacteursActif ? (
             <BadgeEtat ton="succes">Actif</BadgeEtat>
-          ) : secondFacteurAttendu ? (
-            <BadgeEtat ton="avert">À activer avant la mise en ligne</BadgeEtat>
           ) : (
-            <BadgeEtat>Inactif</BadgeEtat>
+            <BadgeEtat ton="avert">À activer avant la mise en ligne</BadgeEtat>
           )}
         </div>
 
@@ -198,18 +192,15 @@ export function PanneauSecurite({
         ) : (
           <>
             <p className="mesure mt-s-4 flex items-start gap-s-3">
-              {secondFacteurAttendu && (
-                <ShieldAlert
-                  size={20}
-                  strokeWidth={2}
-                  aria-hidden="true"
-                  className="mt-1 shrink-0 text-avert-600"
-                />
-              )}
+              <ShieldAlert
+                size={20}
+                strokeWidth={2}
+                aria-hidden="true"
+                className="mt-1 shrink-0 text-avert-600"
+              />
               <span>
-                {secondFacteurAttendu
-                  ? 'Votre rôle peut ouvrir, fermer et invalider des votes : le second facteur est obligatoire avant la mise en ligne du site.'
-                  : 'Le mot de passe seul suffit pour l’instant à vous connecter.'}
+                Tout compte du back-office peut ouvrir, fermer et invalider des votes : le second
+                facteur est obligatoire avant la mise en ligne du site.
               </span>
             </p>
             <form method="post" action="/admin/actions/profil" className="mt-s-5">
@@ -303,24 +294,18 @@ export function PanneauSecurite({
           </div>
         </dl>
 
-        {peutVerifier ? (
-          <form method="post" action="/admin/actions/audit" className="mt-s-5">
-            <button
-              type="submit"
-              className="min-h-[48px] rounded-pilule border-2 border-noir px-s-6 font-bold"
-            >
-              Vérifier la chaîne
-            </button>
-            <p className="mt-s-3 text-petit text-gris-600">
-              Même vérification que <code>pnpm verif-audit</code>. À faire avant toute publication
-              de résultats.
-            </p>
-          </form>
-        ) : (
-          <p className="mt-s-5 text-petit text-gris-600">
-            Seuls le super-admin et le modérateur des votes peuvent vérifier la chaîne.
+        <form method="post" action="/admin/actions/audit" className="mt-s-5">
+          <button
+            type="submit"
+            className="min-h-[48px] rounded-pilule border-2 border-noir px-s-6 font-bold"
+          >
+            Vérifier la chaîne
+          </button>
+          <p className="mt-s-3 text-petit text-gris-600">
+            Même vérification que <code>pnpm verif-audit</code>. À faire avant toute publication de
+            résultats.
           </p>
-        )}
+        </form>
       </section>
 
       {/* Règles en vigueur */}

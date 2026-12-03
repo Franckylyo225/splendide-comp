@@ -3,48 +3,21 @@ import Link from 'next/link';
 import clsx from 'clsx';
 import { Avatar } from './Avatar';
 
-export type EntreeAdmin =
-  | 'tableau'
-  /** Le groupe des cinq écrans d'une édition : éditions, candidates, votes,
-   *  jury, résultats. */
-  | 'competition'
-  | 'partenaires'
-  | 'contenus'
-  | 'demandes'
-  | 'journal'
-  | 'parametres';
-
-const PHASES: Record<string, string> = {
-  competition_en_cours: 'Compétition en cours',
-  votes_ouverts: 'Votes ouverts',
-  votes_clos: 'Votes clos',
-  resultats: 'Résultats',
-  archivee: 'Archivée',
-};
-
-const ROLE: Record<string, string> = {
-  super_admin: 'Super-admin',
-  editeur: 'Éditeur de contenus',
-  moderateur: 'Modérateur des votes',
-};
+/** Trois entrées, et trois seulement. Le menu ne porte plus l'état d'une
+ *  édition : il y en a plusieurs, et c'est l'accueil qui les montre avec leur
+ *  statut. */
+export type EntreeAdmin = 'competitions' | 'partenaires' | 'compte';
 
 type Props = {
   active: EntreeAdmin;
-  edition: { annee: number; regionHonneur: string | null; phase: string };
-  utilisateur: { nom: string; role: string; photoUrl?: string | null };
-  compteurs?: { votes?: number; demandes?: number };
+  utilisateur: { nom: string; photoUrl?: string | null };
 };
 
-export function AdminNav({ active, edition, utilisateur, compteurs = {} }: Props) {
-  const entrees: { cle: EntreeAdmin; libelle: string; href: string; badge?: number }[] = [
-    {
-      cle: 'competition',
-      libelle: 'Compétition',
-      href: '/admin',
-      badge: compteurs.votes,
-    },
+export function AdminNav({ active, utilisateur }: Props) {
+  const entrees: { cle: EntreeAdmin; libelle: string; href: string }[] = [
+    { cle: 'competitions', libelle: 'Compétitions', href: '/admin' },
     { cle: 'partenaires', libelle: 'Partenaires', href: '/admin/partenaires' },
-    { cle: 'parametres', libelle: 'Paramètres', href: '/admin/parametres' },
+    { cle: 'compte', libelle: 'Mon compte', href: '/admin/parametres' },
   ];
 
   return (
@@ -63,13 +36,6 @@ export function AdminNav({ active, edition, utilisateur, compteurs = {} }: Props
           />
         </Link>
         <p className="surtitre mt-s-4 text-gris-500">Back-office</p>
-        <p className="mt-s-1 font-bold">
-          Édition {edition.annee}
-          {edition.regionHonneur ? ` · ${edition.regionHonneur}` : ''}
-        </p>
-        <p className="mt-s-2 inline-flex rounded-pilule bg-rose-500 px-s-3 py-s-1 text-micro font-bold uppercase tracking-wide">
-          {PHASES[edition.phase] ?? edition.phase}
-        </p>
       </div>
 
       <ul className="flex-1 overflow-y-auto p-s-3">
@@ -79,18 +45,13 @@ export function AdminNav({ active, edition, utilisateur, compteurs = {} }: Props
               href={e.href}
               aria-current={active === e.cle ? 'page' : undefined}
               className={clsx(
-                'flex min-h-cible items-center justify-between gap-s-3 rounded-champ px-s-4 font-bold',
+                'flex min-h-cible items-center gap-s-3 rounded-champ px-s-4 font-bold',
                 active === e.cle
                   ? 'bg-rose-500 text-white'
                   : 'text-gris-300 hover:bg-nuit-800 hover:text-white',
               )}
             >
               {e.libelle}
-              {e.badge ? (
-                <span className="rounded-pilule bg-white px-s-2 text-micro font-bold text-nuit-900">
-                  {e.badge}
-                </span>
-              ) : null}
             </Link>
           </li>
         ))}
@@ -101,9 +62,7 @@ export function AdminNav({ active, edition, utilisateur, compteurs = {} }: Props
           <Avatar photoUrl={utilisateur.photoUrl ?? null} nom={utilisateur.nom} taille={40} />
           <div className="min-w-0">
             <p className="truncate font-bold">{utilisateur.nom}</p>
-            <p className="truncate text-petit text-gris-500">
-              {ROLE[utilisateur.role] ?? utilisateur.role}
-            </p>
+            <p className="truncate text-petit text-gris-500">Administrateur</p>
           </div>
         </div>
         <form method="post" action="/admin/deconnexion" className="mt-s-4">

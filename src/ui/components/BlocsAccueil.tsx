@@ -3,7 +3,6 @@ import Link from 'next/link';
 import clsx from 'clsx';
 import { ArrowRight, Check, X } from 'lucide-react';
 import { formatFcfa } from '@/lib/format/money';
-import type { EtatEtape, Etape } from '@/modules/edition/etapes';
 
 /** Blocs d'édition de l'accueil et des pages institutionnelles.
  *  Tous sont des composants serveur : aucun n'ajoute de JavaScript au lot. */
@@ -117,66 +116,6 @@ export function PrizeCard({
         <p className="shrink-0 font-display text-display-s">{formatFcfa(montantFcfa)}</p>
       )}
     </div>
-  );
-}
-
-/* --- Frise des étapes ------------------------------------------------- */
-
-const POINT: Record<EtatEtape, string> = {
-  terminee: 'bg-noir text-white',
-  en_cours: 'bg-rose-500 text-white ring-[6px] ring-rose-50',
-  a_venir: 'border-2 border-gris-400 bg-white text-gris-600',
-};
-
-const LIBELLE: Record<EtatEtape, string> = {
-  terminee: 'Terminée',
-  en_cours: 'En cours',
-  a_venir: 'À venir',
-};
-
-export function StepTimeline({ etapes }: { etapes: (Etape & { etat: EtatEtape })[] }) {
-  return (
-    <ol aria-label="Étapes de la compétition" className="grid gap-s-6 md:grid-cols-6 md:gap-s-4">
-      {etapes.map((e, i) => (
-        <li key={e.code} className="flex gap-s-4 md:block">
-          <div className="flex flex-col items-center md:w-full md:flex-row">
-            <span
-              className={clsx(
-                'flex h-9 w-9 shrink-0 items-center justify-center rounded-pilule font-bold',
-                POINT[e.etat],
-              )}
-            >
-              {i + 1}
-            </span>
-            <span
-              aria-hidden="true"
-              className={clsx(
-                'md:h-[2px] md:w-full',
-                'w-[2px] flex-1 md:flex-none',
-                e.etat === 'terminee' ? 'bg-noir' : 'bg-gris-200',
-                i === etapes.length - 1 && 'md:hidden',
-              )}
-            />
-          </div>
-
-          <div className="pb-s-6 md:pb-0 md:pt-s-4">
-            <p
-              className={clsx(
-                'surtitre',
-                e.etat === 'en_cours' ? 'text-rose-600' : 'text-gris-600',
-              )}
-            >
-              {LIBELLE[e.etat]}
-            </p>
-            <p className="mt-s-1 font-bold">{e.nom}</p>
-            {e.description && <p className="mt-s-1 text-petit text-gris-600">{e.description}</p>}
-            {e.dureeAffichee && (
-              <p className="mt-s-1 text-petit text-gris-500">{e.dureeAffichee}</p>
-            )}
-          </div>
-        </li>
-      ))}
-    </ol>
   );
 }
 

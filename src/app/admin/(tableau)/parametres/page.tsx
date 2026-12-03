@@ -1,28 +1,17 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import {
-  aLeDroit,
-  DUREE_SESSION_SECONDES,
-  ROLES_AVEC_DEUX_FACTEURS,
-  sessionAdmin,
-  type Role,
-} from '@/modules/admin/auth';
+import { DUREE_SESSION_SECONDES, sessionAdmin } from '@/modules/admin/auth';
 import {
   compteParId,
   etatChaineAudit,
   listerComptes,
   LONGUEUR_MOT_DE_PASSE,
   PHOTO_MAX_OCTETS,
-  ROLES,
   secretAActiver,
   tracesDuCompte,
 } from '@/modules/admin/comptes';
 import { TYPES_IMAGE_ACCEPTES } from '@/lib/securite/image';
-import {
-  demandesNonTraitees,
-  editionPilotee,
-  gardeFousDesactives,
-} from '@/modules/admin/tableau-de-bord';
+import { gardeFousDesactives } from '@/modules/admin/tableau-de-bord';
 import { AdminNav, TitreAdmin } from '@/ui/admin/AdminNav';
 import { Onglets, type Onglet } from '@/ui/admin/Onglets';
 import { PanneauProfil } from '@/ui/admin/parametres/Profil';
@@ -55,9 +44,14 @@ export default async function PageParametres({
   if (!session) redirect('/admin/connexion');
 
   const { onglet, e, ok, modifier, supprimer } = await searchParams;
-  const peutGererComptes = aLeDroit(session.role, 'gererUtilisateurs');
+  const peutGererComptes = true;
 
+  // « Mon profil » d'abord : l'entrée du menu s'appelle « Mon compte », donc
+  // c'est son propre compte qu'on s'attend à trouver en arrivant. La liste des
+  // autres comptes est au bout, parce qu'on y va moins souvent.
   const onglets: Onglet[] = [
+    { cle: 'profil', libelle: 'Mon profil', href: '/admin/parametres?onglet=profil' },
+    { cle: 'securite', libelle: 'Sécurité', href: '/admin/parametres?onglet=securite' },
     ...(peutGererComptes
       ? [
           {
@@ -67,14 +61,10 @@ export default async function PageParametres({
           },
         ]
       : []),
-    { cle: 'profil', libelle: 'Mon profil', href: '/admin/parametres?onglet=profil' },
-    { cle: 'securite', libelle: 'Sécurité', href: '/admin/parametres?onglet=securite' },
   ];
   const actif = onglets.some((o) => o.cle === onglet) ? onglet! : onglets[0].cle;
 
-  const [pilotee, demandes, comptes, moi] = await Promise.all([
-    editionPilotee(),
-    demandesNonTraitees(),
+  const [comptes, moi] = await Promise.all([
     listerComptes(),
     compteParId(session.utilisateurId),
   ]);
@@ -99,33 +89,20 @@ export default async function PageParametres({
     cibleSuppression && cibleSuppression.id !== session.utilisateurId
       ? { compte: cibleSuppression, traces: await tracesDuCompte(cibleSuppression.id) }
       : null;
-  const gardeFous = pilotee ? await gardeFousDesactives(pilotee.edition.id) : [];
+  const gardeFous = await gardeFousDesactives();
   const audit = actif === 'securite' ? await etatChaineAudit() : null;
 
-  const sansSecondFacteur = comptes.filter(
-    (c) =>
-      !c.desactiveLe &&
-      !c.deuxFacteursActif &&
-      ROLES_AVEC_DEUX_FACTEURS.includes(c.role as Role),
-  );
+  // Tous les comptes sont concernés : il n'y a plus de rôle « sans pouvoir ».
+  const sansSecondFacteur = comptes.filter((c) => !c.desactiveLe && !c.deuxFacteursActif);
 
   return (
     <>
-      <AdminNav
-        active="parametres"
-        edition={{
-          annee: pilotee?.edition.annee ?? new Date().getUTCFullYear(),
-          regionHonneur: pilotee?.edition.regionHonneur ?? null,
-          phase: pilotee?.edition.phaseCourante ?? 'competition_en_cours',
-        }}
-        utilisateur={session}
-        compteurs={{ demandes }}
-      />
+      <AdminNav active="compte" utilisateur={session} />
 
       <div className="min-w-0 flex-1 p-s-6 md:p-s-10">
         <TitreAdmin
-          titre="Paramètres"
-          sousTitre="Les comptes du back-office, le vôtre, et ce qui protège les accès."
+          titre="Mon compte"
+          sousTitre="Votre profil, ce qui protège votre accès, et les comptes de l’équipe."
         />
 
         <Onglets
@@ -150,7 +127,6 @@ export default async function PageParametres({
             comptes={comptes}
             moiId={session.utilisateurId}
             peutGerer={peutGererComptes}
-            roles={ROLES}
             longueurMotDePasse={LONGUEUR_MOT_DE_PASSE}
             enEdition={enEdition}
             enSuppression={enSuppression}
@@ -160,7 +136,6 @@ export default async function PageParametres({
         {actif === 'profil' && (
           <PanneauProfil
             compte={moi}
-            roleLibelle={ROLES.find((r) => r.cle === moi.role)?.libelle ?? moi.role}
             photoMaxOctets={PHOTO_MAX_OCTETS}
             typesPhoto={TYPES_IMAGE_ACCEPTES}
           />
@@ -169,12 +144,10 @@ export default async function PageParametres({
         {actif === 'securite' && audit && (
           <PanneauSecurite
             compte={moi}
-            secondFacteurAttendu={ROLES_AVEC_DEUX_FACTEURS.includes(moi.role)}
             cleEnAttente={cleEnAttente}
             gardeFous={gardeFous}
             sansSecondFacteur={sansSecondFacteur}
             audit={audit}
-            peutVerifier={aLeDroit(session.role, 'voirJournal')}
             dureeSessionHeures={Math.round(DUREE_SESSION_SECONDES / 3600)}
             longueurMotDePasse={LONGUEUR_MOT_DE_PASSE}
           />

@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { aLeDroit, sessionAdmin } from '@/modules/admin/auth';
+import { sessionAdmin } from '@/modules/admin/auth';
 import { invaliderPartenaires } from '@/modules/admin/invalidation';
 import {
   changerLogo,
@@ -17,9 +17,6 @@ const RETOUR = '/admin/partenaires';
 export async function POST(requete: Request) {
   const session = await sessionAdmin();
   if (!session) redirect('/admin/connexion');
-  if (!aLeDroit(session.role, 'gererContenus')) {
-    redirect(`${RETOUR}?e=${encodeURIComponent('Votre rôle ne permet pas de gérer les partenaires.')}`);
-  }
 
   const f = await requete.formData();
   const champ = (nom: string) => String(f.get(nom) ?? '');

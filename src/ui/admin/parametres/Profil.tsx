@@ -13,12 +13,10 @@ const BOUTON =
  *  regrouper avec l'état de la sécurité évite de chercher à deux endroits. */
 export function PanneauProfil({
   compte,
-  roleLibelle,
   photoMaxOctets,
   typesPhoto,
 }: {
   compte: Compte;
-  roleLibelle: string;
   photoMaxOctets: number;
   typesPhoto: string[];
 }) {
@@ -29,20 +27,12 @@ export function PanneauProfil({
         <h2 className="font-display text-titre-m">Mon identité</h2>
         <dl className="mt-s-4 flex flex-wrap gap-x-s-8 gap-y-s-3 text-petit">
           <div>
-            <dt className="text-gris-600">Rôle</dt>
-            <dd className="font-bold">{roleLibelle}</dd>
-          </div>
-          <div>
             <dt className="text-gris-600">Dernière connexion</dt>
             <dd className="font-bold">
               {compte.derniereConnexionLe ? dateHeure(compte.derniereConnexionLe) : 'première'}
             </dd>
           </div>
         </dl>
-        <p className="mt-s-3 text-petit text-gris-600">
-          Le rôle ne se change pas soi-même : il est posé par un autre super-admin, depuis
-          l’onglet Utilisateurs.
-        </p>
 
         <form method="post" action="/admin/actions/profil" className="mt-s-5">
           <input type="hidden" name="intention" value="identite" />

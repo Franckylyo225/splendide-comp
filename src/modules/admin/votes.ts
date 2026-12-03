@@ -1,10 +1,13 @@
 import { and, desc, eq, inArray, sql as raw } from 'drizzle-orm';
 import { db } from '@/db/client';
-import { anomalies, candidates, categories, participations, votants, votes } from '@/db/schema';
+import { anomalies, candidates, categories, participations, votes } from '@/db/schema';
 
 /** Lecture et modération des votes.
- *  Le numéro n'apparaît jamais : seuls ses quatre derniers chiffres sont
- *  affichés, parce que c'est tout ce dont le support a besoin (brief §8.2). */
+ *
+ *  Il n'y a plus de numéro de téléphone à masquer : le vote se fait par
+ *  appareil, et l'identifiant d'appareil n'est jamais montré non plus — c'est
+ *  un identifiant opaque, il n'apprendrait rien à personne. Ce qui sert au
+ *  support, c'est l'IP tronquée et le canal d'arrivée. */
 
 export type FiltreVotes = {
   editionId: string;
@@ -21,7 +24,6 @@ export type LigneVote = {
   finaliste: string;
   numero: number;
   categorie: string;
-  telephone4: string | null;
   pays: string | null;
   canalSource: string | null;
   ipTronquee: string | null;
@@ -44,7 +46,6 @@ export async function listerVotes(filtre: FiltreVotes): Promise<LigneVote[]> {
       nom: candidates.nom,
       numero: participations.ordreAffichage,
       categorie: categories.nom,
-      telephone4: votants.telephone4,
       pays: votes.pays,
       canalSource: votes.canalSource,
       ipTronquee: votes.ipTronquee,
@@ -55,7 +56,6 @@ export async function listerVotes(filtre: FiltreVotes): Promise<LigneVote[]> {
     .innerJoin(participations, eq(participations.id, votes.participationId))
     .innerJoin(candidates, eq(candidates.id, participations.candidateId))
     .innerJoin(categories, eq(categories.id, votes.categorieId))
-    .leftJoin(votants, eq(votants.id, votes.votantId))
     .where(and(...conditions))
     .orderBy(desc(votes.creeLe))
     .limit(filtre.limite ?? 200);
@@ -67,7 +67,6 @@ export async function listerVotes(filtre: FiltreVotes): Promise<LigneVote[]> {
     finaliste: `${l.prenom} ${l.nom}`,
     numero: l.numero,
     categorie: l.categorie,
-    telephone4: l.telephone4,
     pays: l.pays,
     canalSource: l.canalSource,
     ipTronquee: l.ipTronquee ? String(l.ipTronquee) : null,
@@ -76,10 +75,13 @@ export async function listerVotes(filtre: FiltreVotes): Promise<LigneVote[]> {
   }));
 }
 
+/** Les motifs proposés. « Numéro virtuel détecté » a disparu avec la
+ *  vérification par téléphone : il n'y a plus de numéro à inspecter. Ce qui
+ *  reste observable, c'est le rythme, le réseau et l'appareil. */
 export const MOTIFS_INVALIDATION = [
-  'Numéro virtuel détecté',
   'Rafale anormale depuis un même réseau',
   'Automate suspecté',
+  'Appareil réinitialisé en boucle',
   'Incitation rémunérée signalée',
   'Erreur technique de l’organisation',
 ] as const;
@@ -161,7 +163,6 @@ export async function exporterVotesCsv(editionId: string): Promise<string> {
     'finaliste',
     'numero_finaliste',
     'categorie',
-    'numero_votant_4_derniers',
     'pays',
     'source',
     'ip_tronquee',
@@ -181,7 +182,6 @@ export async function exporterVotesCsv(editionId: string): Promise<string> {
       l.finaliste,
       String(l.numero).padStart(2, '0'),
       l.categorie,
-      l.telephone4 ?? '',
       l.pays ?? '',
       l.canalSource ?? '',
       l.ipTronquee ?? '',

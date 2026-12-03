@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { TYPES_IMAGE_ACCEPTES } from '@/lib/securite/image';
-import { aLeDroit, sessionAdmin } from '@/modules/admin/auth';
+import { sessionAdmin } from '@/modules/admin/auth';
 import {
   listerPartenaires,
   LOGO_MAX_OCTETS,
   TYPES_PARTENAIRE,
 } from '@/modules/admin/partenaires';
-import { demandesNonTraitees, editionPilotee } from '@/modules/admin/tableau-de-bord';
+import { demandesNonTraitees } from '@/modules/admin/tableau-de-bord';
 import { AdminNav, TitreAdmin } from '@/ui/admin/AdminNav';
 import { PanneauPartenaires } from '@/ui/admin/Partenaires';
 
@@ -28,13 +28,9 @@ export default async function PagePartenaires({
   if (!session) redirect('/admin/connexion');
 
   const { e, ok, modifier, supprimer } = await searchParams;
-  const peutGerer = aLeDroit(session.role, 'gererContenus');
+  const peutGerer = true;
 
-  const [pilotee, demandes, liste] = await Promise.all([
-    editionPilotee(),
-    demandesNonTraitees(),
-    listerPartenaires(),
-  ]);
+  const [, liste] = await Promise.all([demandesNonTraitees(), listerPartenaires()]);
 
   const enEdition = peutGerer && modifier ? (liste.find((p) => p.id === modifier) ?? null) : null;
   const enSuppression =
@@ -42,16 +38,7 @@ export default async function PagePartenaires({
 
   return (
     <>
-      <AdminNav
-        active="partenaires"
-        edition={{
-          annee: pilotee?.edition.annee ?? new Date().getUTCFullYear(),
-          regionHonneur: pilotee?.edition.regionHonneur ?? null,
-          phase: pilotee?.edition.phaseCourante ?? 'competition_en_cours',
-        }}
-        utilisateur={session}
-        compteurs={{ demandes }}
-      />
+      <AdminNav active="partenaires" utilisateur={session} />
 
       <div className="min-w-0 flex-1 p-s-6 md:p-s-10">
         <TitreAdmin

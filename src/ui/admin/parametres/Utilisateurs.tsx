@@ -25,7 +25,6 @@ export function PanneauUtilisateurs({
   comptes,
   moiId,
   peutGerer,
-  roles,
   longueurMotDePasse,
   enEdition,
   enSuppression,
@@ -33,14 +32,12 @@ export function PanneauUtilisateurs({
   comptes: Compte[];
   moiId: string;
   peutGerer: boolean;
-  roles: { cle: string; libelle: string; detail: string }[];
   longueurMotDePasse: number;
   /** Compte dont la fiche est ouverte sous la liste. */
   enEdition: Compte | null;
   /** Compte dont la suppression est à confirmer, et ce qu'il laisse derrière. */
   enSuppression: { compte: Compte; traces: TracesCompte } | null;
 }) {
-  const libelle = (role: string) => roles.find((r) => r.cle === role)?.libelle ?? role;
   const actifs = comptes.filter((c) => !c.desactiveLe);
 
   return (
@@ -98,46 +95,6 @@ export function PanneauUtilisateurs({
                         <span className="block text-petit text-gris-600">{c.email}</span>
                       </span>
                     </span>
-                  </td>
-
-                  {/* Rôle : modifiable sur place, c'est le réglage le plus courant. */}
-                  <td className="px-s-4 py-s-3">
-                    {peutGerer ? (
-                      <form
-                        method="post"
-                        action="/admin/actions/compte"
-                        className="flex items-center gap-s-2"
-                      >
-                        <input type="hidden" name="intention" value="role" />
-                        <input type="hidden" name="utilisateurId" value={c.id} />
-                        <label htmlFor={`role-${c.id}`} className="sr-only">
-                          Rôle de {c.nom}
-                        </label>
-                        <select
-                          id={`role-${c.id}`}
-                          name="role"
-                          defaultValue={c.role}
-                          disabled={moi}
-                          className="min-h-cible rounded-champ border-2 border-gris-200 bg-white px-s-2 disabled:bg-gris-50 disabled:text-gris-600"
-                        >
-                          {roles.map((r) => (
-                            <option key={r.cle} value={r.cle}>
-                              {r.libelle}
-                            </option>
-                          ))}
-                        </select>
-                        {!moi && (
-                          <button
-                            type="submit"
-                            className="min-h-cible rounded-pilule border-2 border-noir px-s-4 font-bold"
-                          >
-                            Changer
-                          </button>
-                        )}
-                      </form>
-                    ) : (
-                      <BadgeEtat>{libelle(c.role)}</BadgeEtat>
-                    )}
                   </td>
 
                   <td className="px-s-4 py-s-3">
@@ -241,27 +198,6 @@ export function PanneauUtilisateurs({
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label htmlFor="fiche-role" className="block font-bold">
-                    Rôle
-                  </label>
-                  <select
-                    id="fiche-role"
-                    name="role"
-                    defaultValue={enEdition.role}
-                    disabled={enEdition.id === moiId}
-                    className={`${CHAMP} disabled:bg-gris-50 disabled:text-gris-600`}
-                  >
-                    {roles.map((r) => (
-                      <option key={r.cle} value={r.cle}>
-                        {r.libelle}
-                      </option>
-                    ))}
-                  </select>
-                  <p className="mt-s-2 text-petit text-gris-600">
-                    {enEdition.id === moiId
-                      ? 'Votre propre rôle ne se modifie pas d’ici : c’est ce qui évite de se retrouver dehors.'
-                      : roles.find((r) => r.cle === enEdition.role)?.detail}
-                  </p>
                 </div>
               </div>
 
@@ -341,7 +277,7 @@ export function PanneauUtilisateurs({
             Supprimer {enSuppression.compte.nom} ?
           </h2>
           <p className="mesure mt-s-3 text-alerte-900">
-            {enSuppression.compte.email} · {libelle(enSuppression.compte.role)}. La suppression est
+            {enSuppression.compte.email}. La suppression est
             définitive et ne libère rien d’autre que l’adresse e-mail.
           </p>
 
@@ -400,16 +336,6 @@ export function PanneauUtilisateurs({
                 <input id="nouveau-email" name="email" type="email" required className={CHAMP} />
               </div>
               <div>
-                <label htmlFor="nouveau-role" className="block font-bold">
-                  Rôle
-                </label>
-                <select id="nouveau-role" name="role" defaultValue="editeur" className={CHAMP}>
-                  {roles.map((r) => (
-                    <option key={r.cle} value={r.cle}>
-                      {r.libelle}
-                    </option>
-                  ))}
-                </select>
               </div>
               <div>
                 <label htmlFor="nouveau-mot-de-passe" className="block font-bold">
@@ -427,13 +353,11 @@ export function PanneauUtilisateurs({
               </div>
             </div>
 
-            <ul className="mt-s-4 grid gap-s-1 text-petit text-gris-600 lg:grid-cols-3">
-              {roles.map((r) => (
-                <li key={r.cle}>
-                  <span className="font-bold">{r.libelle}</span> — {r.detail}
-                </li>
-              ))}
-            </ul>
+            <p className="mt-s-4 text-petit text-gris-600">
+              Tout compte est administrateur : il peut piloter les compétitions, les votes et les
+              résultats. Pour retirer ces pouvoirs à quelqu’un, coupez son accès — c’est immédiat,
+              et rien n’est perdu.
+            </p>
 
             <button type="submit" className={`mt-s-5 ${BOUTON}`}>
               Créer le compte

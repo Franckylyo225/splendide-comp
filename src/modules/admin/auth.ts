@@ -15,17 +15,21 @@ import {
 } from './jeton-session';
 
 /** Authentification du back-office : mot de passe puis second facteur.
- *  Deux facteurs obligatoires pour le super-admin et le modérateur (brief §8.1)
- *  — ce sont les deux rôles qui peuvent ouvrir, fermer et invalider des votes. */
+ *
+ *  Un seul rôle, **Administrateur**. Les trois rôles d'avant — super-admin,
+ *  éditeur, modérateur — supposaient une équipe assez grande pour que la
+ *  séparation des pouvoirs ait un sens ; elle ne l'avait pas, et elle coûtait
+ *  un écran de gestion des droits à comprendre. Couper l'accès d'un compte
+ *  remplace la rétrogradation, et c'est immédiat.
+ *
+ *  Il n'y a donc plus de table de droits : tout compte actif peut tout faire.
+ *  Ce qui protège, ce sont les mots à saisir pour les actions irréversibles
+ *  (`PUBLIER`, `SUPPRIMER`), le journal d'audit, et le second facteur. */
 
 export { COOKIE_ADMIN, DUREE_SESSION_SECONDES };
 export type { SessionAdmin };
 
-export type Role = 'super_admin' | 'editeur' | 'moderateur';
-
-/** Rôles pour lesquels le second facteur doit être actif en production :
- *  ce sont ceux qui peuvent ouvrir, fermer et invalider des votes. */
-export const ROLES_AVEC_DEUX_FACTEURS: Role[] = ['super_admin', 'moderateur'];
+export type Role = 'admin';
 
 /** Le second facteur est demandé compte par compte, par le réglage
  *  `deux_facteurs_actif`. Il est désactivé pendant la recette pour ne pas
@@ -39,13 +43,11 @@ export function exigeDeuxFacteurs(utilisateur: {
   return utilisateur.deuxFacteursActif && Boolean(utilisateur.deuxFacteursSecret);
 }
 
-/** Comptes sensibles qui n'ont pas encore de second facteur : signalés dans
- *  le back-office, bloquants avant la mise en ligne. */
-export function deuxFacteursManquant(utilisateur: {
-  role: string;
-  deuxFacteursActif: boolean;
-}): boolean {
-  return ROLES_AVEC_DEUX_FACTEURS.includes(utilisateur.role as Role) && !utilisateur.deuxFacteursActif;
+/** Un compte sans second facteur : signalé dans le back-office, bloquant avant
+ *  la mise en ligne. Tous les comptes sont concernés — ils peuvent tous ouvrir,
+ *  fermer et invalider des votes. */
+export function deuxFacteursManquant(utilisateur: { deuxFacteursActif: boolean }): boolean {
+  return !utilisateur.deuxFacteursActif;
 }
 
 export async function hacherMotDePasse(motDePasse: string): Promise<string> {
@@ -134,25 +136,4 @@ export async function sessionAdmin(): Promise<SessionAdminActive | null> {
 
 export async function fermerSessionAdmin() {
   (await cookies()).delete({ name: COOKIE_ADMIN, path: '/admin' });
-}
-
-/** Droits par écran (brief §8.1). Le rôle décide, pas l'affichage. */
-export const DROITS = {
-  configurerEdition: ['super_admin'],
-  changerPhase: ['super_admin'],
-  gererCandidates: ['super_admin', 'editeur'],
-  saisirChiffreAffaires: ['super_admin'],
-  voirVotes: ['super_admin', 'editeur', 'moderateur'],
-  invaliderVotes: ['super_admin', 'moderateur'],
-  gererJury: ['super_admin'],
-  publierResultats: ['super_admin'],
-  gererContenus: ['super_admin', 'editeur'],
-  voirJournal: ['super_admin', 'moderateur'],
-  /** Créer un compte, changer un rôle, couper un accès : le droit qui donne
-   *  tous les autres. Il ne se partage pas. */
-  gererUtilisateurs: ['super_admin'],
-} as const;
-
-export function aLeDroit(role: string, droit: keyof typeof DROITS): boolean {
-  return (DROITS[droit] as readonly string[]).includes(role);
 }

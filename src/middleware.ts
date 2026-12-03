@@ -6,12 +6,6 @@ import {
   verifierSessionAdmin,
 } from '@/modules/admin/jeton-session';
 import {
-  COOKIE_JURY,
-  optionsCookieJury,
-  signerSession,
-  verifierSession,
-} from '@/modules/jury/jeton-session';
-import {
   COOKIE_APPAREIL,
   ENTETE_APPAREIL,
   nouvelAppareil,
@@ -21,8 +15,8 @@ import {
 } from '@/modules/vote/appareil';
 
 /** Trois rôles :
- *   1. protéger l'espace jury et le back-office — une page privée ne doit
- *      jamais commencer à se rendre sans session valide ;
+ *   1. protéger le back-office — une page privée ne doit jamais commencer à
+ *      se rendre sans session valide ;
  *   2. repousser la déconnexion automatique à chaque page vue ;
  *   3. donner une identité d'appareil à chaque visiteur du site public, qui
  *      porte la règle « un vote par appareil et par jour ».
@@ -32,7 +26,6 @@ import {
  *
  *  Les en-têtes de sécurité sont posés pour tout le site. */
 
-const JURY_PUBLIQUES = ['/jury', '/jury/acces', '/jury/demander'];
 const ADMIN_PUBLIQUES = [
   '/admin/connexion',
   '/admin/connexion/verifier',
@@ -72,19 +65,6 @@ export async function middleware(requete: NextRequest) {
 
   const secret = process.env.SESSION_SECRET ?? '';
   const production = process.env.NODE_ENV === 'production';
-
-  if (chemin.startsWith('/jury') && !JURY_PUBLIQUES.includes(chemin)) {
-    const session = await verifierSession(requete.cookies.get(COOKIE_JURY)?.value, secret);
-    if (!session) return versConnexion(requete, '/jury');
-
-    // Session glissante : deux heures à partir de cette page, pas de la connexion.
-    reponse.cookies.set(
-      COOKIE_JURY,
-      await signerSession(session, secret),
-      optionsCookieJury(production),
-    );
-    return reponse;
-  }
 
   if (chemin.startsWith('/admin') && !ADMIN_PUBLIQUES.includes(chemin)) {
     const session = await verifierSessionAdmin(requete.cookies.get(COOKIE_ADMIN)?.value, secret);

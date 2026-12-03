@@ -44,7 +44,7 @@ function ligneDEssai(page: Page, email = ESSAI) {
   return page.getByRole('row').filter({ hasText: email });
 }
 
-test('un super-admin crée un compte et change son rôle depuis la liste', async ({ page }) => {
+test('créer un compte, et l’adresse ne sert qu’une fois', async ({ page }) => {
   await supprimerCompte(ESSAI);
   await supprimerCompte(ESSAI_RENOMME);
   await connecterAdmin(page);
@@ -56,7 +56,8 @@ test('un super-admin crée un compte et change son rôle depuis la liste', async
   await page.getByRole('button', { name: /créer le compte/i }).click();
 
   await expect(page.getByText(new RegExp(`Compte créé pour ${ESSAI}`))).toBeVisible();
-  await expect(ligneDEssai(page).getByLabel(/^Rôle de/)).toHaveValue('editeur');
+  // Il n'y a plus de rôle à choisir : tout compte est administrateur.
+  await expect(page.getByLabel(/^Rôle de/)).toHaveCount(0);
   await expect(ligneDEssai(page).getByText('jamais')).toBeVisible();
 
   // La même adresse ne sert pas deux fois.
@@ -66,22 +67,14 @@ test('un super-admin crée un compte et change son rôle depuis la liste', async
   await page.getByRole('button', { name: /créer le compte/i }).click();
   await expect(page.getByRole('alert')).toContainText(/utilise déjà cette adresse/i);
 
-  // Le rôle se change sur place : c'est le réglage le plus courant.
-  await ligneDEssai(page)
-    .getByLabel(/^Rôle de/)
-    .selectOption('moderateur');
-  await ligneDEssai(page).getByRole('button', { name: 'Changer' }).click();
-  await expect(page.getByText(/est désormais Modérateur des votes/i)).toBeVisible();
-  await expect(ligneDEssai(page).getByLabel(/^Rôle de/)).toHaveValue('moderateur');
-
-  // Son propre rôle, en revanche, ne se touche pas, et on ne se supprime pas.
+  // On ne se supprime pas soi-même : c'est la seule porte qui ne doit jamais
+  // se refermer de l'intérieur.
   const maLigne = page.getByRole('row').filter({ hasText: COMPTES.superAdmin });
-  await expect(maLigne.getByLabel(/^Rôle de/)).toBeDisabled();
   await expect(maLigne.getByRole('link', { name: 'Supprimer' })).toHaveCount(0);
   await expect(maLigne.getByText('votre compte')).toBeVisible();
 });
 
-test('la fiche d’un compte modifie son identité et son rôle', async ({ page }) => {
+test('la fiche d’un compte modifie son identité', async ({ page }) => {
   await connecterAdmin(page);
   await page.goto('/admin/parametres?onglet=utilisateurs');
   await ligneDEssai(page).getByRole('link', { name: 'Modifier' }).click();
@@ -114,9 +107,9 @@ test('un accès coupé est coupé tout de suite, même avec une session ouverte'
   });
   const essai = await contexteEssai.newPage();
   await connecterAdmin(essai, ESSAI_RENOMME);
-  await expect(essai.getByRole('heading', { name: 'Tableau de bord' })).toBeVisible();
+  await expect(essai.getByRole('heading', { level: 1, name: 'Compétitions' })).toBeVisible();
 
-  // Pendant que sa session est ouverte, un super-admin lui coupe l'accès.
+  // Pendant que sa session est ouverte, un autre administrateur lui coupe l'accès.
   const contexteAdmin = await browser.newContext({
     extraHTTPHeaders: { 'x-forwarded-for': ipUnique() },
   });
@@ -151,9 +144,10 @@ test('chacun gère son profil, sa photo et son mot de passe', async ({ page }) =
   await connecterAdmin(page, ESSAI_RENOMME);
   await page.goto('/admin/parametres');
 
-  // Un modérateur n'a pas l'onglet Utilisateurs.
+  // Tout compte voit les trois onglets : il n'y a plus de rôle qui en cache un.
+  // Ce qui retire des pouvoirs à quelqu'un, c'est la coupure d'accès.
   await expect(page.getByRole('link', { name: 'Mon profil' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Utilisateurs' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Utilisateurs' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Mon identité' })).toBeVisible();
 
   // Changer son nom : la navigation l'affiche aussitôt.

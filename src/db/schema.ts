@@ -440,7 +440,9 @@ export const utilisateurs = pgTable('utilisateurs', {
   id: uuid('id').defaultRandom().primaryKey(),
   nom: text('nom').notNull(),
   email: text('email').notNull().unique(),
-  role: roleUtilisateur('role').notNull(),
+  /** Un seul rôle : la colonne reste pour ne pas réécrire le journal d'audit,
+   *  qui porte des lignes où elle avait un sens. */
+  role: roleUtilisateur('role').notNull().default('admin'),
   motDePasseHash: text('mot_de_passe_hash').notNull(),
   deuxFacteursActif: boolean('deux_facteurs_actif').notNull().default(false),
   deuxFacteursSecret: text('deux_facteurs_secret'),
