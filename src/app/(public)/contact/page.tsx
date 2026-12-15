@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { MessageCircle, Phone } from 'lucide-react';
+import { Globe, MessageCircle, Phone } from 'lucide-react';
 import { CONTACT, lienWhatsApp } from '@/lib/contact';
 import { donneesAccueil } from '@/modules/edition/accueil';
 import { FaqListe } from '@/ui/components/BlocsAccueil';
@@ -18,7 +18,7 @@ const MOTIFS = [
   {
     cle: 'vote',
     titre: 'Problème pour voter',
-    detail: 'Code non reçu, bouton bloqué…',
+    detail: 'Bouton bloqué, vote refusé…',
     message: 'Bonjour, j’ai un problème pour voter : ',
   },
   {
@@ -42,19 +42,33 @@ const MOTIFS = [
 ] as const;
 
 /** FAQ de support du vote. Elle double la FAQ de l'accueil avec les cas
- *  concrets que l'équipe recevra par WhatsApp pendant la finale. */
+ *  concrets que l'équipe recevra par WhatsApp pendant la finale.
+ *
+ *  Elle a promis pendant trois semaines une voix par catégorie et un code reçu
+ *  par WhatsApp, deux choses supprimées par la refonte. Une page de support qui
+ *  décrit un autre produit que celui qui tourne fabrique les demandes qu'elle
+ *  devait éviter : toute réponse qui touche à la règle du vote se relit avec
+ *  `/reglement-des-votes`, qui la compose à partir des réglages réels. */
 const FAQ_SUPPORT = [
   {
     q: 'Faut-il s’inscrire pour voter ?',
-    r: 'Non. Ouvre la fiche d’une finaliste et appuie sur Voter : c’est tout. Aucun numéro de téléphone, aucune adresse e-mail, aucun compte.',
+    r: 'Non. Ouvre la fiche d’une finaliste et appuie sur Voter : c’est tout. Aucun numéro de téléphone, aucune adresse e-mail, aucun compte, aucun code à recevoir.',
   },
   {
     q: 'Le bouton dit « déjà voté »',
-    r: 'Tu as déjà voté aujourd’hui dans cette catégorie. Tu peux voter dans l’autre catégorie tout de suite, et de nouveau demain à partir de 00 h 00, heure d’Abidjan.',
+    r: 'Tu as déjà voté aujourd’hui. C’est une seule voix par appareil et par jour, toutes catégories confondues : une seule finaliste par jour, celle que tu choisis. Tu pourras voter de nouveau demain à partir de 00 h 00, heure d’Abidjan.',
+  },
+  {
+    q: 'Puis-je voter pour une Autodidacte et une Diplômée le même jour ?',
+    r: 'Non. Ta voix du jour va à une seule finaliste, quelle que soit sa catégorie. Reviens demain pour en soutenir une autre.',
   },
   {
     q: 'Mon vote a-t-il bien été compté ?',
-    r: 'Si tu as vu « Ton vote est enregistré », il est compté. En cas de doute, réessaie : un même appareil ne peut pas voter deux fois le même jour dans la même catégorie, donc tu ne risques pas de voter en double.',
+    r: 'Si tu as vu « Ton vote est enregistré », il est compté. En cas de doute, réessaie : un même appareil ne peut pas voter deux fois le même jour, donc tu ne risques pas de voter en double.',
+  },
+  {
+    q: 'Je vote depuis le même wifi que mes collègues',
+    r: 'Chacun vote depuis son propre téléphone, et chaque téléphone a droit à sa voix : partager une connexion ne vous enlève rien. Un plafond quotidien existe par connexion, pour écarter les robots ; il est largement au-dessus d’un usage normal.',
   },
   {
     q: 'Je suis à l’étranger, puis-je voter ?',
@@ -63,6 +77,10 @@ const FAQ_SUPPORT = [
   {
     q: 'Rien ne se passe quand j’appuie sur Voter',
     r: 'Vérifie ta connexion et réessaie. Le vote fonctionne même sans JavaScript : si l’écran reste bloqué, recharge la page et appuie de nouveau.',
+  },
+  {
+    q: 'J’ai changé de téléphone, ou effacé mes données',
+    r: 'Ton appareil est reconnu par un identifiant déposé sur ton navigateur. Si tu l’effaces ou si tu changes d’appareil, tu pourras voter de nouveau : nous ne gardons ni ton nom, ni ton numéro.',
   },
 ];
 
@@ -155,6 +173,17 @@ export default async function PageContact({
                 </li>
               ))}
             </ul>
+            {/* Les réseaux sociaux sont dans le pied de page, pour n'avoir
+                qu'un seul endroit à corriger le jour où les vraies adresses
+                seront connues. */}
+            <a
+              href={CONTACT.siteGouliCo}
+              rel="noreferrer"
+              className="mt-s-4 inline-flex min-h-cible items-center gap-s-2 font-bold text-rose-600 underline"
+            >
+              <Globe size={18} strokeWidth={2} aria-hidden="true" />
+              goulico.ci
+            </a>
           </div>
         </div>
       </section>

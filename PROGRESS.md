@@ -21,6 +21,8 @@ Site multi-éditions de **Splendide Compétition**, la compétition commerciale 
 - `drizzle/0000` → `drizzle/0014` — migrations SQL (index unique partiel des votes, audit chaîné, déclencheurs)
 - `src/modules/candidates/requetes.ts` — fiches, liste des finalistes et **compteurs de voix publics**, chacun dans son cache
 - `src/ui/components/CompteurVoix.tsx` — le compteur public, deux formes (carte, fiche)
+- `src/ui/admin/Partenaires.tsx` — liste, tiroir glissant et modale ; l'état vient de l'URL, **aucun script**
+- `src/app/(public)/devenir-partenaire/page.tsx` — la page commerciale, alimentée par `donneesAccueil()`
 - `src/modules/edition/bandeau.ts` — les quatre vues du diaporama d'accueil : photo, point de visée, phrase
 - `src/ui/components/PhaseHero.tsx` + `globals.css` §« Bandeau d'accueil » — le diaporama, **entièrement en CSS**
 - `scripts/preparer-images.mjs` — recadre et réencode une photo de bandeau en WebP, sans dépendance d'image
@@ -44,7 +46,8 @@ Site multi-éditions de **Splendide Compétition**, la compétition commerciale 
 - [ ] **Lot 7 — partage, référencement, mesure, performance** : Open Graph réel, `?src=` attribué au vote, `sitemap.xml`, données structurées, `noindex` sur `/jury` et `/admin`, 11 événements d'analytics, Web Vitals · **avant la finale**
 - [ ] **Lot 8 — recette et sécurité** : 45 captures à 360 et 1440 px, revue AA, en-têtes et CSP, scénario k6, guide d'exploitation, astreinte de soirée · **avant la finale**
 - [ ] **Lot 9 — mise en ligne** : comptes externes, bascule des adaptateurs, migrations en ligne, domaine, clés Turnstile, sauvegardes
-- [ ] **Lot 6 — archives riches, actualités, kit presse, *Devenir partenaire*** · **après la finale**
+- [x] **Devenir partenaire** (hors lot, 15 décembre) : page commerciale complète — chiffres de l'édition vitrine pris en base, quatre apports, quatre formules sans montant, prix et parts de l'édition en cours, logos, contacts directs. **Sans formulaire ni dossier PDF**, voir les points bloquants.
+- [ ] **Lot 6 — archives riches, actualités, kit presse** · **après la finale**
 
 ## Décisions prises
 - 2026-11-08 — **Unicité du vote portée par l'index partiel `votes_unicite`** (`where etat = 'valide'`), jamais en TypeScript — la base est le seul arbitre fiable sous concurrence ; on attrape la violation et on répond « déjà voté ». Les votes ne sont jamais supprimés, seulement invalidés avec motif.
@@ -94,6 +97,11 @@ Site multi-éditions de **Splendide Compétition**, la compétition commerciale 
 - 2026-12-15 — **Une compétition ne se supprime que si elle n'a jamais existé publiquement** : pas en ligne, pas proclamée, aucune voix, et le mot `SUPPRIMER`. La base pose le dernier verrou (`votes.edition_id` en `RESTRICT`) ; l'écran dit la raison en français plutôt que de laisser remonter une violation de clé étrangère. Le journal d'audit enregistre année, nom et décompte **avant** l'effacement — après, il n'y aurait plus rien à nommer.
 - 2026-12-15 — **La fenêtre enregistrée est rappelée en toutes lettres** sous les deux champs. `datetime-local` suit la langue du navigateur : en anglais il écrit `12/29/2026`, et une équipe non technique ne doit jamais avoir à deviner le mois.
 
+- 2026-12-15 — **Les panneaux du back-office restent des adresses, habillées en tiroir et en modale.** `?ajouter=1`, `?modifier=`, `?supprimer=` sont rendus par le serveur et seulement *présentés* en surcouche, par des keyframes CSS. Rien à hydrater, le lien se partage et se recharge, l'écran marche sans script — mais sans script, Échap ne ferme pas : d'où `role="dialog"` **sans** `aria-modal`, qui prétendrait masquer une page qui reste atteignable au clavier.
+- 2026-12-15 — **Un refus s'affiche dans le panneau ouvert, pas au-dessus de la liste** — le voile le cacherait, et la personne verrait son formulaire revenir sans savoir pourquoi. La route rouvre donc aussi le tiroir d'ajout (`&ajouter=1`).
+- 2026-12-15 — **`/devenir-partenaire` sans formulaire.** La table `demandes` existe et a les bonnes colonnes, mais **aucun écran du back-office ne la lit** : un formulaire aurait avalé les demandes des entreprises en silence. La page mène à WhatsApp, au téléphone et aux bureaux, ce que l'équipe relève réellement. À rouvrir avec l'écran qui va avec.
+- 2026-12-15 — **Les montants des formules de partenariat ne sont pas publiés** (arbitrage V21 du brief) : contreparties sur la page, prix dans le dossier remis après un premier échange.
+
 ## Bugs connus / points bloquants
 
 ### Ce qui bloque vraiment
@@ -112,6 +120,10 @@ Site multi-éditions de **Splendide Compétition**, la compétition commerciale 
 - **Dates à confirmer** : ouverture du 20 janvier, clôture du 3 février, date de la cérémonie.
 - **Six bandeaux de pages attendent encore leur photo** : cérémonie 2025 (palmarès, archives), mur de presse (devenir-partenaire, presse), plateau télé (actualités), équipe au bureau de Yopougon (contact). Les huit photos de `docs/images/` sont des commerçantes : aucune ne convient à ces six pages, qui gardent donc leur fond hachuré et leur repère de recette. `/le-concept`, `/edition/2026` et `/candidater` sont servies.
 
+- **Aucun écran du back-office ne lit la table `demandes`.** `demandesNonTraitees()` est appelée sur l'écran Partenaires et son résultat jeté. Tant que c'est vrai, aucun formulaire public ne doit écrire dedans.
+- **Les deux liens de réseaux sociaux du pied de page sont des gabarits** : `https://www.facebook.com/` et `https://www.youtube.com/`, les pages d'accueil des plateformes, sur **toutes** les pages du site (`src/ui/components/Footer.tsx`). À remplacer par les vraies adresses de Gouli & Co, ou à retirer.
+- **Le dossier de partenariat PDF n'existe pas** : la page le promet « après un premier échange », ce qui est tenable tant que l'équipe l'envoie à la main. C'est un livrable client (brief §8, ligne 814).
+
 ### Pièges connus, non des bugs
 - Les fonctions `unstable_cache` renvoient des **chaînes ISO**, jamais des `Date`.
 - **Le service de vote lit le cache, pas la base** : changer une date en base ne suffit pas, il faut attendre que la fiche la serve.
@@ -119,13 +131,15 @@ Site multi-éditions de **Splendide Compétition**, la compétition commerciale 
 - Une erreur PostgreSQL a son vrai message dans `e.cause` (`detailSql()`).
 - Le preset du design met `md` à **1024 px** et `sm` à 768 px.
 - Toute écriture du back-office qui change l'affichage public doit appeler `invaliderEdition()`.
+- **`space-y-*` pose une marge haute sur chaque enfant sauf le premier** : sur un élément `fixed inset-0`, cette marge le décale et laisse le haut de l'écran à découvert sous le voile. Les surcouches se placent hors de l'empilement.
 - Les parts d'une édition perdent leur précision au premier passage par l'écran (0,375 → 0,380) : l'écran travaille en pourcentages entiers, et la somme reste exactement 1. À savoir, pas à corriger.
 
 ## Prochaine étape
-**L'onglet Configuration est livré : les dates se règlent, et un brouillon se supprime.** Deux choses à trancher, puis le périmètre d'avant-finale reprend.
+**L'écran Partenaires est passé en tiroir et en modale, et `/devenir-partenaire` est une vraie page.** Trois choses à trancher, puis le périmètre d'avant-finale reprend.
 
-1. **Fusionner `refonte-back-office` dans `main`** — seize commits, tout vert. Une décision.
+1. **Fusionner `refonte-back-office` dans `main`** — dix-neuf commits, tout vert. Une décision.
 2. **Les clés Turnstile**, et le widget à poser dans la page de vote. Sans elles, le captcha est branché mais inerte.
+3. **Les vraies adresses de réseaux sociaux**, pour le pied de page — et la réponse sur le formulaire de partenariat : écran back-office des demandes, ou on reste sur WhatsApp.
 
 Puis, dans l'ordre d'utilité :
 
@@ -145,3 +159,5 @@ Puis, dans l'ordre d'utilité :
 - 2026-12-15 *(suite)* — **Liste unique, compteurs publics, un vote par jour.** Trois demandes du client dans la même séance. (1) Les onglets de catégorie disparaissent de `/edition/2026/finalistes` : la catégorie se lit sur chaque carte. (2) **Les compteurs de voix deviennent publics** — le nombre sur chaque carte, le nombre et la part de sa catégorie sur la fiche, jamais de rang ; `voixDeLEdition()` a son propre cache pour ne pas effondrer celui de la liste. (3) **Migration `0013`** : `votes_unicite` passe à `(edition_id, appareil, jour_vote)`, une seule voix par jour toutes catégories confondues ; la fonctionnalité « l'autre catégorie est encore disponible » disparaît avec elle, ainsi que sept textes publics qui annonçaient l'ancienne règle. Au passage, **« Accueil » entre au menu principal**. Et **la FAQ publiée sur l'accueil promettait encore un « code sur WhatsApp »** depuis la refonte : elle vit en base, donc aucun test ni aucune relecture de code ne pouvait l'attraper — **migration `0014`** la corrige sans toucher aux archives 2025 ni à l'ordre des questions. **122 tests de domaine**, 2 nouveaux parcours sur les compteurs, 2 sur le menu.
 - 2026-12-15 *(suite)* — **Bandeau d'accueil immersif : quatre photos qui défilent.** Les huit images de `docs/images/` sont préparées par `scripts/preparer-images.mjs` (WebP, recadrage latéral, encodage dans Chromium, aucune dépendance ajoutée) : quatre pour le bandeau, trois pour `/le-concept`, `/edition/2026` et `/candidater`. Le diaporama est **en CSS seul** — keyframes, décalage négatif par rang, zoom lent, jauges de progression, arrêt sous `prefers-reduced-motion` ; **zéro JavaScript ajouté**, accueil à 111,1 ko sur 135. Quatre phrases fortes tirées du brief, une par idée. Trois corrections en chemin : une erreur de phase affichait les quatre vues superposées au premier rendu ; deux de mes phrases reprenaient mot pour mot des citations déjà publiées sur l'accueil et sur « Le concept » ; et **le voile de `PageHero` tombait à 2,4:1 pour l'accent rose** sur une photo claire, défaut invisible tant qu'aucune page n'avait de photo — renforcé à 3,3:1 dans le pire cas. **122 tests de domaine, 114 parcours Playwright**, dont trois nouveaux sur le diaporama.
 - 2026-12-15 *(suite)* — **Onglet Configuration, et suppression d'une compétition.** Une édition était figée dès l'assistant : ni son nom, ni ses dates, ni son plafond par IP ne se reprenaient, et les deux seuls leviers étaient « ouvrir » et « fermer les votes maintenant ». Le quatrième onglet règle nom, fenêtre de vote, plafond par IP, description et lieu de cérémonie ; le statut se déduisant des dates, déplacer la fermeture ferme les votes dans la seconde. La suppression est réservée à ce qui n'a jamais existé publiquement — pas en ligne, pas proclamée, aucune voix — avec le mot `SUPPRIMER` et une trace au journal d'audit **avant** l'effacement. La règle de la fenêtre est désormais écrite une seule fois (`validerFenetre()`), partagée avec l'assistant qui en portait une copie. **136 tests de domaine** (14 nouveaux sur les validations et les garde-fous de suppression) et **126 parcours Playwright**, dont six nouveaux : déplacer la fenêtre et la remettre, refuser une fenêtre à l'envers, refuser un plafond hors bornes posté hors page, refuser la suppression d'une édition en ligne, supprimer un brouillon, et la tenue à 360 px.
+- 2026-12-15 *(suite)* — **Partenaires : bouton d'ajout en haut, tiroir glissant, modale de suppression.** Les trois formulaires quittent le bas de page. Ce sont toujours des **adresses** rendues par le serveur, seulement habillées en CSS : le lien se partage, se recharge, et l'écran marche sans une ligne de script. Deux conséquences traitées : un refus ne peut plus s'afficher au-dessus de la liste, le voile le cacherait — il passe dans le panneau, et la route rouvre le tiroir d'ajout ; et **les panneaux ont dû sortir de l'empilement `space-y-s-8`**, qui posait une marge haute de 32 px sur un élément `fixed inset-0` et laissait le haut de l'écran à découvert (mesuré, pas deviné). **136 tests de domaine, 5 parcours Partenaires**, dont deux nouveaux : les panneaux restent des adresses (ouverture directe, présence dans le HTML sans script, fermeture), et la recette 360 px couvre le tiroir et la modale.
+- 2026-12-15 *(suite)* — **`/devenir-partenaire` construite, `/contact` corrigée.** La page partenaire n'était qu'un « en préparation » : elle présente maintenant les chiffres de l'édition vitrine **pris en base**, quatre apports, les quatre formules — celles-là même que le back-office enregistre — sans aucun montant, les prix et les parts de l'édition en cours, les logos réels et les contacts directs. **Pas de formulaire** : la table `demandes` existe mais aucun écran ne la lit, et un formulaire aurait avalé les demandes en silence. Sur `/contact`, **la FAQ de support décrivait encore un autre produit** — « code non reçu », « tu peux voter dans l'autre catégorie tout de suite », « deux fois le même jour dans la même catégorie » : trois promesses fausses depuis la migration `0013`, sur la page même où l'on vient quand le vote est refusé. Réécrite sur la règle en vigueur, avec trois questions de plus (wifi partagé, changement d'appareil, deux catégories le même jour). **29 parcours publics verts**, dont cinq nouveaux.

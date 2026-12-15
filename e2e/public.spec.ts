@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { fermerBase, finalistesEnBase, partsEnBase } from './aide-vote';
+import { base, fermerBase, finalistesEnBase, partsEnBase } from './aide-vote';
 
 /** Le site public : aucune entrée de navigation ne doit mener nulle part, et
  *  rien ne doit déborder à 360 px. */
@@ -289,5 +289,81 @@ test.describe('diaporama du bandeau d’accueil', () => {
       .locator('div.bandeau-vue')
       .evaluateAll((els) => els.map((e) => Number(getComputedStyle(e).opacity)));
     expect(opacites).toEqual([1, 0, 0, 0]);
+  });
+});
+
+test.describe('devenir partenaire', () => {
+  test('la page présente les quatre formules, sans montant', async ({ page }) => {
+    await page.goto('/devenir-partenaire');
+
+    // Les quatre formules sont celles de la liste du back-office : ce que la
+    // page promet et ce que l'équipe enregistre sont la même chose.
+    const formules = page.locator('#formules').getByRole('heading', { level: 3 });
+    await expect(formules).toHaveText([
+      'Partenaire institutionnel',
+      'Sponsor principal',
+      'Sponsor d’épreuve',
+      'Partenaire média',
+    ]);
+
+    // Arbitrage du brief : les contreparties sont publiques, les prix restent
+    // dans le dossier. Une page qui affiche un tarif ferme la négociation.
+    await expect(page.locator('#formules')).not.toContainText(/FCFA/);
+
+    // Chaque formule mène à un échange, avec son nom déjà dans le message.
+    const lien = page
+      .locator('#formules')
+      .getByRole('link', { name: /demander le dossier/i })
+      .first();
+    const href = await lien.getAttribute('href');
+    expect(decodeURIComponent(href ?? '')).toContain('Partenaire institutionnel');
+  });
+
+  test('les chiffres viennent de la base, jamais du code', async ({ page }) => {
+    const [attendu] = await base()`
+      select blocs -> 'chiffres' -> 0 ->> 'libelle' as libelle
+      from contenus where type = 'page' and slug = 'chiffres' limit 1`;
+    test.skip(!attendu?.libelle, 'aucun chiffre publié dans ce jeu de données');
+
+    await page.goto('/devenir-partenaire');
+    await expect(page.getByText(attendu.libelle as string)).toBeVisible();
+  });
+
+  test('l’écran tient dans 360 px', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto('/devenir-partenaire');
+    const { defilement, visible } = await page.evaluate(() => ({
+      defilement: document.documentElement.scrollWidth,
+      visible: document.documentElement.clientWidth,
+    }));
+    expect(defilement).toBeLessThanOrEqual(visible);
+  });
+});
+
+test.describe('contact', () => {
+  test('la FAQ de support décrit la règle du vote en vigueur', async ({ page }) => {
+    await page.goto('/contact');
+
+    // Elle a promis pendant trois semaines une voix par catégorie et un code
+    // reçu sur WhatsApp : deux choses supprimées par la refonte.
+    const corps = page.locator('body');
+    await expect(corps).not.toContainText(/dans l’autre catégorie/);
+    await expect(corps).not.toContainText(/[Cc]ode non reçu/);
+    await expect(corps).toContainText(/toutes catégories confondues/);
+
+    // Les quatre portes d'entrée mènent toutes à WhatsApp, avec leur motif.
+    const motifs = page.getByRole('link', { name: /je veux participer/i });
+    await expect(motifs).toHaveCount(1);
+    expect(await motifs.getAttribute('href')).toContain('wa.me');
+  });
+
+  test('l’écran tient dans 360 px', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto('/contact');
+    const { defilement, visible } = await page.evaluate(() => ({
+      defilement: document.documentElement.scrollWidth,
+      visible: document.documentElement.clientWidth,
+    }));
+    expect(defilement).toBeLessThanOrEqual(visible);
   });
 });
