@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, ne, sql as raw } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { categories, contenus, editions, prix } from '@/db/schema';
+import { validerFenetre } from '@/modules/admin/configuration';
 import {
   CATEGORIES_PAR_DEFAUT,
   FAQ_VOTE_PAR_DEFAUT,
@@ -102,13 +103,10 @@ export function validerEntree(entree: EntreeNouvelleEdition): string | null {
     return `Les deux parts font ${parts.public + parts.jury} % ensemble : il en faut 100.`;
   }
   if (parts.public < 0 || parts.jury < 0) return 'Une part ne peut pas être négative.';
-  if (entree.ouverture && entree.fermeture && entree.ouverture >= entree.fermeture) {
-    return 'La fermeture des votes doit être postérieure à l’ouverture.';
-  }
-  if (entree.fermeture && !entree.ouverture) {
-    return 'Une fermeture sans ouverture : renseignez les deux dates, ou aucune.';
-  }
-  return null;
+
+  // La règle de la fenêtre est partagée avec l'onglet Configuration : deux
+  // endroits qui la valideraient séparément finiraient par diverger.
+  return validerFenetre(entree.ouverture, entree.fermeture);
 }
 
 export async function creerEdition(

@@ -37,10 +37,15 @@ function formaterDate(iso: string | null): string {
   });
 }
 
-export default async function Competitions() {
+export default async function Competitions({
+  searchParams,
+}: {
+  searchParams: Promise<{ ok?: string }>;
+}) {
   const session = await sessionAdmin();
   if (!session) redirect('/admin/connexion');
 
+  const { ok } = await searchParams;
   const competitions = await listeCompetitions();
   const alertes = await gardeFousDesactives();
 
@@ -59,6 +64,17 @@ export default async function Competitions() {
             </LienBouton>
           }
         />
+
+        {/* Une compétition supprimée n'a plus d'écran où se confirmer : le
+            message atterrit donc ici, sur la liste d'où elle a disparu. */}
+        {ok && (
+          <p
+            role="status"
+            className="mt-s-6 rounded-champ bg-succes-50 p-s-4 font-bold text-succes-900"
+          >
+            {ok}
+          </p>
+        )}
 
         {alertes.length > 0 && (
           <div

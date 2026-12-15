@@ -56,7 +56,7 @@ Le back-office a été refondu en décembre 2026 sur une règle : **un écran, u
 
 - **Trois entrées de menu** : Compétitions, Partenaires, Mon compte. **Un seul rôle**, Administrateur.
 - **L'accueil liste les compétitions**, une carte par édition, avec **un seul bouton** par carte — celui que son statut désigne. Le libellé et la cible viennent de `ACTION_STATUT`, dans `src/modules/edition/statut.ts`.
-- **Chaque compétition a trois onglets**, qui sont de vraies adresses : `/admin/competition/{annee}/{finalistes,votes,resultats}`. L'adresse sans onglet redirige vers celui du statut.
+- **Chaque compétition a quatre onglets**, qui sont de vraies adresses : `/admin/competition/{annee}/{finalistes,votes,resultats,configuration}`. L'adresse sans onglet redirige vers celui du statut.
 - **Une compétition se crée en trois étapes** (`/admin/competition/nouvelle`), et elle est enregistrée **dès la première** : on peut quitter et reprendre.
 
 ### Le statut d'une édition se déduit des dates
@@ -64,7 +64,10 @@ Le back-office a été refondu en décembre 2026 sur une règle : **un écran, u
 Il n'est **pas stocké**. `statutEdition()` le calcule : `brouillon` → `votes_a_venir` → `votes_ouverts` → `votes_clos` → `resultats_publies`. Les deux premières bascules se font donc seules, le jour venu, sans que personne clique et sans tâche planifiée.
 
 - Trois endroits lisent cette règle de la même façon : le service de vote, les écrans, et le déclencheur `votes_fenetre` en base. Il n'y a pas deux vérités qui pourraient se contredire.
-- « Ouvrir les votes maintenant » **déplace la date d'ouverture**, il ne pose pas un drapeau.
+- « Ouvrir les votes maintenant » **déplace la date d'ouverture**, il ne pose pas un drapeau. L'onglet Configuration règle les deux dates à la main, pour décaler une fenêtre à l'avance plutôt que de l'ouvrir dans la seconde.
+- **L'onglet Configuration ne touche ni à l'année ni aux parts.** L'année est l'adresse de la compétition, côté public (`/edition/2026`) comme au back-office : la changer casserait des liens déjà partagés et le palmarès. Les parts restent dans l'onglet Résultats, où l'on voit le classement se déplacer quand on les change.
+- **La règle de la fenêtre est écrite une fois**, dans `validerFenetre()` (`src/modules/admin/configuration.ts`) : l'assistant de création et l'onglet Configuration la partagent. La base pose le même garde-fou, `editions_fenetre_ordonnee`, mais en SQL.
+- **Une compétition ne se supprime que si elle n'a jamais existé publiquement** : pas en ligne, pas proclamée, aucune voix, et le mot `SUPPRIMER`. Les trois conditions sont revérifiées dans la route, pas seulement à l'écran. Le dernier verrou est en base : `votes.edition_id` est en `RESTRICT`. La cascade emporte catégories, participations, prix, contenus, médias et anomalies ; les fiches des candidates restent, elles peuvent participer à une autre édition. Le journal d'audit enregistre année, nom et décompte **avant** l'effacement.
 - `est_publiee` est l'interrupteur public, séparé des dates : une édition peut être en ligne avec ses votes à venir.
 - La proclamation est **manuelle et définitive**. Elle tient aussi lieu d'archivage : une édition proclamée reste au palmarès et plus rien ne la fait bouger.
 - **Les candidates sont ajoutées par les admins**, pas par inscription publique. `/candidater` renvoie vers WhatsApp.

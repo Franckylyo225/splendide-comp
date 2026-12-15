@@ -1,6 +1,6 @@
 import { Onglets } from './Onglets';
 
-/** Les trois onglets d'une compétition.
+/** Les quatre onglets d'une compétition.
  *
  *  Posés par **chaque page**, et non par le gabarit : un gabarit serveur ne
  *  connaît pas l'adresse courante, et un composant client qui lirait
@@ -12,7 +12,7 @@ export function OngletsCompetition({
   actif,
 }: {
   annee: number;
-  actif: 'finalistes' | 'votes' | 'resultats';
+  actif: 'finalistes' | 'votes' | 'resultats' | 'configuration';
 }) {
   const base = `/admin/competition/${annee}`;
   return (
@@ -23,6 +23,7 @@ export function OngletsCompetition({
         { cle: 'finalistes', libelle: 'Finalistes', href: `${base}/finalistes` },
         { cle: 'votes', libelle: 'Votes', href: `${base}/votes` },
         { cle: 'resultats', libelle: 'Résultats', href: `${base}/resultats` },
+        { cle: 'configuration', libelle: 'Configuration', href: `${base}/configuration` },
       ]}
     />
   );
