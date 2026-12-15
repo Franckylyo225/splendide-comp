@@ -1,9 +1,9 @@
 # PROGRESS — Splendide Compétition
-Dernière mise à jour : 2026-12-01
+Dernière mise à jour : 2026-12-15
 
 ## Objectif du projet
-Site multi-éditions de **Splendide Compétition**, la compétition commerciale féminine portée par Gouli & Co (Côte d'Ivoire). Le cœur est la **finale digitale** : une fiche par finaliste avec sa vidéo de vente, et un vote public gratuit vérifié par code reçu sur WhatsApp. Autour : un espace jury privé et un back-office en français.
-**Échéance qui commande tout : ouverture des votes le mercredi 20 janvier 2027**, mise en ligne votes fermés le 13 janvier.
+Site multi-éditions de **Splendide Compétition**, la compétition commerciale féminine portée par Gouli & Co (Côte d'Ivoire). Le cœur est la **finale digitale** : une fiche par finaliste avec sa vidéo de vente, et un vote public gratuit, **en un clic, sans inscription**. Autour, un back-office en français, refondu en décembre 2026 sur la règle « un écran, une tâche, un bouton ».
+**Échéance qui commande tout : ouverture des votes le mercredi 20 janvier 2027**, mise en ligne votes fermés le 13 janvier. *(Calendrier en cours de replanification avec Gouli & Co.)*
 
 ## Stack et commandes
 - **Stack** : Next.js 15.5.29 (App Router) · TypeScript strict · Tailwind 3 sur les tokens du design · PostgreSQL 16 + Drizzle, migrations SQL écrites à la main · Vitest · Playwright. Tout appel externe passe par `src/lib/adapters/`, donc le projet tourne en local **sans aucun compte externe**.
@@ -17,26 +17,27 @@ Site multi-éditions de **Splendide Compétition**, la compétition commerciale 
 - `docs/PLAN_DEV.md` — lots, calendrier, jalons datés
 - `docs/ARCHITECTURE.md` — adaptateurs, chemin d'écriture du vote, budget mesuré
 - `design/CLAUDE.md`, `design/docs/SCREENS.md`, `design/docs/COMPONENTS.md` — tout ce qui concerne l'interface (dossier **en lecture seule**)
-- `src/db/schema.ts` — 25 tables Drizzle
-- `drizzle/0000` → `drizzle/0008` — migrations SQL (index unique partiel des votes, audit chaîné, déclencheurs)
-- `src/modules/vote/{service,regles}.ts` — domaine du vote
-- `src/modules/edition/{courante,accueil,etapes,modele}.ts` — cycle de vie et accueil de l'édition
-- `src/modules/admin/{auth,comptes}.ts` — droits (`DROITS`) et comptes du back-office
-- `src/middleware.ts`, `src/modules/jury/jeton-session.ts` — session glissante du jury (Edge, jose seulement)
-- `src/lib/securite/image.ts` — validation d'image par les premiers octets, partagée photos de profil / logos
+- `src/db/schema.ts` — 16 tables Drizzle
+- `drizzle/0000` → `drizzle/0012` — migrations SQL (index unique partiel des votes, audit chaîné, déclencheurs)
+- `src/modules/vote/{service,regles,appareil}.ts` — domaine du vote et identité d'appareil
+- `src/modules/edition/statut.ts` — **le statut se déduit des dates**, il n'est pas stocké
+- `src/modules/admin/{competitions,prix,finalistes,comptes}.ts` — le back-office
+- `src/modules/results/{score,calcul}.ts` — classement à deux composantes et proclamation
+- `src/middleware.ts` — cookie d'appareil et sessions du back-office (Edge, jose seulement)
+- `src/lib/securite/image.ts` — validation d'image par les premiers octets, partagée profils / logos / finalistes
 - `scripts/seed.ts` — jeu de données des trois éditions (`--demo`, `--reel`, `--securise`)
 
 ## État d'avancement
 - [x] **Lot 0 — socle** : Next 15.5, Tailwind sur le preset du design, polices locales, PostgreSQL 16, Vitest, Playwright, budget perf, règle des adaptateurs
 - [x] **Lot 1 — modèle de données** : 25 tables, migrations à la main, 8 adaptateurs, E.164, hachage des numéros, `Header`/`Footer`
-- [x] **Lot 2 — parcours de vote** ⭐ : fiche candidate, liste filtrable, modale en trois étapes, parcours complet **sans JavaScript**, session votant 30 j, limitation de débit, audit, aperçu social
+- [x] **Lot 2 — parcours de vote** ⭐ : fiche candidate, liste filtrable, **vote en un clic**, parcours complet **sans JavaScript**, unicité par appareil, plafond par IP, captcha branché, audit, aperçu social
 - [x] **Lot 3 — site public** : accueil à six phases piloté par la base, Le concept, L'édition, Contact, pages légales, palmarès, archives
-- [x] **Lot 4 — espace jury** : lien d'invitation à usage unique, session glissante 2 h, grille de six critères, brouillon auto, validation définitive, récapitulatif imprimable
+- [x] ~~**Lot 4 — espace jury**~~ : **supprimé** par la refonte. Les jurés transmettent leurs notes à l'équipe, qui saisit une note sur 20 par finaliste.
 - [x] **Partenaires** (hors lot, fait en novembre) : liste unique, logos téléversés, ordre et rôle affiché, suppression
 - [x] **Refonte du back-office** (étapes A à G, 1er–3 décembre) : vote en un clic par appareil, accueil « Compétitions », trois onglets, prix et proclamation, assistant de création, pages publiques. **Suite de recette entièrement verte.**
 - [ ] **Lot 7 — partage, référencement, mesure, performance** : Open Graph réel, `?src=` attribué au vote, `sitemap.xml`, données structurées, `noindex` sur `/jury` et `/admin`, 11 événements d'analytics, Web Vitals · **avant la finale**
 - [ ] **Lot 8 — recette et sécurité** : 45 captures à 360 et 1440 px, revue AA, en-têtes et CSP, scénario k6, guide d'exploitation, astreinte de soirée · **avant la finale**
-- [ ] **Lot 9 — mise en ligne** : comptes externes, bascule des adaptateurs, migrations en ligne, domaine, plafonds OTP, sauvegardes
+- [ ] **Lot 9 — mise en ligne** : comptes externes, bascule des adaptateurs, migrations en ligne, domaine, clés Turnstile, sauvegardes
 - [ ] **Lot 6 — archives riches, actualités, kit presse, *Devenir partenaire*** · **après la finale**
 
 ## Décisions prises
@@ -73,26 +74,40 @@ Site multi-éditions de **Splendide Compétition**, la compétition commerciale 
 - 2026-11-?? — **Pas de champ de saisie dans une cellule de tableau en défilement** — à 360 px, un `w-[120px]` déjoue le confinement d'`overflow-x-auto` et fait déborder la page entière. L'édition se fait dans une fiche sous la liste.
 
 ## Bugs connus / points bloquants
-- **Travail non commité** : 103 chemins modifiés ou non suivis, du 9 au 25 novembre — 6 migrations SQL, le découpage du back-office, l'écran Partenaires, `/dev-media`, la création d'édition, trois parcours Playwright. Dernier commit : 8 novembre. Un disque perdu = un mois perdu. **Risque le plus cher du projet aujourd'hui.**
-- **Le code ne compile pas encore sur `refonte-back-office`** : 18 erreurs de typage restantes, **toutes dans les pages publiques de l'étape G** — `edition/[annee]` (7), `edition/[annee]/finalistes` (4), `palmares/requetes` (3), `reglement-des-votes` (2), `conditions-participation` (2). Le vote, le back-office et les résultats sont propres.
-- **`pnpm e2e` complet n'est pas exploitable avant l'étape G.** Les 4 pages publiques qui ne compilent pas font échouer 40 parcours (`public.spec` 36, `navigation.spec` 4) — attendu — mais **dégradent aussi le serveur de recette pour les fichiers suivants** : `socle.spec` et un parcours du back-office échouent ensuite alors qu'ils passent isolément et dans une série qui exclut ces deux fichiers (47 sur 48). Vérifié : `/`, `/admin/connexion` et `/vote/candidate-01` répondent normalement sur un serveur neuf. À revérifier dès que l'étape G fait compiler ces pages ; ne pas chercher plus loin avant.
-- **Le captcha est reporté, pas écarté.** Tant qu'il n'est pas branché, un client sans cookie obtient un appareil neuf à chaque requête : un script peut voter en boucle, freiné seulement par le plafond de 40 votes par IP et par jour. L'adaptateur `src/lib/adapters/captcha.ts` existe et n'attend qu'un appel dans `voter()`. **À faire avant l'ouverture des votes du 20 janvier**, avec le second facteur du back-office (`pnpm db:seed --securise`).
-- **`e2e/navigation.spec.ts` et `e2e/public.spec.ts` restent périmés** : ils attendent « L'édition 2026 » et « Candidater » au menu, là où l'en-tête affiche « Édition 2026 » et un lien WhatsApp. À reprendre à l'étape G, avec les pages publiques.
-- **`pnpm e2e` dure 46 minutes et 29 tests n'ont pas été joués** sur la suite complète du 1er décembre, sans `maxFailures` ni `globalTimeout` au réglage. `navigation.spec.ts` seul prend 32 s : la lenteur vient d'ailleurs. À élucider avant de s'appuyer sur la suite pendant la refonte.
-- **Réglages de recette à rallumer avant le 20 janvier** : `regles_de_vote.exige_otp` et `utilisateurs.deux_facteurs_actif` sont **désactivés**. `pnpm db:seed --securise` rétablit les deux. Sans eux, n'importe quel numéro permet de voter.
-- **Contenus des finalistes en retard** : photos, vidéos et présentations attendues de Gouli & Co le **27 novembre**. À relancer.
-- **Compte WhatsApp Business non confirmé** : s'il n'aboutit pas avant le 13 janvier, le SMS devient le canal primaire, à budgéter autrement.
-- **Dates à confirmer** par Gouli & Co : ouverture du 20 janvier, clôture du 3 février, date de la cérémonie.
-- **Pièges connus, non des bugs** : les fonctions `unstable_cache` renvoient des chaînes ISO, jamais des `Date` ; une erreur PostgreSQL a son vrai message dans `e.cause` (`detailSql()`) ; le preset du design met `md` à 1024 px et `sm` à 768 px ; toute écriture du back-office qui change l'affichage public doit appeler `invaliderEdition()`.
+
+### Ce qui bloque vraiment
+- **La branche `refonte-back-office` n'est pas fusionnée dans `main`.** Onze commits, `pnpm verif` et `pnpm e2e` verts, chaîne `0000 → 0012` rejouable depuis une base vide. C'est une décision à prendre, pas une tâche.
+- **Le second facteur du back-office est désactivé** pour la recette. `pnpm db:seed --securise` le rallume. **Avant l'ouverture des votes.**
+- **Turnstile n'a pas de clés.** Le captcha est branché et testé en mode `pass` ; il faut `TURNSTILE_SITE_KEY` et `TURNSTILE_SECRET`, et poser `CAPTCHA=turnstile`. Sans elles, le vote reste tenu par l'appareil reconnu et le plafond par IP — ce n'est pas une porte ouverte, mais c'est une protection en moins contre les fermes de clics.
+- **Le widget Turnstile n'est pas posé dans la page.** L'adaptateur valide un jeton côté serveur ; il n'y a encore rien qui en produise un. À faire avec les clés.
+
+### En attente de Gouli & Co
+- **Les 17 finalistes** : les cartes ont été envoyées le 3 décembre, mais **les fichiers ne sont pas sur le disque** et ce sont des **cartes composées** (numéro, nom, catégorie et commune incrustés dans l'image), là où le site dessine lui-même ces mentions. Il faut les **portraits sans texte**, dans un dossier, pour écrire le script d'import.
+- **Trois points à trancher sur cette liste** : elles sont 17 et non 20 ; **deux Diplômées seulement** sur dix-sept, alors qu'un prix d'un million se joue par catégorie ; et la **commune** (Gagnoa, Ouragahio) n'a plus de place dans le modèle depuis le retrait des zones — `candidates.ville` existe et pourrait l'accueillir sans migration, si la commune doit être publique.
+- **Vidéos de vente et présentations** des finalistes.
+- **Compte WhatsApp Business** : il ne sert plus au vote, mais il reste le canal de contact du pied de page et de `/candidater`.
+- **Dates à confirmer** : ouverture du 20 janvier, clôture du 3 février, date de la cérémonie.
+
+### Pièges connus, non des bugs
+- Les fonctions `unstable_cache` renvoient des **chaînes ISO**, jamais des `Date`.
+- **Le service de vote lit le cache, pas la base** : changer une date en base ne suffit pas, il faut attendre que la fiche la serve.
+- **Une entrée de cache antérieure à une migration donne un résultat faux, pas une erreur.** En local, arrêter le serveur et effacer `.next` après une migration.
+- Une erreur PostgreSQL a son vrai message dans `e.cause` (`detailSql()`).
+- Le preset du design met `md` à **1024 px** et `sm` à 768 px.
+- Toute écriture du back-office qui change l'affichage public doit appeler `invaliderEdition()`.
+- Les parts d'une édition perdent leur précision au premier passage par l'écran (0,375 → 0,380) : l'écran travaille en pourcentages entiers, et la somme reste exactement 1. À savoir, pas à corriger.
 
 ## Prochaine étape
-**La refonte est terminée. Trois choses à trancher, puis le périmètre d'avant-finale reprend.**
+**La refonte et le durcissement du vote sont terminés.** Deux choses à trancher, puis le périmètre d'avant-finale reprend.
 
-1. **Fusionner `refonte-back-office` dans `main`** — huit commits, `pnpm verif` et `pnpm e2e` verts, chaîne de migrations rejouable depuis une base vide. C'est une décision, pas une tâche.
-2. **Brancher le captcha** dans `voter()` : l'adaptateur `src/lib/adapters/captcha.ts` existe et n'attend qu'un appel. Tant qu'il manque, un client sans cookie obtient un appareil neuf à chaque requête, et seul le plafond de 40 voix par IP et par jour le freine. **Avant l'ouverture des votes du 20 janvier.**
-3. **Rallumer le second facteur** du back-office (`pnpm db:seed --securise`), même échéance.
+1. **Fusionner `refonte-back-office` dans `main`** — onze commits, tout vert. Une décision.
+2. **Les clés Turnstile**, et le widget à poser dans la page de vote. Sans elles, le captcha est branché mais inerte.
 
-Ensuite, le périmètre gelé d'avant-finale : **lot 7** (partage, référencement, données structurées, analytics, Web Vitals) et **lot 8** (recette des 45 captures à 360 et 1440 px, revue d'accessibilité AA, en-têtes et CSP, test de charge, guide d'exploitation). Le jalon J3 du 11 décembre est dépassé par la refonte : à replanifier avec Gouli & Co.
+Puis, dans l'ordre d'utilité :
+
+- **Importer les 17 finalistes** dès que les portraits sans texte sont sur le disque : script d'import (nom, catégorie, commune, photo) plutôt qu'une saisie une par une. Trois points à trancher d'abord, voir « En attente de Gouli & Co ».
+- **Lot 7** — partage et référencement : Open Graph vérifié sur appareils réels, `?src=` attribué au vote, `sitemap.xml`, données structurées, `noindex` sur `/admin`, analytics derrière l'adaptateur, Web Vitals.
+- **Lot 8** — recette et sécurité : captures à 360 et 1440 px, revue d'accessibilité AA, en-têtes et CSP, test de charge, guide d'exploitation, astreinte de soirée.
 
 **`docs/DESIGN_BRIEF.md` et `docs/PLAN_DEV.md` décrivent l'avant-refonte** — espace jury, vote par code, phases, trois rôles. À reprendre, ou à marquer comme historiques.
 
@@ -108,3 +123,5 @@ Ensuite, le périmètre gelé d'avant-finale : **lot 7** (partage, référenceme
 - 2026-12-03 — **Étape D faite.** Accueil « Compétitions » (une carte par édition, un bouton par statut), page à trois onglets qui sont de vraies adresses, onglet Finalistes complet (ajouter, modifier, retirer ; lien vidéo limité à YouTube/Facebook/TikTok ; slug immuable), onglet Votes (classement par catégorie, courbe par jour avec pics, ouvrir/fermer, examen et invalidation des voix d'une finaliste), onglet Résultats (deux parts, note /20, classement recalculé à l'affichage). Rôle unique, menu à trois entrées. Calcul du classement réécrit sur deux composantes. Espace jury et anciens écrans supprimés. **117 tests de domaine et 39 parcours Playwright verts**, 360 px compris.
 - 2026-12-03 *(suite)* — **Étape E faite.** Prix à trois modes d'attribution (migration `0011` pour le choix manuel), proclamation définitive protégée par trois conditions bloquantes et le mot `PUBLIER`, mise en ligne et retrait du site, assistant de création en trois étapes. **Migration `0012` : un vrai bug trouvé par la recette** — `resultats.score_*` était en `numeric(6,5)`, soit un maximum de 9,99999, et toute proclamation échouait sur un dépassement de capacité puisque les scores vont désormais jusqu'à 20. Recette stabilisée : les attentes fixes remplacées par des attentes de condition, quatre fichiers de parcours passant de 4 min 42 avec un échec à 1 min 24 sans aucun. `e2e/edition.spec.ts` supprimé (ancien écran de création). **117 tests de domaine, 47 parcours sur 48.**
 - 2026-12-03 *(suite)* — **Étape G faite : la refonte est terminée.** `/reglement-des-votes` réécrit (il publiait une règle fausse), `/confidentialite` corrigé (il annonçait la conservation de numéros qui ne sont plus collectés), page d'édition et liste des finalistes alignées, archives et palmarès sur le statut déduit, FAQ de support et microcopie du vote nettoyées. **Un lien mort « Espace jury » traînait dans le pied de page de tout le site**, et le test l'affirmait visible. Les pourcentages affichés ne faisaient pas 100 (63 + 38). Deux défauts d'isolation de la recette corrigés. **99 parcours Playwright verts en 4 min 24, 117 tests de domaine, chaîne `0000 → 0012` rejouable depuis une base vide.** `CLAUDE.md` réécrit : il décrivait un produit qui n'existe plus.
+- 2026-12-03 *(suite)* — **Vote durci, captcha branché.** Le captcha seul aurait été du théâtre : il exige JavaScript, et le vote doit fonctionner sans — un script serait passé par le chemin sans script. Mesuré avant correctif : cinq POST sans cookie, cinq voix. Le middleware dit désormais au rendu si l'appareil a été **présenté** ou **fabriqué à l'instant** (`x-sp-appareil-connu`), et le vote exige un appareil reconnu. Un script doit donc garder son cookie, et retombe sous « une voix par appareil et par jour ». Mesuré après : **zéro voix**. `TurnstileCaptcha` valide le jeton côté serveur, par-dessus. **100 parcours Playwright.**
+- 2026-12-15 — Reprise après douze jours. `pnpm verif` passe (117 tests), arbre propre, 13 migrations, 16 tables. **`PROGRESS.md` corrigé** : son en-tête promettait encore un vote vérifié par code et un espace jury, son architecture listait `DROITS`, `modules/jury` et 25 tables, et la moitié de ses points bloquants étaient résolus depuis le 3 décembre.
