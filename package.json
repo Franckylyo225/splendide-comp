@@ -2,7 +2,7 @@
   "name": "splendide-competition",
   "version": "0.1.0",
   "private": true,
-  "description": "Site de Splendide Compétition — Gouli & Co",
+  "description": "Site de Splendide Comp\u00e9tition \u2014 Gouli & Co",
   "engines": {
     "node": ">=20"
   },
@@ -28,7 +28,9 @@
     "verif": "pnpm typecheck && pnpm lint && pnpm test && pnpm verif-adapters",
     "db:test": "tsx scripts/preparer-base-test.ts",
     "jury:relancer": "tsx scripts/relancer-jury.ts",
-    "importer-finalistes": "tsx scripts/importer-finalistes.ts"
+    "importer-finalistes": "tsx scripts/importer-finalistes.ts",
+    "db:preparer-distant": "tsx scripts/preparer-distant.ts",
+    "db:televerser": "tsx scripts/televerser-donnees.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "2.2.2",

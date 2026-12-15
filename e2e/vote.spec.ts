@@ -146,7 +146,14 @@ test('4 · le même jour, l’autre catégorie est refusée elle aussi', async (
 
   // Et le chemin sans JavaScript ne doit pas non plus la laisser passer : la
   // page peut mentir, la base jamais.
-  await voterDepuisLaFiche(page, autre.slug);
+  //
+  // On poste **directement**, sans passer par le bouton. Cliquer sur « Voter »
+  // ici ne tenait que par un cache en retard : une fiche correctement
+  // rafraîchie n'affiche plus ce bouton, le clic attendait alors soixante
+  // secondes, et le test échouait une fois sur deux. Il ne mesurait pas le
+  // refus du serveur, il mesurait la fraîcheur du cache.
+  const refus = await page.request.post(`/vote/${autre.slug}/voter`);
+  expect(refus.ok()).toBe(true); // redirigé vers la fiche, pas une erreur
   expect(await votesRecus(autre.slug)).toBe(avantAutre);
 
   await contexte.close();

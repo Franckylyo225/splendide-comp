@@ -18,7 +18,9 @@ Site multi-éditions de **Splendide Compétition**, la compétition commerciale 
 - `docs/ARCHITECTURE.md` — adaptateurs, chemin d'écriture du vote, budget mesuré
 - `design/CLAUDE.md`, `design/docs/SCREENS.md`, `design/docs/COMPONENTS.md` — tout ce qui concerne l'interface (dossier **en lecture seule**)
 - `src/db/schema.ts` — 16 tables Drizzle
-- `drizzle/0000` → `drizzle/0014` — migrations SQL (index unique partiel des votes, audit chaîné, déclencheurs)
+- `drizzle/0000` → `drizzle/0015` — migrations SQL (index unique partiel des votes, audit chaîné, déclencheurs, verrou de l'API REST)
+- `src/db/connexion.ts` — TLS et requêtes préparées déduits de l'URL : base locale, base distante, pool en mode transaction
+- `scripts/preparer-distant.ts`, `scripts/televerser-donnees.ts` — bascule vers une base gérée, en deux commandes
 - `src/modules/candidates/requetes.ts` — fiches, liste des finalistes et **compteurs de voix publics**, chacun dans son cache
 - `src/ui/components/CompteurVoix.tsx` — le compteur public, deux formes (carte, fiche)
 - `src/ui/admin/Partenaires.tsx` — liste, tiroir glissant et modale ; l'état vient de l'URL, **aucun script**
@@ -102,6 +104,10 @@ Site multi-éditions de **Splendide Compétition**, la compétition commerciale 
 - 2026-12-15 — **`/devenir-partenaire` sans formulaire.** La table `demandes` existe et a les bonnes colonnes, mais **aucun écran du back-office ne la lit** : un formulaire aurait avalé les demandes des entreprises en silence. La page mène à WhatsApp, au téléphone et aux bureaux, ce que l'équipe relève réellement. À rouvrir avec l'écran qui va avec.
 - 2026-12-15 — **Les montants des formules de partenariat ne sont pas publiés** (arbitrage V21 du brief) : contreparties sur la page, prix dans le dossier remis après un premier échange.
 
+- 2026-12-15 — **Supabase comme base de production, à la place de Neon** — un PostgreSQL géré, atteint par le pilote `postgres` et **sans aucun SDK** : les migrations restent écrites à la main, la règle des adaptateurs tient, et la base locale continue de tourner sans compte.
+- 2026-12-15 — **L'API REST automatique de Supabase est verrouillée par la migration `0015`.** Elle publie le schéma `public` avec une clé `anon` faite pour vivre dans un navigateur : sans verrou, les comptes, les votes et le journal d'audit seraient lisibles par quiconque a l'URL du projet.
+- 2026-12-15 — **RLS avec une politique nominative, pas `BYPASSRLS`.** RLS sans politique coupe aussi le rôle du site (mesuré : zéro ligne lue, sans erreur), et `BYPASSRLS` est réservé au superutilisateur, qu'on n'a pas sur une base gérée.
+
 ## Bugs connus / points bloquants
 
 ### Ce qui bloque vraiment
@@ -124,6 +130,8 @@ Site multi-éditions de **Splendide Compétition**, la compétition commerciale 
 - **Les deux liens de réseaux sociaux du pied de page sont des gabarits** : `https://www.facebook.com/` et `https://www.youtube.com/`, les pages d'accueil des plateformes, sur **toutes** les pages du site (`src/ui/components/Footer.tsx`). À remplacer par les vraies adresses de Gouli & Co, ou à retirer.
 - **Le dossier de partenariat PDF n'existe pas** : la page le promet « après un premier échange », ce qui est tenable tant que l'équipe l'envoie à la main. C'est un livrable client (brief §8, ligne 814).
 
+- **Le projet Supabase n'existe pas encore.** Tout est prêt et répété sur une base locale neuve, mais il manque les deux chaînes de connexion : rien n'est encore sauvegardé ailleurs que sur le poste de Franck.
+
 ### Pièges connus, non des bugs
 - Les fonctions `unstable_cache` renvoient des **chaînes ISO**, jamais des `Date`.
 - **Le service de vote lit le cache, pas la base** : changer une date en base ne suffit pas, il faut attendre que la fiche la serve.
@@ -132,14 +140,16 @@ Site multi-éditions de **Splendide Compétition**, la compétition commerciale 
 - Le preset du design met `md` à **1024 px** et `sm` à 768 px.
 - Toute écriture du back-office qui change l'affichage public doit appeler `invaliderEdition()`.
 - **`space-y-*` pose une marge haute sur chaque enfant sauf le premier** : sur un élément `fixed inset-0`, cette marge le décale et laisse le haut de l'écran à découvert sous le voile. Les surcouches se placent hors de l'empilement.
+- **Drizzle saute en silence une migration datée avant la dernière appliquée** : il compare les `when` de `drizzle/meta/_journal.json` et annonce « Migrations appliquées » sans rien faire. Vérifier le compte de `drizzle.__drizzle_migrations`.
 - Les parts d'une édition perdent leur précision au premier passage par l'écran (0,375 → 0,380) : l'écran travaille en pourcentages entiers, et la somme reste exactement 1. À savoir, pas à corriger.
 
 ## Prochaine étape
-**L'écran Partenaires est passé en tiroir et en modale, et `/devenir-partenaire` est une vraie page.** Trois choses à trancher, puis le périmètre d'avant-finale reprend.
+**Le projet est prêt à basculer sur Supabase : il manque les clés.** Puis le périmètre d'avant-finale reprend.
 
-1. **Fusionner `refonte-back-office` dans `main`** — dix-neuf commits, tout vert. Une décision.
-2. **Les clés Turnstile**, et le widget à poser dans la page de vote. Sans elles, le captcha est branché mais inerte.
-3. **Les vraies adresses de réseaux sociaux**, pour le pied de page — et la réponse sur le formulaire de partenariat : écran back-office des demandes, ou on reste sur WhatsApp.
+1. **Créer le projet Supabase et me donner deux chaînes de connexion** : le pool en mode session (port 5432, pour les migrations) et le pool en mode transaction (port 6543, pour le site). Ensuite : `pnpm db:preparer-distant`, `pnpm db:migrate`, `pnpm db:televerser`. Répété de bout en bout sur une base neuve, jamais sur un vrai projet.
+2. **Fusionner `refonte-back-office` dans `main`** — vingt-trois commits, tout vert. Une décision.
+3. **Les clés Turnstile**, et le widget à poser dans la page de vote. Sans elles, le captcha est branché mais inerte.
+4. **Les vraies adresses de réseaux sociaux**, pour le pied de page — et la réponse sur le formulaire de partenariat : écran back-office des demandes, ou on reste sur WhatsApp.
 
 Puis, dans l'ordre d'utilité :
 
@@ -164,3 +174,4 @@ Puis, dans l'ordre d'utilité :
 - 2026-12-15 *(suite)* — **Photo de cérémonie sur `/devenir-partenaire` et `/palmares`.** La remise des certificats 2025 — toges noires, écharpes roses, kakémonos Gouli & Co en fond — préparée par `scripts/preparer-images.mjs` en 1600×900 (`0.10,0.08` de rognage latéral : le groupe remplit le cadre, le sol et la signature du photographe tombent). Un seul fichier pour les deux pages, `public/pages/ceremonie-certificats.webp`. Elle répond exactement aux deux descriptifs qui attendaient depuis le début (« mur de presse aux logos » et « lauréates en toge noire et écharpe rose »). Reste quatre pages sans photo : archives, presse, actualités, contact.
 - 2026-12-15 *(suite)* — **Le bandeau du concept reprend la voix de la campagne.** « Tu dis tu sais vendre non ? / Prouve-le et gagne ! », mot pour mot d'après l'affiche 2026 : c'est la phrase que les candidates ont déjà vue, et le français d'ici porte mieux qu'une reformulation. « Pas un concours de beauté » passe en sous-titre avec le public visé — commerçantes instruites ou non, diplômées en quête d'emploi — et la dotation, **prise en base** (la plus élevée de l'édition), jamais écrite dans le texte. Deux actions ajoutées au bandeau. Au passage, un écho corrigé : « Tu sais vendre ? » était à la fois le titre de `/candidater` et le libellé de la carte `CtaDouble`, affichée sur l'accueil **et** sur `/le-concept` — la même question trois fois dans un seul clic ; la carte dit maintenant « Prête à te lancer ? ». **29 parcours publics verts.**
 - 2026-12-15 *(suite)* — **« Parlons-en » retiré de `/devenir-partenaire`.** La section fermait la page sur fond nuit, juste au-dessus du pied de page : deux blocs sombres de suite, et le lecteur voyait deux pieds de page. Les chemins de contact restent ailleurs — « Parler à l'équipe » dans le bandeau, « Demander le dossier » sur chacune des quatre formules, et le pied de page lui-même. Perdus avec la section : le délai de réponse annoncé (48 h ouvrées), les numéros de téléphone, les bureaux et les renvois vers `/presse` et `/contact`.
+- 2026-12-15 *(suite)* — **Le projet est prêt pour Supabase, et la bascule a été répétée en entier.** Aucun SDK ajouté : Supabase est un PostgreSQL, atteint par le pilote `postgres`, donc les migrations écrites à la main et la règle des adaptateurs tiennent telles quelles. Trois pièces : `src/db/connexion.ts` déduit de l'URL le TLS et la coupure des requêtes préparées (sur un pool en mode transaction, une requête préparée ne survit pas à la transaction — le site tomberait par intermittence, sous charge seulement) ; `pnpm db:preparer-distant` crée le rôle applicatif et ses droits par défaut ; `pnpm db:televerser` recopie les lignes, refuse une base distante peuplée et neutralise le déclencheur de fenêtre de vote. **Répétition complète sur une base locale neuve** : rôle, seize migrations, transfert, douze tables comparées ligne à ligne, et chaîne du journal d'audit intacte à l'arrivée. **Migration `0015` : le verrou de l'API REST automatique**, qui publierait sinon comptes, votes et journal d'audit à qui connaît l'URL du projet. Deux défauts trouvés en chemin, les deux par la mesure : Drizzle avait **sauté ma migration en silence** (entrée du journal datée avant la dernière appliquée, et « Migrations appliquées » quand même) ; et **RLS sans politique coupait aussi le site** — `splendide_app` lisait zéro ligne, sans erreur. Enfin, un parcours de vote qui échouait une fois sur deux depuis des jours : il **cliquait sur un bouton que la fiche n'affiche plus** une fois le cache à jour, et ne mesurait donc que la fraîcheur du cache ; il poste désormais directement. **142 tests de domaine** (6 nouveaux sur les options de connexion).

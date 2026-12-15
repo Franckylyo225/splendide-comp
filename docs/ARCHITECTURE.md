@@ -31,7 +31,7 @@ Règle : **aucun `fetch` vers un service tiers en dehors de `src/lib/adapters/`*
 | --- | --- | --- |
 | Cadre | **Next.js 15, App Router, TypeScript strict** | Pages publiques statiques + routes serveur pour le vote dans un seul projet ; génération des images Open Graph intégrée (`ImageResponse`) |
 | Styles | **Tailwind CSS 3 + `tokens.css`** | Le dossier design fournit `tailwind.preset.js` (v3) qui pointe vers les variables CSS : on prend tel quel. Tailwind v4 casserait le preset. |
-| Base | **PostgreSQL 16 local** (service Homebrew déjà actif), base `splendide_dev` | Même moteur qu'en production (**Neon**, décision C) ; pas de Docker nécessaire |
+| Base | **PostgreSQL 16 local** (service Homebrew déjà actif), base `splendide_dev` | Même moteur qu'en production (**Supabase** depuis le 15/12/2026, Neon auparavant) ; pas de Docker nécessaire |
 | Accès base | **Drizzle ORM + migrations SQL** (décision C) | Le modèle a besoin d'un **index unique partiel**, de **déclencheurs**, d'une **fonction d'audit chaînée** et de **révocations de droits** : Drizzle laisse écrire ce SQL, Prisma le combat |
 | Validation | **Zod** aux frontières (formulaires, routes, variables d'environnement) | Une seule source de vérité pour les schémas et les messages d'erreur français |
 | Sessions | **cookies signés et chiffrés (`jose`)**, pas de bibliothèque d'auth | Trois univers d'authentification distincts et simples (§5) ; aucun fournisseur externe |
@@ -130,7 +130,7 @@ Le compte à rebours bascule en « Votes clos » côté client à l'échéance, 
 | **Admin** | e-mail + mot de passe (argon2) + **TOTP** | 8 h, renouvelée | `sp_admin` |
 
 Trois cookies distincts, trois middlewares distincts, aucun partage de session. `middleware.ts` protège `/admin` et `/jury` et pose les en-têtes de sécurité (CSP, HSTS, Referrer-Policy).
-Cloisonnement du jury : filtré dans `modules/jury`, première et vraie ligne de défense, testé par Playwright. La politique de sécurité au niveau des lignes (data-model §5.10) reste disponible sur Neon et sera ajoutée en défense supplémentaire, pas en remplacement. En local, le filtrage applicatif est testé par Playwright (un juré ne doit jamais obtenir les notes d'un autre, même en forgeant une URL).
+Cloisonnement du jury : filtré dans `modules/jury`, première et vraie ligne de défense, testé par Playwright. La politique de sécurité au niveau des lignes est désormais posée par la migration `0015`, en défense supplémentaire et non en remplacement. En local, le filtrage applicatif est testé par Playwright (un juré ne doit jamais obtenir les notes d'un autre, même en forgeant une URL).
 
 ---
 

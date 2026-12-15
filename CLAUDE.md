@@ -46,6 +46,8 @@ pnpm db:seed --securise   # rallume le second facteur du back-office
 pnpm db:test             # crée et migre la base splendide_test
 pnpm verif-audit         # vérifie la chaîne de hachage du journal d'audit
 pnpm importer-finalistes # remplace les finalistes d'une édition par la liste réelle
+pnpm db:preparer-distant # crée le rôle applicatif sur une base gérée (une seule fois)
+pnpm db:televerser       # recopie les données locales vers la base distante
 ```
 
 **`pnpm db:seed --demo` et `pnpm importer-finalistes` se défont l'un l'autre.** Le jeu de données pose vingt « Candidate NN » et des voix fictives, que la recette exige ; l'import les remplace par les vraies finalistes, sans aucune voix. Après un `pnpm e2e`, relancez `pnpm importer-finalistes` pour retrouver la liste réelle. Un parcours ne doit donc **jamais** nommer un slug en dur : `premiereFinaliste()` le lit en base.
@@ -99,6 +101,16 @@ Il n'est **pas stocké**. `statutEdition()` le calcule : `brouillon` → `votes_
 - Les notes du jury sont **saisies par l'équipe** : une note sur 20 par finaliste, bornée par la base. Les jurés ne passent plus par la plateforme.
 - La proclamation exige trois conditions remplies **et** le mot `PUBLIER`, vérifiés à l'écran et dans `publierResultats()` — une route peut être appelée sans passer par la page. La racine du journal d'audit est figée avec les résultats.
 - `resultats.score_*` est en `numeric(8,5)` depuis la migration `0012` : les scores vont jusqu'à 20, et `numeric(6,5)` plafonnait à 9,99999 — toute proclamation échouait sur un dépassement de capacité.
+
+### La base gérée (Supabase)
+
+- **Aucun SDK Supabase dans le projet.** Supabase est un PostgreSQL géré, rien de plus : on s'y connecte avec le pilote `postgres`, les migrations restent écrites à la main, et `pnpm verif-adapters` interdit toujours l'import de `@supabase/*`. C'est ce qui garde la base locale utilisable sans aucun compte, et ce qui permettrait de changer d'hébergeur en changeant une variable.
+- **Supabase publie le schéma `public` par une API REST**, lisible avec la clé `anon` — une clé faite pour vivre dans du code de navigateur. Sans verrou, `utilisateurs`, `votes`, `consentements` et le `journal_audit` seraient lisibles et modifiables par quiconque connaît l'URL du projet. La migration `0015` pose trois verrous : aucun droit pour `anon` et `authenticated`, les droits **par défaut** révoqués (sinon chaque table créée ensuite leur serait re-donnée), et RLS partout. **Toute nouvelle table doit refaire ce verrou** : `0015` ne protège que les seize tables existantes.
+- **RLS sans politique coupe aussi le site.** Mesuré : `splendide_app` lisait zéro ligne, sans la moindre erreur. `0015` pose donc une politique nominative `site_splendide` par table — `BYPASSRLS` serait l'autre réponse, mais c'est un attribut réservé au superutilisateur, qu'on n'a pas sur une base gérée. Les **droits** restent le vrai garde-fou : une politique n'accorde jamais un INSERT que le rôle n'a pas, et le journal d'audit demeure en lecture seule pour le site.
+- **Trois adresses, à ne pas confondre.** Le site passe par le pool en **mode transaction** (port 6543) ; les migrations par le pool en **mode session** (port 5432 du même hôte) ; la connexion directe `db.<projet>.supabase.co` n'est joignable qu'en IPv6 sans l'option payante. `src/db/connexion.ts` déduit de l'URL le TLS et la coupure des requêtes préparées — sur un pool en mode transaction, une requête préparée ne survit pas à la transaction, et le site tombe par intermittence sous charge seulement.
+- **Le rôle applicatif doit s'appeler `splendide_app`** : la migration `0001` lui accorde ses droits par son nom. `pnpm db:preparer-distant` le crée avec le mot de passe lu dans `DATABASE_URL`, pose les droits par défaut, et refuse tout autre nom.
+- `pnpm db:televerser` recopie les **lignes** de la base locale vers la base distante, jamais le schéma : celui-ci vient des migrations. Il refuse une base distante déjà peuplée sans `--forcer`, neutralise le déclencheur de fenêtre de vote le temps de la reprise, et ne transporte pas l'état des migrations. Vérifié sur une base de répétition : seize tables identiques et **chaîne du journal d'audit intacte**.
+- **Drizzle saute en silence une migration datée avant la dernière appliquée.** Le migrateur compare les `when` de `drizzle/meta/_journal.json` : une entrée antérieure est considérée comme déjà jouée, et la commande annonce « Migrations appliquées » sans rien faire. Vérifiez toujours le compte de `drizzle.__drizzle_migrations` après avoir ajouté une migration à la main.
 
 ### Les comptes du back-office
 
