@@ -118,6 +118,7 @@ export default async function PagePartenaire() {
         sousTitre={SOUS_TITRE}
         filAriane={[{ libelle: 'Devenir partenaire' }]}
         hauteur="haute"
+        photoUrl="/pages/ceremonie-certificats.webp"
         photoAttendue="Mur de presse aux logos des partenaires, lauréates et officiels devant, soirée de cérémonie."
         action={{
           libelle: 'Parler à l’équipe',

@@ -53,6 +53,7 @@ export default async function PagePalmares({ params }: { params: Promise<{ annee
         sousTitre="Des prix réels, remis devant tout le monde. Voici les lauréates, édition par édition."
         filAriane={[{ libelle: 'Palmarès' }]}
         hauteur="moyenne"
+        photoUrl="/pages/ceremonie-certificats.webp"
         photoAttendue="Les lauréates 2025 sur scène avec leur chèque, toge noire et écharpe rose."
       />
 
