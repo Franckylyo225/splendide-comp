@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Building2, MessageCircle, Phone, Radio, Store, Users } from 'lucide-react';
-import { CONTACT, lienWhatsApp } from '@/lib/contact';
+import { Building2, MessageCircle, Radio, Store, Users } from 'lucide-react';
+import { lienWhatsApp } from '@/lib/contact';
 import { donneesAccueil } from '@/modules/edition/accueil';
 import { PartnerGrid, PrizeCard, StatCard } from '@/ui/components/BlocsAccueil';
 import { PageHero } from '@/ui/components/PageHero';
@@ -156,8 +156,8 @@ export default async function PagePartenaire() {
           {APPORTS.map(({ icone: Icone, titre, detail }) => (
             <li key={titre} className="rounded-bloc border-2 border-gris-200 p-s-6">
               <Icone size={28} strokeWidth={2} aria-hidden="true" className="text-rose-600" />
-              <h3 className="mt-s-3 font-bold text-corps-l">{titre}</h3>
-              <p className="mt-s-2 text-gris-700">{detail}</p>
+              <h3 className="mt-s-3 text-corps-l font-bold">{titre}</h3>
+              <p className="text-gris-700 mt-s-2">{detail}</p>
             </li>
           ))}
         </ul>
@@ -167,10 +167,10 @@ export default async function PagePartenaire() {
       <section id="formules" className="bg-gris-50 py-s-12 md:py-s-16">
         <div className="conteneur">
           <h2 className="font-display text-display-s">Quatre formules</h2>
-          <p className="mesure mt-s-3 text-gris-700">
-            Les contreparties sont publiques ; les montants figurent dans le dossier de
-            partenariat, que nous vous remettons après un premier échange. Une formule peut être
-            adaptée : dites-nous ce que vous cherchez.
+          <p className="mesure text-gris-700 mt-s-3">
+            Les contreparties sont publiques ; les montants figurent dans le dossier de partenariat,
+            que nous vous remettons après un premier échange. Une formule peut être adaptée :
+            dites-nous ce que vous cherchez.
           </p>
 
           <ul className="mt-s-8 grid gap-s-6 lg:grid-cols-2">
@@ -180,8 +180,8 @@ export default async function PagePartenaire() {
                 className="flex flex-col rounded-bloc border-2 border-gris-200 bg-white p-s-6"
               >
                 <p className="surtitre text-gris-600">{f.pour}</p>
-                <h3 className="mt-s-1 font-display text-titre-m">{f.nom}</h3>
-                <ul className="mt-s-4 flex-1 space-y-s-2 text-gris-700">
+                <h3 className="text-titre-m mt-s-1 font-display">{f.nom}</h3>
+                <ul className="text-gris-700 mt-s-4 flex-1 space-y-s-2">
                   {f.contreparties.map((c) => (
                     <li key={c} className="flex gap-s-2">
                       <span aria-hidden="true" className="font-bold text-rose-600">
@@ -197,7 +197,7 @@ export default async function PagePartenaire() {
                   // Contour et non vert plein : quatre pastilles WhatsApp
                   // pleines côte à côte font un mur et mettent les quatre
                   // formules au même niveau que l'action principale du
-                  // bandeau. Le vert reste à « Parlons-en ».
+                  // bandeau. Le vert reste à « Parler à l'équipe ».
                   className="mt-s-6 inline-flex min-h-vote items-center gap-s-2 self-start rounded-pilule border-2 border-noir px-s-6 font-bold hover:bg-noir hover:text-white"
                 >
                   <MessageCircle size={20} strokeWidth={2} aria-hidden="true" />
@@ -215,7 +215,7 @@ export default async function PagePartenaire() {
           <h2 className="font-display text-display-s">
             Ce que vous soutenez en {donnees.edition.annee}
           </h2>
-          <p className="mesure mt-s-3 text-gris-700">
+          <p className="mesure text-gris-700 mt-s-3">
             {donnees.edition.libelle}
             {donnees.edition.lieuCeremonie ? `, cérémonie à ${donnees.edition.lieuCeremonie}` : ''}.
             Le classement final tient à {donnees.edition.parts.public} % de vote du public et{' '}
@@ -247,74 +247,6 @@ export default async function PagePartenaire() {
           </div>
         </section>
       )}
-
-      {/* Parler à quelqu'un. Pas de formulaire : ce qui compte ici, c'est
-          d'obtenir une réponse, et l'équipe répond sur WhatsApp. */}
-      <section className="bg-nuit-900 py-s-12 text-white md:py-s-16">
-        <div className="conteneur">
-          <h2 className="font-display text-display-s">Parlons-en</h2>
-          <p className="mesure mt-s-3 text-gris-300">
-            Écrivez-nous : nous vous rappelons et vous transmettons le dossier de partenariat.
-            Réponse sous 48 h ouvrées.
-          </p>
-
-          <div className="mt-s-8 grid gap-s-8 md:grid-cols-3">
-            <div>
-              <p className="surtitre text-rose-300">WhatsApp</p>
-              <a
-                href={lienWhatsApp(
-                  'Bonjour, je souhaite recevoir le dossier de partenariat de Splendide Compétition.',
-                )}
-                data-cta
-                className="mt-s-3 inline-flex min-h-vote items-center gap-s-2 rounded-pilule bg-wa px-s-6 font-bold text-noir"
-              >
-                <MessageCircle size={20} strokeWidth={2} aria-hidden="true" />
-                {CONTACT.whatsapp}
-              </a>
-            </div>
-
-            <div>
-              <p className="surtitre text-rose-300">Par téléphone</p>
-              <ul className="mt-s-3">
-                {[CONTACT.whatsapp, CONTACT.second].map((n) => (
-                  <li key={n}>
-                    <a
-                      href={`tel:${n.replace(/\s/g, '')}`}
-                      className="flex min-h-cible items-center gap-s-2 font-bold hover:text-rose-300"
-                    >
-                      <Phone size={18} strokeWidth={2} aria-hidden="true" />
-                      {n}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div>
-              <p className="surtitre text-rose-300">Nos bureaux</p>
-              <ul className="mt-s-3 space-y-s-3">
-                {CONTACT.bureaux.map((b) => (
-                  <li key={b.ville}>
-                    <span className="block font-bold">{b.ville}</span>
-                    <span className="block text-gris-300">{b.adresse}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          <p className="mt-s-8 text-petit text-gris-300">
-            Journaliste ?{' '}
-            <Link href="/presse" className="font-bold text-rose-300 underline">
-              L’espace presse
-            </Link>{' '}
-            · Une autre question ?{' '}
-            <Link href="/contact" className="font-bold text-rose-300 underline">
-              La page contact
-            </Link>
-          </p>
-        </div>
-      </section>
     </>
   );
 }
