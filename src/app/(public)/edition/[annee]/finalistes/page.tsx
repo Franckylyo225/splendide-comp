@@ -5,12 +5,11 @@ import { eq } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { editions } from '@/db/schema';
 import { dateHeure } from '@/lib/format/date';
-import { filtresEdition, finalistesPubliees } from '@/modules/candidates/requetes';
+import { finalistesPubliees } from '@/modules/candidates/requetes';
 import { statutEdition } from '@/modules/edition/statut';
 import { MESSAGES } from '@/modules/vote/messages';
 import { CandidateCard } from '@/ui/components/CandidateCard';
 import { Countdown } from '@/ui/components/Countdown';
-import { FiltreLiens } from '@/ui/primitives/Chip';
 
 export const revalidate = 60;
 
@@ -28,13 +27,10 @@ export async function generateMetadata({
 
 export default async function PageFinalistes({
   params,
-  searchParams,
 }: {
   params: Promise<{ annee: string }>;
-  searchParams: Promise<{ categorie?: string }>;
 }) {
   const { annee } = await params;
-  const { categorie: categorieChoisie } = await searchParams;
 
   const [e] = await db
     .select()
@@ -46,10 +42,8 @@ export default async function PageFinalistes({
 
   // La fenêtre de vote vit sur l'édition, et le statut s'en déduit.
   const votesOuverts = statutEdition(e, new Date()) === 'votes_ouverts';
-  const [filtres, toutes] = await Promise.all([
-    filtresEdition(e.id),
-    finalistesPubliees(e.id),
-  ]);
+  // Plus de filtre à charger : la liste n'est plus découpée par catégorie.
+  const toutes = await finalistesPubliees(e.id);
 
   // Aucune finaliste publiée : on le dit, on n'invente rien. Une édition
   // terminée ne promet pas des finalistes « prochainement » : elle renvoie à
@@ -77,17 +71,6 @@ export default async function PageFinalistes({
       </div>
     );
   }
-
-  const codeCategorie = categorieChoisie ?? filtres.categories[0]?.code;
-  const categorie = filtres.categories.find((c) => c.code === codeCategorie) ?? filtres.categories[0];
-
-  // Les zones ont disparu du modèle : il ne reste qu'un filtre, la catégorie.
-  // C'est aussi celle qui compte — c'est dans sa catégorie qu'une finaliste
-  // est classée.
-  const affichees = toutes.filter((f) => f.categorie.id === categorie?.id);
-
-  const lienCategorie = (code: string) =>
-    `/edition/${e.annee}/finalistes?categorie=${encodeURIComponent(code)}`;
 
   return (
     <div className="conteneur py-s-10">
@@ -124,49 +107,28 @@ export default async function PageFinalistes({
         )}
       </div>
 
-      <div className="mt-s-8 flex flex-col gap-s-4">
-        <FiltreLiens
-          etiquette="Catégorie"
-          variante="onglets"
-          actif={categorie?.code ?? ''}
-          lien={lienCategorie}
-          options={filtres.categories.map((c) => ({
-            valeur: c.code,
-            libelle: c.nom,
-            compte: toutes.filter((f) => f.categorie.id === c.id).length,
-          }))}
-        />
-      </div>
-
-      <p className="mt-s-6 text-petit text-gris-600">
-        {affichees.length} finaliste{affichees.length > 1 ? 's' : ''} {categorie?.nom} ·{' '}
-        {MESSAGES.uneVoixParJour}
+      {/* Toutes les finalistes ensemble, dans l'ordre de leur numéro. Pas
+          d'onglet par catégorie : la catégorie se lit sur chaque carte, et
+          séparer la liste cachait la moitié des finalistes à qui arrivait
+          dessus. Le classement, lui, reste par catégorie — c'est le vote qui
+          est commun, pas la compétition. */}
+      <p className="mt-s-8 text-petit text-gris-600">
+        {toutes.length} finaliste{toutes.length > 1 ? 's' : ''} · {MESSAGES.uneVoixParJour}
       </p>
 
-      {affichees.length === 0 ? (
-        <div className="mt-s-8 rounded-bloc border-2 border-gris-200 p-s-10 text-center">
-          <p className="text-corps-l">Aucune finaliste dans cette catégorie.</p>
-          <Link
-            href={`/edition/${e.annee}/finalistes`}
-            className="mt-s-4 inline-flex min-h-cible-candidate items-center rounded-pilule border-2 border-noir px-s-6 font-bold"
-          >
-            Voir toutes les catégories
-          </Link>
-        </div>
-      ) : (
-        <ul className="mt-s-5 grid grid-cols-2 gap-s-4 md:grid-cols-4 md:gap-s-6">
-          {affichees.map((f) => (
-            <li key={f.slug}>
-              <CandidateCard finaliste={f} mode={votesOuverts ? 'vote' : 'fiche'} />
-            </li>
-          ))}
-        </ul>
-      )}
+      <ul className="mt-s-5 grid grid-cols-2 gap-s-4 md:grid-cols-4 md:gap-s-6">
+        {toutes.map((f) => (
+          <li key={f.slug}>
+            <CandidateCard finaliste={f} mode={votesOuverts ? 'vote' : 'fiche'} />
+          </li>
+        ))}
+      </ul>
 
       <section className="mt-s-12 rounded-bloc bg-gris-50 p-s-6">
-        <h2 className="font-bold">Vote gratuit et vérifié.</h2>
+        <h2 className="font-bold">Vote gratuit, sans inscription.</h2>
         <p className="mt-s-2 text-petit text-gris-600">
-          Un numéro = 1 vote par catégorie et par jour. Les compteurs restent masqués jusqu’aux
+          Un appareil = 1 vote par catégorie et par jour. Tu peux donc voter pour une Autodidacte
+          <em> et </em> pour une Diplômée le même jour. Les compteurs restent masqués jusqu’aux
           résultats.{' '}
           <Link href="/reglement-des-votes" className="font-bold text-rose-600 underline">
             Règlement des votes

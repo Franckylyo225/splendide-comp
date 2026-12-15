@@ -161,21 +161,6 @@ export const finalistesPubliees = (editionId: string) =>
     revalidate: env.CACHE_TTL,
   })();
 
-/** Catégories d'une édition, pour les filtres de la liste. Les zones ont
- *  disparu : elles sont devenues du texte libre dans la description. */
-export const filtresEdition = (editionId: string) =>
-  unstable_cache(
-    async () => ({
-      categories: await db
-        .select({ id: categories.id, code: categories.code, nom: categories.nom })
-        .from(categories)
-        .where(eq(categories.editionId, editionId))
-        .orderBy(asc(categories.ordre)),
-    }),
-    ['filtres', editionId],
-    { tags: ['edition'], revalidate: env.CACHE_TTL },
-  )();
-
 /** Contexte attendu par les règles de vote, dates réhydratées.
  *  `unstable_cache` sérialise en JSON : ce qui ressort du cache est une chaîne
  *  ISO, jamais une `Date`. C'est ici qu'on la reconstruit. */

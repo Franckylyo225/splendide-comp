@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { fermerBase, partsEnBase } from './aide-vote';
+import { fermerBase, finalistesEnBase, partsEnBase } from './aide-vote';
 
 /** Le site public : aucune entrée de navigation ne doit mener nulle part, et
  *  rien ne doit déborder à 360 px. */
@@ -101,6 +101,43 @@ test.describe('accueil', () => {
     const programme = page.locator('#programme');
     await expect(programme).toContainText('Finale digitale');
     await expect(programme).toContainText('Cérémonie de récompense');
+  });
+});
+
+test.describe('liste des finalistes', () => {
+  test('toutes les finalistes ensemble, sans onglet de catégorie', async ({ page }) => {
+    await page.goto('/edition/2026/finalistes');
+
+    // Une seule liste : séparer par catégorie cachait la moitié des
+    // finalistes à qui arrivait sur la page.
+    await expect(page.getByRole('navigation', { name: 'Catégorie' })).toHaveCount(0);
+    await expect(page.locator('a[href*="categorie="]')).toHaveCount(0);
+
+    const fiches = await page.locator('a[href^="/vote/"]').evaluateAll((liens) =>
+      [...new Set(liens.map((a) => a.getAttribute('href')))].length,
+    );
+    const [{ n }] = await finalistesEnBase();
+    expect(fiches, 'toutes les finalistes sont sur une seule page').toBe(n);
+  });
+
+  test('la catégorie se lit sur chaque carte', async ({ page }) => {
+    await page.goto('/edition/2026/finalistes');
+
+    // Puisqu'il n'y a plus d'onglet, c'est la carte qui porte l'information.
+    // Chaque fiche en a une, et les deux catégories de l'édition sont
+    // représentées.
+    const cartes = page.getByRole('article');
+    const total = await cartes.count();
+    expect(total).toBeGreaterThan(1);
+
+    const categories = new Set<string>();
+    for (let i = 0; i < total; i++) {
+      const texte = await cartes.nth(i).textContent();
+      const trouvee = ['Autodidacte', 'Diplômée'].find((c) => texte?.includes(c));
+      expect(trouvee, `la carte ${i + 1} porte sa catégorie`).toBeTruthy();
+      if (trouvee) categories.add(trouvee);
+    }
+    expect(categories.size, 'les deux catégories sont visibles ensemble').toBe(2);
   });
 });
 

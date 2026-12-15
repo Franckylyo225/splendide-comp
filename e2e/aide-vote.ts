@@ -197,3 +197,14 @@ export async function premiereFinaliste(annee = 2026) {
     order by p.ordre_affichage limit 1`;
   return l as unknown as { slug: string; nom: string };
 }
+
+/** Le nombre de finalistes publiées, lu en base. Un parcours qui vérifie
+ *  qu'elles sont **toutes** sur une page ne doit pas coder leur nombre : il
+ *  change avec le jeu de données (vingt placeholders) ou l'import (dix-sept
+ *  vraies finalistes). */
+export async function finalistesEnBase(annee = 2026) {
+  return base()`
+    select count(*)::int as n from participations p
+    join editions e on e.id = p.edition_id
+    where e.annee = ${annee} and p.publiee_le is not null` as unknown as Promise<{ n: number }[]>;
+}
