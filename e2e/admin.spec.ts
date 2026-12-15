@@ -5,6 +5,7 @@ import {
   ipUnique,
   messageDeLAdresse,
   partsEnBase,
+  premiereFinaliste,
   ouvrirVotes,
   attendreVote,
 } from './aide-vote';
@@ -41,10 +42,14 @@ test.beforeEach(async ({ page }) => {
 
 const SLUG_ESSAI = 'essai-parcours';
 
+/** Lue en base, pas écrite en dur : voir `premiereFinaliste()`. */
+let fiche: { slug: string; nom: string };
+
 test.beforeAll(async () => {
   // Le parcours des finalistes crée une candidate : on part d'une base propre,
   // sinon sa deuxième exécution bute sur un slug déjà pris.
   await supprimerFinalisteDEssai(SLUG_ESSAI);
+  fiche = await premiereFinaliste();
 });
 
 test.afterAll(async () => {
@@ -187,8 +192,8 @@ test('fermer puis rouvrir les votes bascule le site public', async ({ page }) =>
   expect(await votesOuvertsEnBase()).toBe(false);
 
   // Le site public suit, sans attendre.
-  await attendreVote('candidate-01', false);
-  await page.goto('/vote/candidate-01');
+  await attendreVote(fiche.slug, false);
+  await page.goto(`/vote/${fiche.slug}`);
   await expect(page.getByRole('button', { name: /^voter pour/i })).toHaveCount(0);
 
   // Et on rouvre.
@@ -197,7 +202,7 @@ test('fermer puis rouvrir les votes bascule le site public', async ({ page }) =>
   await expect(page.getByRole('button', { name: /fermer les votes maintenant/i })).toBeVisible();
   expect(await votesOuvertsEnBase()).toBe(true);
 
-  await attendreVote('candidate-01', true);
+  await attendreVote(fiche.slug, true);
 });
 
 test('ajouter, modifier puis retirer une finaliste', async ({ page }) => {
@@ -272,7 +277,7 @@ test('la note du jury se saisit, et le classement suit aussitôt', async ({ page
 
   // Le champ porte lui-même l'échelle : le navigateur refuse 25 avant tout
   // envoi. C'est la première barrière, celle que la personne voit.
-  const champ = page.getByRole('spinbutton', { name: /Candidate 01/ });
+  const champ = page.getByRole('spinbutton', { name: fiche.nom });
   await expect(champ).toHaveAttribute('max', '20');
   await expect(champ).toHaveAttribute('min', '0');
 
@@ -280,7 +285,7 @@ test('la note du jury se saisit, et le classement suit aussitôt', async ({ page
   await champ.fill('19.5');
   await page.getByRole('button', { name: /enregistrer les notes/i }).click();
   await expect(page.getByRole('status')).toContainText(/note.* enregistrée/);
-  await expect(page.getByRole('spinbutton', { name: /Candidate 01/ })).toHaveValue('19.5');
+  await expect(page.getByRole('spinbutton', { name: fiche.nom })).toHaveValue('19.5');
 
   // La seconde barrière est côté serveur : un envoi forgé, qui contourne le
   // navigateur, doit être refusé lui aussi. Sans cela la validation ne tiendrait
@@ -294,7 +299,7 @@ test('la note du jury se saisit, et le classement suit aussitôt', async ({ page
 
   // Et la note valide est restée : rien n'a été écrit.
   await page.goto('/admin/competition/2026/resultats');
-  await expect(page.getByRole('spinbutton', { name: /Candidate 01/ })).toHaveValue('19.5');
+  await expect(page.getByRole('spinbutton', { name: fiche.nom })).toHaveValue('19.5');
 });
 
 test('invalider une voix la conserve, marquée et motivée', async ({ page }) => {

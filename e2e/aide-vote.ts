@@ -180,3 +180,20 @@ export async function partsEnBase(annee = 2026) {
   const pourcentPublic = Math.round(Number(l.part_public) * 100);
   return { public: pourcentPublic, jury: 100 - pourcentPublic };
 }
+
+/** La première finaliste publiée : son slug et son nom affiché.
+ *
+ *  À préférer à un slug écrit en dur. Le jeu de données pose « Candidate 01 »,
+ *  mais `pnpm importer-finalistes` le remplace par les vraies finalistes : un
+ *  parcours qui nomme `candidate-01` échoue alors pour une raison qui n'a rien
+ *  à voir avec ce qu'il vérifie. */
+export async function premiereFinaliste(annee = 2026) {
+  const [l] = await base()`
+    select c.slug, c.prenom || ' ' || c.nom as nom
+    from participations p
+    join candidates c on c.id = p.candidate_id
+    join editions e on e.id = p.edition_id
+    where e.annee = ${annee} and p.publiee_le is not null
+    order by p.ordre_affichage limit 1`;
+  return l as unknown as { slug: string; nom: string };
+}

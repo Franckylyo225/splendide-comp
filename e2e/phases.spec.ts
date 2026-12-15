@@ -5,6 +5,7 @@ import {
   fermerBase,
   fermerVotes,
   ouvrirVotes,
+  premiereFinaliste,
   votesAVenir,
 } from './aide-vote';
 
@@ -17,6 +18,15 @@ import {
  *  Ces parcours écrivent en base : ils sont joués une seule fois, sur mobile. */
 
 test.describe.configure({ mode: 'serial' });
+
+/** Lue en base : le jeu de données pose « Candidate 01 », l'import des vraies
+ *  finalistes la remplace. Le parcours ne doit dépendre ni de l'un ni de
+ *  l'autre. */
+let fiche: { slug: string; nom: string };
+
+test.beforeAll(async () => {
+  fiche = await premiereFinaliste();
+});
 
 test.afterAll(async () => {
   await ouvrirVotes();
@@ -37,12 +47,12 @@ test('votes à venir : plus de bouton Voter, mais les finalistes restent visible
   page,
 }) => {
   await votesAVenir();
-  await attendreVote('candidate-01', false);
+  await attendreVote(fiche.slug, false);
 
-  await page.goto('/vote/candidate-01');
+  await page.goto(`/vote/${fiche.slug}`);
   await expect(page.getByRole('button', { name: /^voter pour/i })).toHaveCount(0);
   // La fiche existe toujours : on prépare son choix.
-  await expect(page.getByRole('heading', { level: 1, name: /Candidate 01/ })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: fiche.nom })).toBeVisible();
 });
 
 test('votes fermés : plus de compte à rebours, plus de vote possible', async ({ page }) => {
@@ -53,7 +63,7 @@ test('votes fermés : plus de compte à rebours, plus de vote possible', async (
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Merci pour');
   await expect(page.getByRole('timer')).toHaveCount(0);
 
-  await page.goto('/vote/candidate-01');
+  await page.goto(`/vote/${fiche.slug}`);
   await expect(page.getByRole('button', { name: /votes clos|résultats le/i })).toBeDisabled();
 });
 
@@ -61,12 +71,12 @@ test('la bascule se fait seule : aucune écriture entre les deux états', async 
   // Fenêtre à venir, puis fenêtre ouverte : la seule chose qui change est
   // l'heure qu'il est, pas une colonne de statut.
   await votesAVenir();
-  await attendreVote('candidate-01', false);
-  await page.goto('/vote/candidate-01');
+  await attendreVote(fiche.slug, false);
+  await page.goto(`/vote/${fiche.slug}`);
   await expect(page.getByRole('button', { name: /^voter pour/i })).toHaveCount(0);
 
   await ouvrirVotes();
-  await attendreVote('candidate-01', true);
-  await page.goto('/vote/candidate-01');
+  await attendreVote(fiche.slug, true);
+  await page.goto(`/vote/${fiche.slug}`);
   await expect(page.getByRole('button', { name: /^voter pour/i }).first()).toBeEnabled();
 });

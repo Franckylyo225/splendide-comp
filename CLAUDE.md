@@ -45,7 +45,10 @@ pnpm db:seed --demo      # + édition 2026 en pleine finale (exigé par pnpm e2e
 pnpm db:seed --securise   # rallume le second facteur du back-office
 pnpm db:test             # crée et migre la base splendide_test
 pnpm verif-audit         # vérifie la chaîne de hachage du journal d'audit
+pnpm importer-finalistes # remplace les finalistes d'une édition par la liste réelle
 ```
+
+**`pnpm db:seed --demo` et `pnpm importer-finalistes` se défont l'un l'autre.** Le jeu de données pose vingt « Candidate NN » et des voix fictives, que la recette exige ; l'import les remplace par les vraies finalistes, sans aucune voix. Après un `pnpm e2e`, relancez `pnpm importer-finalistes` pour retrouver la liste réelle. Un parcours ne doit donc **jamais** nommer un slug en dur : `premiereFinaliste()` le lit en base.
 
 ## Le produit, en bref
 
@@ -123,6 +126,8 @@ Il n'est **pas stocké**. `statutEdition()` le calcule : `brouillon` → `votes_
 
 - Les pages secondaires ouvrent toutes sur `PageHero` : photo pleine largeur, voile, fil d'Ariane, pilule rose, titre Anton dont la dernière ligne passe en rose. Les finalistes et les pages légales gardent leur en-tête clair, comme la maquette.
 - Tant qu'une photo manque, le bandeau affiche un fond hachuré et, **en développement seulement**, le descriptif de la photo attendue. Fournir la photo = renseigner `photoUrl`.
+- **Les photos des finalistes sont les cartes de Gouli & Co**, servies telles quelles depuis `public/finalistes/` : elles portent le numéro en pastille et le nom, la catégorie et la commune incrustés. Le site affiche par-dessus son propre nom et sa propre catégorie, en vrai texte — c'est la version lisible à 360 px et par un lecteur d'écran. Dans le conteneur 4/5, `object-cover` ne retire que 35 px de chaque côté d'une carte de 827 : la pastille et le texte restent entiers.
+- **`candidates.ville` porte la commune** de chaque finaliste. Elle est enregistrée mais **affichée nulle part** : les cartes la montrent déjà, et la rendre publique dans le texte du site est une décision qui n'a pas été prise.
 - Le bandeau de l'accueil porte le portrait détouré de `public/accueil/` et un halo rose en dégradés CSS. Le dégradé reste sombre à gauche, là où se trouve le texte : le contraste du titre ne dépend jamais de l'image. `scripts/preparer-photo.mjs` rogne un détourage sur son sujet et le réencode en WebP.
 - Les textes du bandeau d'accueil vivent dans `contenus` (type `texte_phase`, **un par statut**), pas dans le code. Le code ne porte qu'un repli neutre.
 - **Le règlement des votes est composé à partir des réglages réels** de l'édition : fenêtre, parts, plafond par IP. Changer un réglage en back-office change le règlement publié. Ne jamais y écrire une règle en dur.

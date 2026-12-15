@@ -27,7 +27,8 @@
     "verif-adapters": "tsx scripts/verif-adapters.ts",
     "verif": "pnpm typecheck && pnpm lint && pnpm test && pnpm verif-adapters",
     "db:test": "tsx scripts/preparer-base-test.ts",
-    "jury:relancer": "tsx scripts/relancer-jury.ts"
+    "jury:relancer": "tsx scripts/relancer-jury.ts",
+    "importer-finalistes": "tsx scripts/importer-finalistes.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "2.2.2",
