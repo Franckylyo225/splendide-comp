@@ -30,16 +30,22 @@ function ligne(page: Page, nom: string) {
   return page.getByRole('row').filter({ hasText: nom });
 }
 
+/** Ouvre le tiroir d'ajout par le bouton principal, en haut de l'écran. */
+async function ouvrirAjout(page: Page) {
+  await page.getByRole('link', { name: /nouveau partenaire/i }).click();
+  const tiroir = page.getByRole('dialog', { name: 'Nouveau partenaire' });
+  await expect(tiroir).toBeVisible();
+  return tiroir;
+}
+
 test('créer un partenaire, régler son rôle et son logo, l’afficher sur le site', async ({
   page,
 }) => {
   await connecterAdmin(page);
   await page.goto('/admin/partenaires');
 
-  // Création dans la liste.
-  // Le titre « Ajouter un partenaire » est hors du formulaire : on cadre sur
-  // le formulaire qui porte le bouton d'envoi.
-  const creation = page.locator('form').filter({ has: page.getByRole('button', { name: /ajouter à la liste/i }) });
+  // Création par le tiroir, ouvert depuis le bouton principal.
+  const creation = await ouvrirAjout(page);
   await creation.getByLabel('Nom', { exact: true }).fill(NOM);
   await creation.getByLabel('Site').fill('https://exemple.ci');
   await creation.getByLabel('Rôle affiché').fill('Marraine e2e');
@@ -48,10 +54,12 @@ test('créer un partenaire, régler son rôle et son logo, l’afficher sur le s
 
   // Une adresse de site hostile est refusée.
   await ligne(page, NOM).getByRole('link', { name: 'Modifier' }).click();
-  const fiche = page.getByRole('region', { name: new RegExp(`Modifier ${NOM}`) });
+  const fiche = page.getByRole('dialog', { name: new RegExp(`Modifier ${NOM}`) });
   await fiche.getByLabel('Site').fill('javascript:alert(1)');
   await fiche.getByRole('button', { name: 'Enregistrer' }).click();
-  await expect(page.getByRole('alert')).toContainText(/http:\/\/ ou https:\/\//);
+  // Le refus s'affiche **dans** le tiroir rouvert : au-dessus de la liste, le
+  // voile le cacherait.
+  await expect(fiche.getByRole('alert')).toContainText(/http:\/\/ ou https:\/\//);
 
   // Un logo : le fichier doit être réellement servi ensuite.
   await fiche
@@ -79,7 +87,7 @@ test('modifier un partenaire enregistre vraiment, et le site suit', async ({ pag
   await page.goto('/admin/partenaires');
   await ligne(page, NOM).getByRole('link', { name: 'Modifier' }).click();
 
-  const fiche = page.getByRole('region', { name: new RegExp(`Modifier ${NOM}`) });
+  const fiche = page.getByRole('dialog', { name: new RegExp(`Modifier ${NOM}`) });
   await fiche.getByLabel('Nom', { exact: true }).fill(NOM2);
   await fiche.getByLabel('Type').selectOption('media');
   await fiche.getByLabel('Rôle affiché').fill('Média partenaire e2e');
@@ -112,12 +120,14 @@ test('modifier un partenaire enregistre vraiment, et le site suit', async ({ pag
 
   // Un homonyme est refusé : deux fois le même partenaire dans la liste
   // publique serait un défaut visible de tous.
-  const creation = page
-    .locator('form')
-    .filter({ has: page.getByRole('button', { name: /ajouter à la liste/i }) });
+  const creation = await ouvrirAjout(page);
   await creation.getByLabel('Nom', { exact: true }).fill(NOM2);
   await creation.getByRole('button', { name: /ajouter à la liste/i }).click();
-  await expect(page.getByRole('alert')).toContainText(/figure déjà dans la liste/);
+  // Le tiroir se rouvre avec le message : sans `&ajouter=1` au refus, la
+  // personne retomberait sur une liste muette.
+  await expect(
+    page.getByRole('dialog', { name: 'Nouveau partenaire' }).getByRole('alert'),
+  ).toContainText(/figure déjà dans la liste/);
 });
 
 test('supprimer un partenaire exige le mot SUPPRIMER', async ({ page }) => {
@@ -138,14 +148,60 @@ test('supprimer un partenaire exige le mot SUPPRIMER', async ({ page }) => {
   await expect(ligne(page, NOM2)).toHaveCount(0);
 });
 
-test('l’écran tient dans 360 px, tableaux compris', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 800 });
-  await connecterAdmin(page);
-  await page.goto('/admin/partenaires');
-
+/** Largeur de défilement contre largeur visible : un débordement de 1 px suffit
+ *  à faire glisser toute la page sur un téléphone. */
+async function deborde(page: Page) {
   const { defilement, visible } = await page.evaluate(() => ({
     defilement: document.documentElement.scrollWidth,
     visible: document.documentElement.clientWidth,
   }));
-  expect(defilement, 'débordement horizontal de la page').toBeLessThanOrEqual(visible);
+  return defilement - visible;
+}
+
+test('le tiroir et la modale restent des adresses', async ({ page }) => {
+  // C'est la règle du back-office : le panneau est rendu par le serveur, donc
+  // le lien se recharge, se partage et marche sans script. Il ne l'habille en
+  // tiroir qu'en CSS.
+  await connecterAdmin(page);
+  await page.goto('/admin/partenaires');
+
+  const premier = page.getByRole('row').nth(1);
+  const adresse = await premier.getByRole('link', { name: 'Modifier' }).getAttribute('href');
+  expect(adresse).toMatch(/\?modifier=/);
+
+  // Ouverte en direct, sans jamais passer par la liste.
+  await page.goto(adresse!);
+  await expect(page.getByRole('dialog')).toBeVisible();
+
+  // Et sans JavaScript, le tiroir est quand même là.
+  const sansScript = await page.request.get(adresse!);
+  expect(await sansScript.text()).toContain('role="dialog"');
+
+  // « Fermer » revient à la liste nue.
+  await page.getByRole('link', { name: 'Fermer' }).click();
+  await expect(page).toHaveURL(/\/admin\/partenaires$/);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('l’écran tient dans 360 px, tiroir et modale compris', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await connecterAdmin(page);
+  await page.goto('/admin/partenaires');
+  expect(await deborde(page), 'débordement de la liste').toBeLessThanOrEqual(0);
+
+  // Le tiroir d'ajout : c'est lui qui porte le plus de champs.
+  await ouvrirAjout(page);
+  expect(await deborde(page), 'débordement du tiroir d’ajout').toBeLessThanOrEqual(0);
+
+  // La fiche d'un partenaire existant, avec son téléversement de logo.
+  await page.goto('/admin/partenaires');
+  await page.getByRole('row').nth(1).getByRole('link', { name: 'Modifier' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  expect(await deborde(page), 'débordement de la fiche').toBeLessThanOrEqual(0);
+
+  // La modale de suppression, en feuille par le bas.
+  await page.goto('/admin/partenaires');
+  await page.getByRole('row').nth(1).getByRole('link', { name: 'Supprimer' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  expect(await deborde(page), 'débordement de la modale').toBeLessThanOrEqual(0);
 });

@@ -76,13 +76,17 @@ export async function POST(requete: Request) {
   // changerait un logo ou un ordre et ne verrait rien bouger.
   if (retour.ok) invaliderPartenaires();
 
-  // En cas de refus, la fiche reste ouverte sur le partenaire concerné.
+  // En cas de refus, le panneau reste ouvert sur le partenaire concerné — et
+  // le tiroir d'ajout se rouvre avec le message, sinon un nom déjà pris
+  // renverrait sur une liste muette.
   const panneau =
     !retour.ok && ['modifier', 'logo', 'logoRetirer'].includes(intention)
       ? `&modifier=${id}`
       : !retour.ok && intention === 'supprimer'
         ? `&supprimer=${id}`
-        : '';
+        : !retour.ok && intention === 'creer'
+          ? '&ajouter=1'
+          : '';
   const cle = retour.ok ? 'ok' : 'e';
   redirect(`${RETOUR}?${cle}=${encodeURIComponent(retour.message)}${panneau}`);
 }

@@ -236,3 +236,56 @@
       );
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Tiroir et modale du back-office
+
+   L'état vient de l'URL et le panneau est rendu par le serveur : ces keyframes
+   ne font que l'entrée. Aucun script, donc aucune sortie animée — un lien de
+   retour recharge l'écran, il ne « ferme » rien.
+   --------------------------------------------------------------------------- */
+.panneau-voile {
+  animation: panneau-voile 160ms ease-out both;
+}
+@keyframes panneau-voile {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.panneau-tiroir {
+  animation: panneau-tiroir 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes panneau-tiroir {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.panneau-modale {
+  animation: panneau-modale 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes panneau-modale {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panneau-voile,
+  .panneau-tiroir,
+  .panneau-modale {
+    animation: none;
+  }
+}
