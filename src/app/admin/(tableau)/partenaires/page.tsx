@@ -52,7 +52,15 @@ export default async function PagePartenaires({
             {e}
           </p>
         )}
-        {ok && <p className="mt-s-6 rounded-champ bg-succes-50 p-s-4 text-succes-900">{ok}</p>}
+        {/* `role="status"` comme sur les six autres écrans du back-office :
+            sans lui, « « X » supprimé » s'affiche mais n'est jamais annoncé,
+            et une personne au lecteur d'écran ne sait pas si son action a
+            abouti. */}
+        {ok && (
+          <p role="status" className="mt-s-6 rounded-champ bg-succes-50 p-s-4 text-succes-900">
+            {ok}
+          </p>
+        )}
 
         <PanneauPartenaires
           liste={liste}

@@ -119,7 +119,9 @@ export default async function PageParametres({
           </p>
         )}
         {ok && (
-          <p className="mt-s-6 rounded-champ bg-succes-50 p-s-4 text-succes-900">{ok}</p>
+          <p role="status" className="mt-s-6 rounded-champ bg-succes-50 p-s-4 text-succes-900">
+            {ok}
+          </p>
         )}
 
         {actif === 'utilisateurs' && (

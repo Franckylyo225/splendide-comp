@@ -71,22 +71,71 @@ test('créer un partenaire, régler son rôle et son logo, l’afficher sur le s
   }).toPass();
 });
 
+test('modifier un partenaire enregistre vraiment, et le site suit', async ({ page }) => {
+  // Le parcours d'avant n'éprouvait que le **refus** à la modification : une
+  // adresse hostile. Le chemin heureux — celui que l'équipe empruntera tous
+  // les jours — n'était vérifié nulle part.
+  await connecterAdmin(page);
+  await page.goto('/admin/partenaires');
+  await ligne(page, NOM).getByRole('link', { name: 'Modifier' }).click();
+
+  const fiche = page.getByRole('region', { name: new RegExp(`Modifier ${NOM}`) });
+  await fiche.getByLabel('Nom', { exact: true }).fill(NOM2);
+  await fiche.getByLabel('Type').selectOption('media');
+  await fiche.getByLabel('Rôle affiché').fill('Média partenaire e2e');
+  await fiche.getByLabel('Ordre d’affichage').fill('99');
+  await fiche.getByLabel('Site').fill('https://apres.exemple.ci');
+  await fiche.getByRole('button', { name: 'Enregistrer' }).click();
+
+  // La confirmation est annoncée, pas seulement affichée.
+  await expect(page.getByRole('status')).toContainText(new RegExp(`« ${NOM2} » est à jour`));
+  await expect(ligne(page, NOM2)).toBeVisible();
+
+  // Les cinq champs sont bien enregistrés, et pas seulement le nom.
+  const [enregistre] = await base()`
+    select nom, type, ordre, role_affiche, site_url from partenaires where nom = ${NOM2}`;
+  expect(enregistre).toMatchObject({
+    nom: NOM2,
+    type: 'media',
+    ordre: 99,
+    role_affiche: 'Média partenaire e2e',
+    site_url: 'https://apres.exemple.ci',
+  });
+
+  // La liste est globale : le site public porte le nouveau rôle, et plus
+  // l'ancien. Sans `invaliderPartenaires()`, il garderait l'ancien une minute.
+  await expect(async () => {
+    const accueil = await (await page.request.get('/')).text();
+    expect(accueil).toContain('Média partenaire e2e');
+    expect(accueil).not.toContain('Marraine e2e');
+  }).toPass();
+
+  // Un homonyme est refusé : deux fois le même partenaire dans la liste
+  // publique serait un défaut visible de tous.
+  const creation = page
+    .locator('form')
+    .filter({ has: page.getByRole('button', { name: /ajouter à la liste/i }) });
+  await creation.getByLabel('Nom', { exact: true }).fill(NOM2);
+  await creation.getByRole('button', { name: /ajouter à la liste/i }).click();
+  await expect(page.getByRole('alert')).toContainText(/figure déjà dans la liste/);
+});
+
 test('supprimer un partenaire exige le mot SUPPRIMER', async ({ page }) => {
   await connecterAdmin(page);
   await page.goto('/admin/partenaires');
-  await ligne(page, NOM).getByRole('link', { name: 'Supprimer' }).click();
+  await ligne(page, NOM2).getByRole('link', { name: 'Supprimer' }).click();
 
-  await expect(page.getByRole('heading', { name: new RegExp(`Supprimer ${NOM}`) })).toBeVisible();
+  await expect(page.getByRole('heading', { name: new RegExp(`Supprimer ${NOM2}`) })).toBeVisible();
 
   // Sans le mot, rien ne bouge.
   await page.getByRole('button', { name: /supprimer définitivement/i }).click();
   await expect(page.getByRole('alert')).toContainText(/le mot SUPPRIMER/);
-  await expect(ligne(page, NOM)).toBeVisible();
+  await expect(ligne(page, NOM2)).toBeVisible();
 
   await page.getByRole('textbox', { name: /saisissez supprimer/i }).fill('SUPPRIMER');
   await page.getByRole('button', { name: /supprimer définitivement/i }).click();
-  await expect(page.getByText(new RegExp(`« ${NOM} » supprimé`))).toBeVisible();
-  await expect(ligne(page, NOM)).toHaveCount(0);
+  await expect(page.getByText(new RegExp(`« ${NOM2} » supprimé`))).toBeVisible();
+  await expect(ligne(page, NOM2)).toHaveCount(0);
 });
 
 test('l’écran tient dans 360 px, tableaux compris', async ({ page }) => {
