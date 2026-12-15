@@ -1,20 +1,9 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import {
-  effacerVotesDEssai,
-  fermerBase,
-  fermerVotes,
-  ipUnique,
-  ouvrirVotes,
-  attendreVote,
-  retirerDuSite,
-  slugsFinalistes,
-  votesAVenir,
-  votesRecus,
-} from './aide-vote';
+import { attendreTexte, attendreVote, effacerVotesDEssai, fermerBase, fermerVotes, ipUnique, ouvrirVotes, retirerDuSite, slugsFinalistes, votesAVenir, votesRecus } from './aide-vote';
 
 /** Le parcours de vote : le cœur du site.
  *
- *  Une voix par **appareil**, par catégorie et par jour. L'appareil est un
+ *  Une voix par **appareil** et par jour, toutes catégories confondues. L'appareil est un
  *  cookie signé posé par le serveur au premier passage, donc **un contexte de
  *  navigateur neuf est un appareil neuf** — c'est ce qui donne aux parcours
  *  leur isolation, et c'est aussi ce qui permet d'éprouver la règle : deux
@@ -123,7 +112,7 @@ test('2 · le vote fonctionne entièrement sans JavaScript', async ({ browser })
   await contexte.close();
 });
 
-test('3 · deuxième vote du jour dans la même catégorie : refusé', async ({ browser }) => {
+test('3 · deuxième vote du jour sur la même fiche : refusé', async ({ browser }) => {
   const { premiere } = deuxCategories();
   const { contexte, page } = await nouvelAppareil(browser);
 
@@ -132,7 +121,7 @@ test('3 · deuxième vote du jour dans la même catégorie : refusé', async ({ 
 
   const apresLePremier = await votesRecus(premiere.slug);
 
-  // Même appareil, même catégorie, même jour.
+  // Même appareil, même fiche, même jour.
   await page.goto(`/vote/${premiere.slug}`);
   await expect(page.getByText(/déjà voté/i).first()).toBeVisible();
   expect(await votesRecus(premiere.slug)).toBe(apresLePremier);
@@ -140,7 +129,11 @@ test('3 · deuxième vote du jour dans la même catégorie : refusé', async ({ 
   await contexte.close();
 });
 
-test('4 · le même jour, le vote dans l’autre catégorie reste possible', async ({ browser }) => {
+test('4 · le même jour, l’autre catégorie est refusée elle aussi', async ({ browser }) => {
+  // Le changement de règle du 15/12/2026. Jusque-là cette deuxième voix
+  // passait : l'unicité regardait la catégorie, donc un appareil disposait
+  // d'une voix Autodidacte **et** d'une voix Diplômée chaque jour. Désormais
+  // il n'en a qu'une, et c'est celle qu'il a déjà dépensée.
   const { premiere, autre } = deuxCategories();
   const { contexte, page } = await nouvelAppareil(browser);
 
@@ -148,9 +141,13 @@ test('4 · le même jour, le vote dans l’autre catégorie reste possible', asy
   await attendreLeSucces(page);
 
   const avantAutre = await votesRecus(autre.slug);
+  await page.goto(`/vote/${autre.slug}`);
+  await expect(page.getByText(/déjà voté/i).first()).toBeVisible();
+
+  // Et le chemin sans JavaScript ne doit pas non plus la laisser passer : la
+  // page peut mentir, la base jamais.
   await voterDepuisLaFiche(page, autre.slug);
-  await attendreLeSucces(page);
-  expect(await votesRecus(autre.slug)).toBe(avantAutre + 1);
+  expect(await votesRecus(autre.slug)).toBe(avantAutre);
 
   await contexte.close();
 });
@@ -330,4 +327,41 @@ test('11 · un client qui ne garde pas son cookie ne vote pas', async ({ playwri
   await json.dispose();
 
   expect(await votesRecus(premiere.slug)).toBe(avant);
+});
+
+test('12 · le compteur public suit le vote', async ({ browser, page }) => {
+  // Les compteurs sont publics depuis le 15/12/2026. Deux choses à vérifier :
+  // que le nombre apparaît, et qu'il bouge — un compteur figé serait pire
+  // qu'aucun compteur, puisque personne ne saurait qu'il ment.
+  const { premiere } = deuxCategories();
+  const avant = await votesRecus(premiere.slug);
+
+  const { contexte, page: votante } = await nouvelAppareil(browser);
+  await voterDepuisLaFiche(votante, premiere.slug);
+  await attendreLeSucces(votante);
+  await contexte.close();
+
+  const apres = avant + 1;
+  expect(await votesRecus(premiere.slug)).toBe(apres);
+
+  // La liste porte le compteur de chaque finaliste.
+  await attendreTexte('/edition/2026/finalistes', `${apres} voix`);
+
+  // Et la fiche y ajoute la part de sa catégorie, qui ne peut dépasser 100 %.
+  await page.goto(`/vote/${premiere.slug}`);
+  const part = await page.getByText(/% des voix/).textContent();
+  const pourcent = Number(part?.match(/(\d+)/)?.[1]);
+  expect(pourcent).toBeGreaterThan(0);
+  expect(pourcent).toBeLessThanOrEqual(100);
+});
+
+test('13 · aucun rang n’est annoncé pendant le vote', async ({ page }) => {
+  // Le score final n'est pas le nombre de voix : le jury en porte une part,
+  // et les notes ne sont saisies qu'après la clôture. Afficher « 2e » pendant
+  // le vote annoncerait un résultat qui n'est pas encore calculé.
+  const { premiere } = deuxCategories();
+  await page.goto(`/vote/${premiere.slug}`);
+  const texte = (await page.locator('body').textContent()) ?? '';
+  expect(texte).not.toMatch(/\b\d+(?:er|re|e)\s+(?:sur|de la catégorie|position)/i);
+  expect(texte).not.toMatch(/\bclassement en direct\b/i);
 });

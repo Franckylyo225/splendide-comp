@@ -19,7 +19,6 @@ export type SuccesVote = {
   ok: true;
   prenom: string;
   slug: string;
-  autreCategorie: { nom: string; code: string } | null;
 };
 
 
@@ -39,12 +38,11 @@ async function journaliser(
   }
 }
 
-async function dejaVoteAujourdhui(
-  editionId: string,
-  appareil: string,
-  categorieId: string,
-  jour: string,
-) {
+/** Une voix par appareil et par jour, toutes catégories confondues : la
+ *  catégorie n'entre plus dans la question. Cette lecture ne sert qu'à
+ *  répondre joliment — sous charge, deux clics simultanés la franchissent
+ *  tous les deux et c'est `votes_unicite` qui tranche. */
+async function dejaVoteAujourdhui(editionId: string, appareil: string, jour: string) {
   const [ligne] = await db
     .select({ id: votes.id })
     .from(votes)
@@ -52,7 +50,6 @@ async function dejaVoteAujourdhui(
       and(
         eq(votes.editionId, editionId),
         eq(votes.appareil, appareil),
-        eq(votes.categorieId, categorieId),
         eq(votes.jourVote, jour),
         eq(votes.etat, 'valide'),
       ),
@@ -63,7 +60,8 @@ async function dejaVoteAujourdhui(
 
 /** Point d'entrée unique : voter en un clic.
  *
- *  Une voix par **appareil**, par catégorie et par jour. L'unicité est portée
+ *  Une voix par **appareil** et par jour, toutes catégories confondues (migration
+ *  0013). L'unicité est portée
  *  par l'index partiel `votes_unicite` : la vérification ci-dessous ne sert
  *  qu'à répondre joliment, pas à garantir la règle. Sous charge, deux clics
  *  simultanés passent tous les deux ce test et c'est la base qui tranche —
@@ -102,7 +100,7 @@ export async function voter(entree: {
   // L'appareil doit avoir été **présenté**, pas fabriqué à l'instant. C'est ce
   // qui oblige un client automatisé à conserver son cookie — et dès qu'il le
   // conserve, son appareil est stable et l'index `votes_unicite` ne lui laisse
-  // qu'une voix par catégorie et par jour.
+  // qu'une voix par jour.
   //
   // Une vraie votante n'est jamais gênée : elle charge la fiche avant de
   // cliquer, et c'est ce chargement qui pose le cookie. Seul un navigateur qui
@@ -136,8 +134,8 @@ export async function voter(entree: {
   }
 
   const jour = jourDeVote(maintenant);
-  if (await dejaVoteAujourdhui(fiche.edition.id, entree.appareil, fiche.categorie.id, jour)) {
-    return { ok: false, code: 'deja_vote', message: MESSAGES.dejaVoteCategorie(fiche.categorie.nom) };
+  if (await dejaVoteAujourdhui(fiche.edition.id, entree.appareil, jour)) {
+    return { ok: false, code: 'deja_vote', message: MESSAGES.dejaVote };
   }
 
   // Deux plafonds, deux rôles. L'appareil borne l'acharnement d'un seul
@@ -173,7 +171,7 @@ export async function voter(entree: {
   } catch (e) {
     const message = detailSql(e);
     if (message.includes('votes_unicite')) {
-      return { ok: false, code: 'deja_vote', message: MESSAGES.dejaVoteCategorie(fiche.categorie.nom) };
+      return { ok: false, code: 'deja_vote', message: MESSAGES.dejaVote };
     }
     if (message.includes('votes_fermes') || message.includes('hors_fenetre_de_vote')) {
       return { ok: false, code: 'votes_fermes', message: MESSAGES.votesFermesPendantParcours };
@@ -194,37 +192,7 @@ export async function voter(entree: {
     ipTronquee,
   );
 
-  return {
-    ok: true,
-    prenom: fiche.prenom,
-    slug: fiche.slug,
-    autreCategorie: await autreCategorieDisponible(
-      fiche.edition.id,
-      entree.appareil,
-      fiche.categorie.id,
-      jour,
-    ),
-  };
-}
-
-/** « Tu peux encore voter dans la catégorie X » : la proposition qui fait
- *  revenir une votante le même jour, au lieu d'attendre demain. */
-async function autreCategorieDisponible(
-  editionId: string,
-  appareil: string,
-  categorieVotee: string,
-  jour: string,
-) {
-  const autres = await db.execute<{ id: string; code: string; nom: string }>(raw`
-    select c.id, c.code, c.nom from categories c
-    where c.edition_id = ${editionId} and c.id <> ${categorieVotee}
-      and not exists (
-        select 1 from votes v
-        where v.edition_id = ${editionId} and v.appareil = ${appareil}
-          and v.categorie_id = c.id and v.jour_vote = ${jour} and v.etat = 'valide')
-    order by c.ordre limit 1`);
-  const ligne = autres[0];
-  return ligne ? { nom: ligne.nom, code: ligne.code } : null;
+  return { ok: true, prenom: fiche.prenom, slug: fiche.slug };
 }
 
 /** État du bouton pour cet appareil : appelé après hydratation, parce que la
@@ -234,12 +202,7 @@ export async function etatPourVisiteur(slug: string, appareil: string | null) {
   if (!fiche) return { connu: false as const };
 
   const dejaVote = appareil
-    ? await dejaVoteAujourdhui(
-        fiche.edition.id,
-        appareil,
-        fiche.categorie.id,
-        jourDeVote(horloge.maintenant()),
-      )
+    ? await dejaVoteAujourdhui(fiche.edition.id, appareil, jourDeVote(horloge.maintenant()))
     : false;
 
   return {

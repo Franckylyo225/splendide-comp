@@ -26,7 +26,6 @@ export function VoteFlow({
   const [etape, setEtape] = useState<Etape>('vote');
   const [erreur, setErreur] = useState<string | null>(null);
   const [occupe, setOccupe] = useState(false);
-  const [autreCategorie, setAutreCategorie] = useState<{ nom: string; code: string } | null>(null);
   const dialogue = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -60,7 +59,6 @@ export function VoteFlow({
         setOccupe(false);
         return;
       }
-      setAutreCategorie((r.autreCategorie as { nom: string; code: string } | null) ?? null);
       setEtape('merci');
       onVoteEnregistre();
     } catch {
@@ -137,17 +135,6 @@ export function VoteFlow({
               <Heart size={20} strokeWidth={2} aria-hidden="true" />
               {MESSAGES.partagerWhatsApp}
             </a>
-
-            {autreCategorie && (
-              <p className="mt-s-5 rounded-champ bg-rose-50 p-s-4 text-petit">
-                <span className="block font-bold text-rose-700">
-                  {MESSAGES.autreCategorieDisponible(autreCategorie.nom)}
-                </span>
-                <a href="/finalistes" className="mt-s-2 inline-block font-bold underline">
-                  {MESSAGES.voirFinalistesCategorie(autreCategorie.nom)}
-                </a>
-              </p>
-            )}
 
             <button
               type="button"

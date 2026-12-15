@@ -446,29 +446,38 @@ async function main() {
         const indicatif = tirage() < 0.93 ? '225' : '33';
         const appareil = 'demo-' + v.toString().padStart(4, '0');
 
-        // Chaque appareil vote 1 à 3 jours, dans une ou deux catégories.
+        // Chaque appareil vote 1 à 3 jours, et **une seule fois par jour**,
+        // toutes catégories confondues (migration 0013). Une boucle sur les
+        // deux catégories ne produirait plus rien : la seconde insertion
+        // heurterait `votes_unicite` et serait avalée par le `catch`, laissant
+        // les Diplômées sans presque aucune voix et l'écran des résultats sans
+        // matière.
         const jours = 1 + Math.floor(tirage() * 3);
         for (let j = 0; j < jours; j++) {
           const instant = new Date(debutVotes + tirage() * (finVotes - debutVotes));
           const jour = instant.toISOString().slice(0, 10);
-          for (const categorieId of tirage() < 0.55 ? [auto.id, dipl.id] : [auto.id]) {
-            const candidats = finalistes.filter((f) => f.categorieId === categorieId);
-            let seuil = tirage() * candidats.reduce((a, f) => a + poids[f.numero - 1], 0);
-            const choisie =
-              candidats.find((f) => (seuil -= poids[f.numero - 1]) <= 0) ?? candidats[0];
-            try {
-              await sql`
-                insert into votes (edition_id, participation_id, categorie_id, appareil,
-                                   jour_vote, cree_le, canal_source, pays, ip_tronquee)
-                values (${e2026.id}, ${choisie.participationId}, ${categorieId}, ${appareil},
-                        ${jour}, ${instant}, ${tirage() < 0.8 ? 'wa' : 'fb'},
-                        ${indicatif === '225' ? 'CI' : 'FR'},
-                        ${'41.207.' + Math.floor(tirage() * 255) + '.0'})`;
-              nbVotes++;
-            } catch {
-              // Collision sur l'unicité : cet appareil avait déjà voté ce jour-là
-              // dans cette catégorie. C'est exactement ce que la règle doit faire.
-            }
+
+          // Les deux catégories se disputent désormais la même voix. Les
+          // Diplômées sont deux contre quinze : sans une part réservée, leur
+          // classement ne tiendrait sur rien.
+          const categorieId = tirage() < 0.3 ? dipl.id : auto.id;
+          const candidats = finalistes.filter((f) => f.categorieId === categorieId);
+          let seuil = tirage() * candidats.reduce((a, f) => a + poids[f.numero - 1], 0);
+          const choisie =
+            candidats.find((f) => (seuil -= poids[f.numero - 1]) <= 0) ?? candidats[0];
+          try {
+            await sql`
+              insert into votes (edition_id, participation_id, categorie_id, appareil,
+                                 jour_vote, cree_le, canal_source, pays, ip_tronquee)
+              values (${e2026.id}, ${choisie.participationId}, ${categorieId}, ${appareil},
+                      ${jour}, ${instant}, ${tirage() < 0.8 ? 'wa' : 'fb'},
+                      ${indicatif === '225' ? 'CI' : 'FR'},
+                      ${'41.207.' + Math.floor(tirage() * 255) + '.0'})`;
+            nbVotes++;
+          } catch {
+            // Collision sur l'unicité : deux tirages sont tombés sur le même
+            // jour pour cet appareil. C'est exactement ce que la règle doit
+            // faire, et le jeu de données n'a pas à y insister.
           }
         }
       }

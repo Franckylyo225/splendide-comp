@@ -52,13 +52,27 @@ export function remplacerAnnee<T>(valeur: T, ancienne: number | undefined, nouve
   return JSON.parse(JSON.stringify(valeur).replaceAll(String(ancienne), String(nouvelle))) as T;
 }
 
-/** L'édition la plus récente, hors celle qu'on crée : c'est d'elle que la
- *  nouvelle hérite sa configuration. */
+/** L'édition la plus récente **qui a quelque chose à transmettre**, hors celle
+ *  qu'on crée : c'est d'elle que la nouvelle hérite sa configuration.
+ *
+ *  La condition sur les catégories n'est pas un détail. Un brouillon créé puis
+ *  laissé de côté est l'édition la plus récente sans rien contenir : s'il
+ *  servait de source, l'option « Reprendre les catégories et prix de l'édition
+ *  précédente » — cochée par défaut — ne ferait **rien**, sans le dire. L'équipe
+ *  arriverait à l'étape 2 devant une liste de catégories vide, sans comprendre
+ *  pourquoi, et retaperait tout. */
 export async function editionPrecedente(annee?: number) {
+  const aDesCategories = raw`exists (
+    select 1 from ${categories} c where c.edition_id = ${editions.id})`;
+
   const [ligne] = await db
     .select()
     .from(editions)
-    .where(annee === undefined ? undefined : ne(editions.annee, annee))
+    .where(
+      annee === undefined
+        ? aDesCategories
+        : and(ne(editions.annee, annee), aDesCategories),
+    )
     .orderBy(desc(editions.annee))
     .limit(1);
   return ligne ?? null;

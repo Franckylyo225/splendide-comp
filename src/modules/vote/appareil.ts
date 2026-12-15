@@ -38,7 +38,7 @@ export const ENTETE_APPAREIL = 'x-sp-appareil';
  *
  *  Exiger un appareil **reconnu** oblige à conserver le cookie. Et dès qu'il
  *  est conservé, l'appareil est stable : l'index `votes_unicite` ne laisse
- *  qu'une voix par catégorie et par jour.
+ *  qu'une voix par jour.
  *
  *  Une vraie votante n'est jamais gênée : elle charge la fiche avant de
  *  cliquer, et c'est ce chargement qui pose le cookie. */

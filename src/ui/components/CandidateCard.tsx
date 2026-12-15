@@ -3,6 +3,7 @@ import clsx from 'clsx';
 import { Heart } from 'lucide-react';
 import type { CarteFinaliste } from '@/modules/candidates/requetes';
 import { BadgeCategorie } from '@/ui/primitives/Badge';
+import { CompteurVoixCarte } from './CompteurVoix';
 import { PhotoCandidate } from './PhotoCandidate';
 
 export type ModeCarte = 'vote' | 'fiche' | 'clos' | 'deja' | 'retiree';
@@ -12,6 +13,12 @@ type Props = {
   mode?: ModeCarte;
   /** Masque l'activité : utilisé dans le carrousel « Autres finalistes ». */
   compact?: boolean;
+  /** Voix du public. Laisser indéfini tant que personne n'a voté : afficher
+   *  « 0 voix » sur dix-sept cartes à l'ouverture ne renseigne personne.
+   *  Dès la première voix, en revanche, **toutes** les cartes portent leur
+   *  compteur, y compris celles à zéro : cacher les zéros seuls laisserait
+   *  croire que la liste est plus serrée qu'elle ne l'est. */
+  voix?: number;
 };
 
 const ACTIONS: Record<ModeCarte, string> = {
@@ -22,7 +29,7 @@ const ACTIONS: Record<ModeCarte, string> = {
   retiree: 'Voir la fiche',
 };
 
-export function CandidateCard({ finaliste, mode = 'vote', compact = false }: Props) {
+export function CandidateCard({ finaliste, mode = 'vote', compact = false, voix }: Props) {
   const lien = `/vote/${finaliste.slug}`;
   const nomComplet = `${finaliste.prenom} ${finaliste.nom}`;
 
@@ -59,6 +66,8 @@ export function CandidateCard({ finaliste, mode = 'vote', compact = false }: Pro
         {!compact && finaliste.activite && (
           <p className="text-petit text-gris-600">{finaliste.activite}</p>
         )}
+
+        {voix !== undefined && <CompteurVoixCarte voix={voix} />}
 
         <div className="mt-auto pt-s-2">
           {mode === 'vote' ? (

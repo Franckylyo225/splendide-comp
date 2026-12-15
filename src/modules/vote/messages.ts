@@ -27,13 +27,11 @@ export const MESSAGES = {
   partagerWhatsApp: 'Partager sur WhatsApp',
   messagePartage: (prenom: string, lien: string) =>
     `Je viens de voter pour ${prenom} à Splendide Compétition. Vote aussi, c’est gratuit : ${lien}`,
-  autreCategorieDisponible: (categorie: string) =>
-    `Ton vote ${categorie} est encore disponible`,
-  voirFinalistesCategorie: (categorie: string) => `Voir les finalistes ${categorie}`,
-
   // Erreurs du parcours
-  dejaVoteCategorie: (categorie: string) =>
-    `Tu as déjà voté pour une ${categorie} aujourd’hui. Reviens demain !`,
+  /** Une voix par jour, toutes catégories confondues : le message ne nomme
+   *  plus de catégorie, et surtout il ne laisse plus croire qu'il resterait
+   *  une voix à dépenser ailleurs. */
+  dejaVote: 'Tu as déjà voté aujourd’hui. Reviens demain à partir de 00 h 00 !',
   votesFermesPendantParcours: 'Les votes viennent de fermer. Merci d’avoir participé !',
   /** Jeton absent, expiré, ou émis pour un autre appareil : dans les trois cas
    *  recharger la page est la bonne réponse, et en dire plus renseignerait un
@@ -46,23 +44,18 @@ export const MESSAGES = {
   reessayer: 'Réessayer',
 
   // Repères
-  uneVoixParJour: '1 vote par catégorie et par jour',
+  uneVoixParJour: '1 vote par jour, toutes catégories confondues',
   reglement: 'Règlement',
   faisVoterTesProches: 'Fais voter tes proches',
 } as const;
 
 /** Traduction d'un code d'erreur en message, pour les pages du parcours sans
  *  JavaScript, où l'erreur voyage dans l'URL plutôt que dans une réponse JSON. */
-export function messageErreur(
-  code: string | null | undefined,
-  params: { categorie?: string } = {},
-): string | null {
+export function messageErreur(code: string | null | undefined): string | null {
   if (!code) return null;
   switch (code) {
     case 'deja_vote':
-      return params.categorie
-        ? MESSAGES.dejaVoteCategorie(params.categorie)
-        : MESSAGES.dejaVoteCourt;
+      return MESSAGES.dejaVote;
     case 'votes_fermes':
     case 'hors_fenetre':
       return MESSAGES.votesFermesPendantParcours;

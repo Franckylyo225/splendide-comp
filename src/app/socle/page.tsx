@@ -99,7 +99,7 @@ export default function SoclePage() {
           <span className="text-micro uppercase tracking-wide text-gris-600">corps-l · 18 px</span>
           <p className="mesure text-corps-l">
             Regarde sa vidéo de vente et choisis ta Splendide. C’est gratuit, et tu peux voter une
-            fois par catégorie et par jour.
+            fois par jour.
           </p>
         </div>
         <div className="border-t-2 border-gris-100 pt-s-3">

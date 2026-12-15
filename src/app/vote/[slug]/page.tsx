@@ -11,11 +11,14 @@ import {
   contexteParticipation,
   ficheParSlug,
   finalistesPubliees,
+  voixDeLEdition,
 } from '@/modules/candidates/requetes';
 import { MESSAGES, messageErreur } from '@/modules/vote/messages';
+import { statutEdition } from '@/modules/edition/statut';
 import { etatDeLaFiche } from '@/modules/vote/regles';
 import { BadgeCategorie } from '@/ui/primitives/Badge';
 import { CandidateCard } from '@/ui/components/CandidateCard';
+import { CompteurVoixFiche } from '@/ui/components/CompteurVoix';
 import { PhotoCandidate } from '@/ui/components/PhotoCandidate';
 import { ShareRow } from '@/ui/components/ShareRow';
 import { VideoAnnonce, VideoFacade } from '@/ui/components/VideoFacade';
@@ -81,11 +84,17 @@ export default async function FicheCandidatePage({
   const fiche = await ficheParSlug(slug);
   if (!fiche) notFound();
 
-  const etat = etatDeLaFiche(contexteEdition(fiche), contexteParticipation(fiche), new Date());
+  const maintenant = new Date();
+  const contexte = contexteEdition(fiche);
+  const etat = etatDeLaFiche(contexte, contexteParticipation(fiche), maintenant);
+  // Le statut plutôt que l'état de la fiche : « déjà voté » est aussi une
+  // fenêtre ouverte, et quelqu'un qui vient de voter est le premier à vouloir
+  // voir le compteur bouger.
+  const votesOuverts = statutEdition(contexte, maintenant) === 'votes_ouverts';
 
   const lien = `${env.APP_URL}/vote/${slug}`;
   const nomComplet = `${fiche.prenom} ${fiche.nom}`;
-  const erreur = messageErreur(e, { categorie: fiche.categorie.nom });
+  const erreur = messageErreur(e);
 
   const proprietesVote = {
     slug,
@@ -98,9 +107,19 @@ export default async function FicheCandidatePage({
       : undefined,
   };
 
-  const autres = (await finalistesPubliees(fiche.edition.id))
-    .filter((f) => f.slug !== slug && f.categorie.id === fiche.categorie.id)
-    .slice(0, 4);
+  const [finalistes, voix] = await Promise.all([
+    finalistesPubliees(fiche.edition.id),
+    voixDeLEdition(fiche.edition.id),
+  ]);
+
+  const memeCategorie = finalistes.filter((f) => f.categorie.id === fiche.categorie.id);
+  const autres = memeCategorie.filter((f) => f.slug !== slug).slice(0, 4);
+
+  // La part se calcule sur sa seule catégorie : c'est là que se joue son
+  // classement. Comparer ses voix à celles de toute l'édition n'aurait aucun
+  // sens, puisque personne ne les lui dispute hors de sa catégorie.
+  const sesVoix = voix[fiche.participationId] ?? 0;
+  const voixCategorie = memeCategorie.reduce((t, f) => t + (voix[f.participationId] ?? 0), 0);
 
   return (
     <>
@@ -152,6 +171,21 @@ export default async function FicheCandidatePage({
           </div>
 
           {fiche.activite && <p className="mt-s-4 text-corps-l">{fiche.activite}</p>}
+
+          {/* Les voix : au-dessus du bouton, parce que c'est ce qu'on vient
+              voir, et parce que savoir où elle en est décide du clic. Masqué
+              tant que les votes ne sont pas ouverts : avant, « 0 voix »
+              n'est pas une information, et après la clôture les compteurs
+              sont gelés et c'est le palmarès qui parle. */}
+          {votesOuverts && (
+            <div className="mt-s-5">
+              <CompteurVoixFiche
+                voix={sesVoix}
+                totalCategorie={voixCategorie}
+                categorie={fiche.categorie.nom}
+              />
+            </div>
+          )}
 
           <div id="vote-principal" className="mt-s-5">
             <VoteButton {...proprietesVote} />
@@ -227,7 +261,14 @@ export default async function FicheCandidatePage({
           <ul className="mt-s-5 grid grid-cols-2 gap-s-4 md:grid-cols-4">
             {autres.map((f) => (
               <li key={f.slug}>
-                <CandidateCard finaliste={f} mode={etat === 'ouvert' ? 'vote' : 'fiche'} compact />
+                {/* Toutes de la même catégorie : ici les compteurs se
+                    comparent sans réserve. */}
+                <CandidateCard
+                  finaliste={f}
+                  mode={etat === 'ouvert' ? 'vote' : 'fiche'}
+                  compact
+                  voix={votesOuverts ? (voix[f.participationId] ?? 0) : undefined}
+                />
               </li>
             ))}
           </ul>

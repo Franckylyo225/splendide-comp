@@ -65,6 +65,35 @@ test.describe('navigation', () => {
       expect(deborde, `débordement sur ${chemin}`).toBe(false);
     }
   });
+
+  test('le menu principal mène à l’accueil, et tient à 1024 px', async ({ page }) => {
+    // 1024 px est le point où le preset du design bascule sur le menu
+    // horizontal : c'est la largeur la plus serrée où les cinq entrées
+    // doivent tenir côte à côte, pas 1440.
+    await page.setViewportSize({ width: 1024, height: 800 });
+    await page.goto('/le-concept');
+
+    const menu = page.getByRole('navigation', { name: 'Navigation principale' });
+    await expect(menu.getByRole('link', { name: 'Accueil' })).toHaveAttribute('href', '/');
+
+    const deborde = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+    );
+    expect(deborde, 'le menu déborde à 1024 px').toBe(false);
+  });
+
+  test('le menu mobile porte aussi l’accueil', async ({ page }) => {
+    // Menu replié, le logo n'est plus à l'écran : sans cette entrée, rien ne
+    // ramène à l'accueil depuis le menu.
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.goto('/le-concept');
+    // Le menu mobile est un <details> : son déclencheur est un <summary>,
+    // qui n'a pas le rôle « button ». C'est le prix du menu sans JavaScript.
+    await page.locator('summary[aria-label="Ouvrir le menu"]').click();
+    await expect(
+      page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Accueil' }),
+    ).toBeVisible();
+  });
 });
 
 test.describe('accueil', () => {
@@ -147,7 +176,7 @@ test.describe('pages légales', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Règlement des votes');
     // La règle publiée doit être celle qu'applique le site : une voix par
     // appareil, et les parts réellement enregistrées.
-    await expect(page.getByText(/Une voix par appareil, par catégorie et par jour/)).toBeVisible();
+    await expect(page.getByText(/Une voix par appareil et par jour calendaire/)).toBeVisible();
     await expect(page.getByText(/voix par jour et par connexion internet/)).toBeVisible();
     await expect(page.getByText(/% du classement de chaque/)).toBeVisible();
     // Et plus un mot de numéro de téléphone ni de code reçu.

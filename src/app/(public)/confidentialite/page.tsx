@@ -49,8 +49,8 @@ const SECTIONS: SectionLegale[] = [
           vient le vote.
         </p>
         <p>
-          <strong>Pourquoi :</strong> garantir qu’un appareil ne vote qu’une fois par catégorie et
-          par jour, tenir le plafond par connexion, et détecter les tentatives de fraude.
+          <strong>Pourquoi :</strong> garantir qu’un appareil ne vote qu’une fois par jour, tenir
+          le plafond par connexion, et détecter les tentatives de fraude.
         </p>
         <p>
           <strong>Combien de temps :</strong> six mois après la proclamation des résultats, puis

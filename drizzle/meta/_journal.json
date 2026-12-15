@@ -92,6 +92,20 @@
       "when": 1796490000000,
       "tag": "0012_scores_sur_vingt",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797330000000,
+      "tag": "0013_un_vote_par_jour",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797331000000,
+      "tag": "0014_faq_sans_numero",
+      "breakpoints": true
     }
   ]
 }

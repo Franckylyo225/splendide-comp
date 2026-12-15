@@ -2,7 +2,14 @@ import { asc, eq, inArray } from 'drizzle-orm';
 import { unstable_cache } from 'next/cache';
 import { env } from '@/lib/env';
 import { db } from '@/db/client';
-import { candidates, categories, consentements, editions, participations } from '@/db/schema';
+import {
+  candidates,
+  categories,
+  compteursVotes,
+  consentements,
+  editions,
+  participations,
+} from '@/db/schema';
 
 export type FicheCandidate = {
   participationId: string;
@@ -158,6 +165,40 @@ async function lireFinalistes(editionId: string): Promise<CarteFinaliste[]> {
 export const finalistesPubliees = (editionId: string) =>
   unstable_cache(() => lireFinalistes(editionId), ['finalistes', editionId], {
     tags: ['edition', 'finalistes'],
+    revalidate: env.CACHE_TTL,
+  })();
+
+/** Les voix validées de l'édition, par participation.
+ *
+ *  Volontairement séparé de la liste des finalistes et de la fiche : les
+ *  compteurs bougent à chaque vote, les finalistes presque jamais. Les mêler
+ *  obligerait à choisir entre deux maux — soit invalider la liste à chaque
+ *  voix, et le cache s'effondre en plein pic de partage, soit garder la liste
+ *  et servir un compteur figé pendant toute la fenêtre de vote.
+ *
+ *  Avec son propre cache, le compteur accuse au plus `CACHE_TTL` de retard
+ *  (60 s par défaut) et rien d'autre n'en pâtit. Ce retard est assumé : une
+ *  votante qui recharge voit parfois son propre vote une minute plus tard, et
+ *  c'est le prix d'une page servie sans toucher la base.
+ *
+ *  Une participation sans ligne de compteur n'a jamais reçu de voix : la
+ *  lecture renvoie 0, elle ne disparaît pas. */
+async function lireVoix(editionId: string): Promise<Record<string, number>> {
+  const lignes = await db
+    .select({
+      participationId: compteursVotes.participationId,
+      voix: compteursVotes.votesValides,
+    })
+    .from(compteursVotes)
+    .innerJoin(participations, eq(participations.id, compteursVotes.participationId))
+    .where(eq(participations.editionId, editionId));
+
+  return Object.fromEntries(lignes.map((l) => [l.participationId, l.voix]));
+}
+
+export const voixDeLEdition = (editionId: string) =>
+  unstable_cache(() => lireVoix(editionId), ['voix', editionId], {
+    tags: ['edition', 'voix'],
     revalidate: env.CACHE_TTL,
   })();
 

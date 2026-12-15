@@ -123,8 +123,9 @@ export default async function PageReglement() {
       contenu: (
         <>
           <p>
-            <strong>Une voix par appareil, par catégorie et par jour calendaire</strong>, à l’heure
-            d’Abidjan. Il est donc possible de voter chaque jour, et dans chaque catégorie.
+            <strong>Une voix par appareil et par jour calendaire</strong>, à l’heure d’Abidjan,
+            toutes catégories confondues. Une seule finaliste par jour, donc : celle que tu choisis
+            reçoit ta voix du jour. Tu peux revenir voter chaque jour jusqu’à la clôture.
           </p>
           <p>
             L’appareil est reconnu par un identifiant que notre serveur dépose sur le navigateur au

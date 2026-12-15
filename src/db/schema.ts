@@ -286,12 +286,16 @@ export const votes = pgTable(
     motifInvalidation: text('motif_invalidation'),
   },
   (t) => [
-    /** LA contrainte du projet : une voix par appareil, par catégorie, par jour.
+    /** LA contrainte du projet : une voix par appareil et par jour, toutes
+     *  catégories confondues (migration 0013). La catégorie reste sur le vote
+     *  pour le classement, mais elle ne compte plus dans l'unicité : un
+     *  appareil n'a qu'une voix par jour, pas une par catégorie.
+     *
      *  Partielle, pour qu'un vote invalidé libère la place sans fausser
      *  l'historique — et pour que les votes d'avant la migration 0009, qui
      *  n'ont pas d'appareil, comptent sans bloquer personne. */
     uniqueIndex('votes_unicite')
-      .on(t.editionId, t.appareil, t.categorieId, t.jourVote)
+      .on(t.editionId, t.appareil, t.jourVote)
       .where(sql`${t.etat} = 'valide' and ${t.appareil} is not null`),
     index('votes_participation_etat').on(t.participationId, t.etat),
     index('votes_edition_cree').on(t.editionId, t.creeLe),

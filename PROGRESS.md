@@ -18,7 +18,9 @@ Site multi-éditions de **Splendide Compétition**, la compétition commerciale 
 - `docs/ARCHITECTURE.md` — adaptateurs, chemin d'écriture du vote, budget mesuré
 - `design/CLAUDE.md`, `design/docs/SCREENS.md`, `design/docs/COMPONENTS.md` — tout ce qui concerne l'interface (dossier **en lecture seule**)
 - `src/db/schema.ts` — 16 tables Drizzle
-- `drizzle/0000` → `drizzle/0012` — migrations SQL (index unique partiel des votes, audit chaîné, déclencheurs)
+- `drizzle/0000` → `drizzle/0014` — migrations SQL (index unique partiel des votes, audit chaîné, déclencheurs)
+- `src/modules/candidates/requetes.ts` — fiches, liste des finalistes et **compteurs de voix publics**, chacun dans son cache
+- `src/ui/components/CompteurVoix.tsx` — le compteur public, deux formes (carte, fiche)
 - `src/modules/vote/{service,regles,appareil}.ts` — domaine du vote et identité d'appareil
 - `src/modules/edition/statut.ts` — **le statut se déduit des dates**, il n'est pas stocké
 - `src/modules/admin/{competitions,prix,finalistes,comptes}.ts` — le back-office
@@ -73,13 +75,18 @@ Site multi-éditions de **Splendide Compétition**, la compétition commerciale 
 - 2026-12-01 — **`detailSql()` extraite dans `src/lib/erreurs.ts`** — elle était privée dans `src/modules/vote/service.ts` et un écran du back-office l'importait d'un `@/lib/erreurs` qui n'existait pas. Un seul endroit sait lire une erreur PostgreSQL remontée par Drizzle (`e.cause`, `constraint_name`), et `lib` reste sous `modules` dans l'ordre des dépendances.
 - 2026-11-?? — **Pas de champ de saisie dans une cellule de tableau en défilement** — à 360 px, un `w-[120px]` déjoue le confinement d'`overflow-x-auto` et fait déborder la page entière. L'édition se fait dans une fiche sous la liste.
 
+- 2026-12-15 — **Une seule liste de finalistes, sans onglet de catégorie.** L'onglet par défaut ne montrait que les Autodidactes et rien n'indiquait qu'il en manquait deux : la moitié des finalistes était cachée à qui arrivait sur la page. La catégorie se lit sur chaque carte, où le badge était déjà posé. Le classement, lui, reste par catégorie.
+- 2026-12-15 — **Les compteurs de voix sont publics**, à rebours de la règle D8 du brief (« pas de compteur en direct, pour éviter l'effet de meute »). Décision du client, assumée : le brief est antérieur à la refonte, et un compteur visible fait revenir les votantes. **Trois garde-fous** y sont posés : leur **propre cache** (tag `voix`), sinon il faudrait invalider la liste à chaque voix et le cache s'effondrerait au pic de partage ; **aucun rang affiché**, parce que le score final n'est pas le nombre de voix ; et **aucune barre sur les cartes** — la liste mélange les catégories, une échelle qui change d'une carte à l'autre ferait paraître énorme une poignée de voix.
+- 2026-12-15 — **Une voix par appareil et par jour, toutes catégories confondues** (migration `0013`). Jusqu'ici l'unicité portait aussi sur la catégorie : un appareil disposait d'une voix Autodidacte **et** d'une voix Diplômée, soit deux par jour. La catégorie reste sur le vote pour le classement, mais quitte l'unicité. La fonctionnalité « ton vote dans l'autre catégorie est encore disponible » disparaît avec la règle qui la justifiait.
+- 2026-12-15 — **« Accueil » entre au menu principal.** Le logo y mène déjà, mais le menu mobile est un `<details>` : déplié, le logo n'est plus à l'écran, et rien ne ramenait à l'accueil.
+
 ## Bugs connus / points bloquants
 
 ### Ce qui bloque vraiment
-- **La branche `refonte-back-office` n'est pas fusionnée dans `main`.** Onze commits, `pnpm verif` et `pnpm e2e` verts, chaîne `0000 → 0012` rejouable depuis une base vide. C'est une décision à prendre, pas une tâche.
+- **La branche `refonte-back-office` n'est pas fusionnée dans `main`.** Treize commits, `pnpm verif` et `pnpm e2e` verts. C'est une décision à prendre, pas une tâche.
 - **Le second facteur du back-office est désactivé** pour la recette. `pnpm db:seed --securise` le rallume. **Avant l'ouverture des votes.**
-- **Turnstile n'a pas de clés.** Le captcha est branché et testé en mode `pass` ; il faut `TURNSTILE_SITE_KEY` et `TURNSTILE_SECRET`, et poser `CAPTCHA=turnstile`. Sans elles, le vote reste tenu par l'appareil reconnu et le plafond par IP — ce n'est pas une porte ouverte, mais c'est une protection en moins contre les fermes de clics.
-- **Le widget Turnstile n'est pas posé dans la page.** L'adaptateur valide un jeton côté serveur ; il n'y a encore rien qui en produise un. À faire avec les clés.
+- **Turnstile n'a pas de clés et son widget n'est pas posé dans la page.** L'adaptateur valide un jeton côté serveur ; rien n'en produit encore. Il faut `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET` et `CAPTCHA=turnstile`. Sans eux, le vote reste tenu par l'appareil reconnu et le plafond par IP — ce n'est pas une porte ouverte, mais c'est une protection en moins contre les fermes de clics. **Le client a confirmé le 3 décembre que c'est reporté, pas écarté.**
+- **Le mécanisme `active` de l'en-tête est inerte sur le site public.** `(public)/layout.tsx` passe `'autre'` pour toutes les pages : aucune entrée du menu ne se souligne jamais, et les cinq y sont désormais, « Accueil » compris. Le réparer suppose que chaque page pose son propre `Header`, comme le font les onglets du back-office. Défaut antérieur à aujourd'hui, sans gravité, jamais signalé par un test.
 
 ### En attente de Gouli & Co
 - **Deux Diplômées sur dix-sept.** Un prix d'un million de francs se joue par catégorie : la Meilleure Splendide Diplômée se disputerait à deux. Techniquement sans objet ; médiatiquement, c'est un sujet pour Gouli & Co.
@@ -100,9 +107,9 @@ Site multi-éditions de **Splendide Compétition**, la compétition commerciale 
 - Les parts d'une édition perdent leur précision au premier passage par l'écran (0,375 → 0,380) : l'écran travaille en pourcentages entiers, et la somme reste exactement 1. À savoir, pas à corriger.
 
 ## Prochaine étape
-**La refonte et le durcissement du vote sont terminés.** Deux choses à trancher, puis le périmètre d'avant-finale reprend.
+**Les compteurs publics, la liste unique et la règle d'un vote par jour sont livrés.** Deux choses à trancher, puis le périmètre d'avant-finale reprend.
 
-1. **Fusionner `refonte-back-office` dans `main`** — onze commits, tout vert. Une décision.
+1. **Fusionner `refonte-back-office` dans `main`** — treize commits, tout vert. Une décision.
 2. **Les clés Turnstile**, et le widget à poser dans la page de vote. Sans elles, le captcha est branché mais inerte.
 
 Puis, dans l'ordre d'utilité :
@@ -127,3 +134,4 @@ Puis, dans l'ordre d'utilité :
 - 2026-12-03 *(suite)* — **Vote durci, captcha branché.** Le captcha seul aurait été du théâtre : il exige JavaScript, et le vote doit fonctionner sans — un script serait passé par le chemin sans script. Mesuré avant correctif : cinq POST sans cookie, cinq voix. Le middleware dit désormais au rendu si l'appareil a été **présenté** ou **fabriqué à l'instant** (`x-sp-appareil-connu`), et le vote exige un appareil reconnu. Un script doit donc garder son cookie, et retombe sous « une voix par appareil et par jour ». Mesuré après : **zéro voix**. `TurnstileCaptcha` valide le jeton côté serveur, par-dessus. **100 parcours Playwright.**
 - 2026-12-15 — Reprise après douze jours. `pnpm verif` passe (117 tests), arbre propre, 13 migrations, 16 tables. **`PROGRESS.md` corrigé** : son en-tête promettait encore un vote vérifié par code et un espace jury, son architecture listait `DROITS`, `modules/jury` et 25 tables, et la moitié de ses points bloquants étaient résolus depuis le 3 décembre.
 - 2026-12-15 *(suite)* — **Les 17 finalistes sont importées.** `scripts/importer-finalistes.ts` remplace les finalistes d'une édition par la liste réelle : nom, catégorie, commune, numéro, photo et consentements, en une transaction, sur base locale seulement et jamais sur une édition proclamée. Les cartes de Gouli & Co sont servies **telles quelles** depuis `public/finalistes/` — décision du client, pas de rognage : dans le conteneur 4/5, `object-cover` ne retire que 35 px de chaque côté, donc la pastille et le texte incrustés restent entiers. Les vingt « Candidate NN » du jeu de données et leurs 2 409 voix fictives sont remplacés. **`pnpm db:seed --demo` et `pnpm importer-finalistes` se défont l'un l'autre** : après un `pnpm e2e`, relancer l'import. Les parcours ne nomment donc plus aucun slug en dur — `premiereFinaliste()` le lit en base. **100 parcours verts, 117 tests de domaine.**
+- 2026-12-15 *(suite)* — **Liste unique, compteurs publics, un vote par jour.** Trois demandes du client dans la même séance. (1) Les onglets de catégorie disparaissent de `/edition/2026/finalistes` : la catégorie se lit sur chaque carte. (2) **Les compteurs de voix deviennent publics** — le nombre sur chaque carte, le nombre et la part de sa catégorie sur la fiche, jamais de rang ; `voixDeLEdition()` a son propre cache pour ne pas effondrer celui de la liste. (3) **Migration `0013`** : `votes_unicite` passe à `(edition_id, appareil, jour_vote)`, une seule voix par jour toutes catégories confondues ; la fonctionnalité « l'autre catégorie est encore disponible » disparaît avec elle, ainsi que sept textes publics qui annonçaient l'ancienne règle. Au passage, **« Accueil » entre au menu principal**. Et **la FAQ publiée sur l'accueil promettait encore un « code sur WhatsApp »** depuis la refonte : elle vit en base, donc aucun test ni aucune relecture de code ne pouvait l'attraper — **migration `0014`** la corrige sans toucher aux archives 2025 ni à l'ordre des questions. **122 tests de domaine**, 2 nouveaux parcours sur les compteurs, 2 sur le menu.

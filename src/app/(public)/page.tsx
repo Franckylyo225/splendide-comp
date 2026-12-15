@@ -132,7 +132,7 @@ export default async function Accueil() {
               n: '02',
               titre: 'Tu votes',
               texte:
-                'Pendant la finale digitale, regarde leur vidéo de vente et vote. C’est gratuit : 1 vote par catégorie, chaque jour.',
+                'Pendant la finale digitale, regarde leur vidéo de vente et vote. C’est gratuit : 1 vote chaque jour.',
               classe: 'bg-nuit-900 text-white',
             },
             {

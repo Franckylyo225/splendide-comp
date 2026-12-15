@@ -26,7 +26,10 @@ describe('unicité du vote', () => {
     });
   });
 
-  it('accepte le vote du même appareil dans l’autre catégorie le même jour', async () => {
+  it('refuse le vote du même appareil dans l’autre catégorie le même jour', async () => {
+    // Le changement de règle du 15/12/2026 : une voix par jour, toutes
+    // catégories confondues. Avant, ces deux insertions passaient toutes les
+    // deux — c'est précisément ce qui donnait deux voix quotidiennes.
     await dansUneTransaction(async (sql) => {
       const e = await editionDeTest(sql);
       const [autre] = await sql`
@@ -41,12 +44,30 @@ describe('unicité du vote', () => {
         insert into votes (edition_id, participation_id, categorie_id, appareil, jour_vote, cree_le)
         values (${e.editionId}, ${e.participationId}, ${e.categorieAutodidacteId},
                 ${e.appareil}, ${JOUR}, ${DANS_LA_FENETRE})`;
-      await sql`
-        insert into votes (edition_id, participation_id, categorie_id, appareil, jour_vote, cree_le)
-        values (${e.editionId}, ${participationDiplomee.id}, ${e.categorieDiplomeeId},
-                ${e.appareil}, ${JOUR}, ${DANS_LA_FENETRE})`;
 
-      const [{ n }] = await sql`select count(*)::int as n from votes where appareil = ${e.appareil}`;
+      await expect(
+        sql`
+          insert into votes (edition_id, participation_id, categorie_id, appareil, jour_vote, cree_le)
+          values (${e.editionId}, ${participationDiplomee.id}, ${e.categorieDiplomeeId},
+                  ${e.appareil}, ${JOUR}, ${DANS_LA_FENETRE})`,
+      ).rejects.toThrow(/votes_unicite/);
+    });
+  });
+
+  it('accepte deux appareils différents dans la même catégorie le même jour', async () => {
+    // Le pendant du test précédent : la règle borne l'appareil, jamais la
+    // catégorie. Deux personnes votent le même jour pour la même finaliste.
+    await dansUneTransaction(async (sql) => {
+      const e = await editionDeTest(sql);
+      for (const appareil of [e.appareil, '11111111-2222-3333-4444-555555555555']) {
+        await sql`
+          insert into votes (edition_id, participation_id, categorie_id, appareil, jour_vote, cree_le)
+          values (${e.editionId}, ${e.participationId}, ${e.categorieAutodidacteId},
+                  ${appareil}, ${JOUR}, ${DANS_LA_FENETRE})`;
+      }
+
+      const [{ n }] = await sql`
+        select count(*)::int as n from votes where participation_id = ${e.participationId}`;
       expect(n).toBe(2);
     });
   });

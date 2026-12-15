@@ -35,6 +35,10 @@ export function Header({ active = 'autre', showVote = false, variant = 'clair', 
   const sombre = variant === 'sombre';
 
   const principales: { href: string; libelle: string; cle: EntreeActive }[] = [
+    // Le logo ramène déjà à l'accueil, mais c'est une convention de métier :
+    // beaucoup de visiteurs cherchent le mot dans le menu, et sur le menu
+    // mobile dépliant le logo n'est plus visible du tout.
+    { href: '/', libelle: 'Accueil', cle: 'accueil' },
     { href: '/le-concept', libelle: 'Le concept', cle: 'concept' },
     ...(anneeEdition
       ? [{ href: `/edition/${anneeEdition}`, libelle: `Édition ${anneeEdition}`, cle: 'edition' as const }]

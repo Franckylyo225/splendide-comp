@@ -76,11 +76,11 @@ export const FAQ_VOTE_PAR_DEFAUT: { q: string; r: string }[] = [
   },
   {
     q: 'Combien de fois je peux voter ?',
-    r: 'Une fois par catégorie et par jour : un vote Autodidacte et un vote Diplômée, chaque jour, jusqu’à la clôture.',
+    r: 'Une fois par jour, toutes catégories confondues : une seule finaliste reçoit ta voix du jour. Reviens demain pour voter de nouveau, jusqu’à la clôture.',
   },
   {
-    q: 'Pourquoi on me demande mon numéro ?',
-    r: 'Pour vérifier que tu es une vraie personne. On t’envoie un code sur WhatsApp. Ton numéro n’est jamais publié ni revendu.',
+    q: 'Est-ce que je dois m’inscrire ou donner mon numéro ?',
+    r: 'Non. Le vote se fait en un clic, sans inscription et sans numéro de téléphone. Ton appareil est reconnu par un identifiant déposé sur ton navigateur, qui ne contient aucune donnée personnelle.',
   },
   {
     q: 'Je vis hors de Côte d’Ivoire, je peux voter ?',

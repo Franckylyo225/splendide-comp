@@ -36,10 +36,5 @@ export async function POST(requete: Request) {
     );
   }
 
-  return NextResponse.json({
-    ok: true,
-    prenom: resultat.prenom,
-    slug: resultat.slug,
-    autreCategorie: resultat.autreCategorie,
-  });
+  return NextResponse.json({ ok: true, prenom: resultat.prenom, slug: resultat.slug });
 }

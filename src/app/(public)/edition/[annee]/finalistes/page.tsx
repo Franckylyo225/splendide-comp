@@ -5,7 +5,7 @@ import { eq } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { editions } from '@/db/schema';
 import { dateHeure } from '@/lib/format/date';
-import { finalistesPubliees } from '@/modules/candidates/requetes';
+import { finalistesPubliees, voixDeLEdition } from '@/modules/candidates/requetes';
 import { statutEdition } from '@/modules/edition/statut';
 import { MESSAGES } from '@/modules/vote/messages';
 import { CandidateCard } from '@/ui/components/CandidateCard';
@@ -43,7 +43,14 @@ export default async function PageFinalistes({
   // La fenêtre de vote vit sur l'édition, et le statut s'en déduit.
   const votesOuverts = statutEdition(e, new Date()) === 'votes_ouverts';
   // Plus de filtre à charger : la liste n'est plus découpée par catégorie.
-  const toutes = await finalistesPubliees(e.id);
+  // Les deux lectures sont indépendantes et chacune a son cache : la liste
+  // bouge quand l'équipe la change, les compteurs à chaque tour de cache.
+  const [toutes, voix] = await Promise.all([finalistesPubliees(e.id), voixDeLEdition(e.id)]);
+
+  // Tant que personne n'a voté, aucun compteur : dix-sept « 0 voix » à
+  // l'ouverture n'apprennent rien et donnent une liste morte. Dès la première
+  // voix, toutes les cartes portent le leur, zéros compris.
+  const auMoinsUneVoix = Object.values(voix).some((n) => n > 0);
 
   // Aucune finaliste publiée : on le dit, on n'invente rien. Une édition
   // terminée ne promet pas des finalistes « prochainement » : elle renvoie à
@@ -119,7 +126,11 @@ export default async function PageFinalistes({
       <ul className="mt-s-5 grid grid-cols-2 gap-s-4 md:grid-cols-4 md:gap-s-6">
         {toutes.map((f) => (
           <li key={f.slug}>
-            <CandidateCard finaliste={f} mode={votesOuverts ? 'vote' : 'fiche'} />
+            <CandidateCard
+              finaliste={f}
+              mode={votesOuverts ? 'vote' : 'fiche'}
+              voix={auMoinsUneVoix ? (voix[f.participationId] ?? 0) : undefined}
+            />
           </li>
         ))}
       </ul>
@@ -127,9 +138,10 @@ export default async function PageFinalistes({
       <section className="mt-s-12 rounded-bloc bg-gris-50 p-s-6">
         <h2 className="font-bold">Vote gratuit, sans inscription.</h2>
         <p className="mt-s-2 text-petit text-gris-600">
-          Un appareil = 1 vote par catégorie et par jour. Tu peux donc voter pour une Autodidacte
-          <em> et </em> pour une Diplômée le même jour. Les compteurs restent masqués jusqu’aux
-          résultats.{' '}
+          Un appareil = 1 vote par jour, toutes catégories confondues. Une seule finaliste reçoit
+          ta voix du jour, et tu peux revenir demain. Les compteurs sont publics et se mettent à
+          jour en continu, mais le classement final n’est pas celui des voix : le jury en porte une
+          part.{' '}
           <Link href="/reglement-des-votes" className="font-bold text-rose-600 underline">
             Règlement des votes
           </Link>
