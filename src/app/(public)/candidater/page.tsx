@@ -22,6 +22,7 @@ export default async function PageCandidater() {
         sousTitre="Les candidates sont sélectionnées par l'équipe Splendide. Contacte-nous sur WhatsApp pour manifester ton intérêt."
         filAriane={[{ libelle: 'Candidater' }]}
         hauteur="haute"
+        photoUrl="/pages/candidater.webp"
         photoAttendue="Une jeune femme se filme au téléphone en train de vendre un produit dans sa boutique."
         action={{
           libelle: 'Nous contacter sur WhatsApp',

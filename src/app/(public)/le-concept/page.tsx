@@ -37,6 +37,7 @@ export default async function PageConcept() {
         accent="Pas un concours de beauté."
         sousTitre="Née du Programme Splendide de Gouli & Co pour rendre les femmes autonomes grâce à la vente. Les candidates vendent de vrais produits, à de vrais clients. C’est ce qui est jugé."
         filAriane={[{ libelle: 'Le concept' }]}
+        photoUrl="/pages/le-concept.webp"
         photoAttendue="Une candidate en t-shirt rose présente un produit à une cliente sur un marché d’Abidjan. Plan large, lumière naturelle."
       />
 

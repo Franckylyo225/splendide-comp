@@ -1,8 +1,10 @@
+import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Heart } from 'lucide-react';
 import { dateHeure } from '@/lib/format/date';
 import type { TextePhase } from '@/modules/edition/accueil';
+import { TOUR_BANDEAU, type VueBandeau } from '@/modules/edition/bandeau';
 import { Countdown } from './Countdown';
 
 type Props = {
@@ -12,63 +14,100 @@ type Props = {
   avecCoeur?: boolean;
   actionSecondaire?: { libelle: string; href: string };
   fermeture?: string | null;
-  /** Portrait détouré posé à droite du bandeau. */
-  photo?: { src: string; alt: string } | null;
+  /** Les vues du diaporama. Vide : le bandeau garde son fond nuit. */
+  vues?: VueBandeau[];
 };
 
 /** Bandeau principal de l'accueil.
  *
- *  Son contenu vient entièrement de `contenus` (type `texte_phase`) : changer
- *  de phase en back-office change le bandeau, sans déploiement (brief §4).
+ *  Le titre, le sur-titre et l'action viennent entièrement de `contenus`
+ *  (type `texte_phase`) : changer de phase en back-office change le bandeau,
+ *  sans déploiement (brief §4).
  *
- *  Le fond reprend le halo rose des supports de Gouli & Co, posé sur le bleu
- *  nuit du site : le dégradé reste sombre à gauche, là où se trouve le texte,
- *  pour que le contraste du titre ne dépende pas de l'image. */
+ *  Derrière ce texte, quatre photos de commerçantes se relaient en fondu,
+ *  chacune avec sa phrase. Le diaporama est **entièrement en CSS** : voir
+ *  `globals.css`, section « Bandeau d'accueil ». Aucun script, donc rien à
+ *  hydrater et rien au budget de l'accueil.
+ *
+ *  Le voile qui couvre les photos est plus dense du côté du texte, pour que
+ *  le contraste du titre ne dépende jamais de la photo affichée.
+ */
 export function PhaseHero({
   texte,
   actionHref,
   avecCoeur,
   actionSecondaire,
   fermeture,
-  photo,
+  vues = [],
 }: Props) {
-  return (
-    <section className="relative overflow-hidden bg-nuit-900 text-white">
-      <div
-        aria-hidden="true"
-        className="absolute inset-0"
-        style={{
-          background: [
-            'radial-gradient(70% 90% at 78% 55%, rgba(230,0,126,0.55) 0%, rgba(230,0,126,0) 72%)',
-            'radial-gradient(38% 46% at 92% 10%, rgba(255,77,166,0.30) 0%, rgba(255,77,166,0) 70%)',
-            'radial-gradient(45% 55% at 62% 100%, rgba(158,0,85,0.45) 0%, rgba(158,0,85,0) 70%)',
-          ].join(', '),
-        }}
-      />
+  /** Les deux réglages du cycle, lus par les keyframes. */
+  const cycle = {
+    '--bandeau-n': vues.length,
+    '--bandeau-tour': `${TOUR_BANDEAU}s`,
+  } as CSSProperties;
 
-      {/* Le portrait est posé au ras du bas, comme sur l'affiche. */}
-      {photo && (
-        <div className="pointer-events-none absolute bottom-0 right-0 hidden h-[64%] select-none md:block lg:right-[4%] lg:h-[86%]">
-          <Image
-            src={photo.src}
-            alt={photo.alt}
-            width={452}
-            height={782}
-            priority
-            sizes="(min-width: 1024px) 420px, 340px"
-            className="h-full w-auto object-contain object-bottom"
+  /** Rang de la vue : il décale son animation dans le cycle. */
+  const rang = (i: number) => ({ '--i': i }) as CSSProperties;
+
+  return (
+    <section className="relative isolate overflow-hidden bg-nuit-950 text-white" style={cycle}>
+      {/* Les photos.
+       *
+       *  Deux mises en page, une seule fois dans le document. Sur téléphone,
+       *  une bande photo en tête, suivie du texte sur fond nuit : un bandeau
+       *  deux fois plus haut que large demanderait un voile si dense pour
+       *  tenir le contraste du titre que la photo n'y serait plus qu'une
+       *  tache. À partir de 1024 px, la même bande passe en fond et le texte
+       *  s'y pose, le voile portant le contraste du côté gauche.
+       *
+       *  Seule la première photo porte une description : les trois autres
+       *  illustrent la même idée et n'ajouteraient que du bruit à la lecture
+       *  vocale. Ce que le bandeau dit est dans le titre et dans les quatre
+       *  phrases, qui sont du vrai texte. */}
+      {vues.length > 0 && (
+        <div className="relative h-[240px] xs:h-[300px] sm:h-[360px] md:absolute md:inset-0 md:h-auto">
+          {vues.map((vue, i) => (
+            <div key={vue.src} className="bandeau-vue absolute inset-0" style={rang(i)}>
+              <Image
+                src={vue.src}
+                alt={vue.alt}
+                fill
+                priority={i === 0}
+                sizes="100vw"
+                className="bandeau-zoom object-cover"
+                style={{ ...rang(i), objectPosition: vue.cadrage }}
+              />
+            </div>
+          ))}
+
+          {/* Voile sombre : c'est lui qui porte le contraste du texte.
+              Débordement d'un pixel : à certaines hauteurs d'écran, l'arrondi
+              laissait passer la dernière ligne de la photo sous le voile, en
+              clair, comme un filet lumineux au bas de la bande. */}
+          <div aria-hidden="true" className="bandeau-voile absolute -inset-px" />
+
+          {/* Halo rose des supports de Gouli & Co, posé côté photo. */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0"
+            style={{
+              background: [
+                'radial-gradient(58% 78% at 86% 62%, rgba(230,0,126,0.26) 0%, rgba(230,0,126,0) 72%)',
+                'radial-gradient(34% 42% at 96% 8%, rgba(255,77,166,0.16) 0%, rgba(255,77,166,0) 70%)',
+              ].join(', '),
+            }}
           />
         </div>
       )}
 
-      <div className="conteneur relative py-s-12 md:py-s-20">
-        <div className="md:max-w-[58%]">
+      <div className="conteneur relative flex flex-col justify-center pb-s-14 pt-s-10 md:min-h-[660px] md:py-s-20 lg:min-h-[720px]">
+        <div className="md:max-w-[62%] lg:max-w-[56%]">
           <p className="inline-flex items-center gap-s-2 rounded-pilule bg-rose-500 px-s-4 py-s-2">
             <span aria-hidden="true" className="h-2 w-2 rounded-pilule bg-white" />
             <span className="surtitre">{texte.surtitre}</span>
           </p>
 
-          <h1 className="mt-s-6 font-display text-display-xl">
+          <h1 className="mt-s-6 font-display text-display-xl drop-shadow-[0_2px_12px_rgba(7,18,24,0.6)]">
             {texte.ligne1}
             <br />
             {texte.ligne2}
@@ -77,6 +116,23 @@ export function PhaseHero({
                 fond nuit : l'accent utilise rose-300 (brief §10.1). */}
             <span className="text-rose-300">{texte.accent}</span>
           </h1>
+
+          {/* Les quatre phrases. Elles se superposent dans une même cellule de
+              grille : la hauteur est celle de la plus longue, donc rien ne
+              saute quand elles se relaient. */}
+          {vues.length > 0 && (
+            <ul className="mt-s-6 grid border-l-4 border-rose-500 pl-s-5">
+              {vues.map((vue, i) => (
+                <li
+                  key={vue.src}
+                  className="bandeau-vue col-start-1 row-start-1 text-corps-l font-bold leading-snug text-white md:text-[21px]"
+                  style={rang(i)}
+                >
+                  {vue.phrase}
+                </li>
+              ))}
+            </ul>
+          )}
 
           <p className="mesure mt-s-6 text-corps-l text-gris-300">{texte.sous_titre}</p>
 
@@ -93,7 +149,7 @@ export function PhaseHero({
             {actionSecondaire && (
               <Link
                 href={actionSecondaire.href}
-                className="inline-flex min-h-vote items-center rounded-pilule border-2 border-white/40 px-s-8 font-bold transition-colors duration-normale hover:border-white"
+                className="inline-flex min-h-vote items-center rounded-pilule border-2 border-white/60 bg-nuit-950/30 px-s-8 font-bold backdrop-blur-sm transition-colors duration-normale hover:border-white hover:bg-nuit-950/50"
               >
                 {actionSecondaire.libelle}
               </Link>
@@ -108,26 +164,31 @@ export function PhaseHero({
               </div>
               {/* La date en toutes lettres : elle reste lisible même sans
                   JavaScript, quand le compte à rebours ne s'affiche pas. */}
-              <p className="mt-s-3 text-petit text-gris-400">
+              <p className="mt-s-3 text-petit text-gris-300">
                 Clôture le {dateHeure(new Date(fermeture))}, heure d’Abidjan.
               </p>
             </div>
           )}
-        </div>
 
-        {/* Sur mobile, le portrait passe sous le texte plutôt que derrière. */}
-        {photo && (
-          <div className="mt-s-10 flex justify-center md:hidden">
-            <Image
-              src={photo.src}
-              alt={photo.alt}
-              width={452}
-              height={782}
-              sizes="260px"
-              className="h-[260px] w-auto object-contain"
-            />
-          </div>
-        )}
+          {/* Repères du diaporama : quatre jauges qui se remplissent au rythme
+              des vues. Décoratifs — rien ne s'y clique, et les phrases sont
+              déjà toutes dans le document. */}
+          {vues.length > 1 && (
+            <div aria-hidden="true" className="bandeau-jauges mt-s-10 flex gap-s-3">
+              {vues.map((vue, i) => (
+                <span
+                  key={vue.src}
+                  className="h-1 w-s-12 overflow-hidden rounded-pilule bg-white/30"
+                >
+                  <span
+                    className="bandeau-jauge block h-full w-full rounded-pilule bg-rose-300"
+                    style={rang(i)}
+                  />
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );

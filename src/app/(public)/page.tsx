@@ -4,6 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import { formatFcfa } from '@/lib/format/money';
 import { finalistesPubliees } from '@/modules/candidates/requetes';
 import { donneesAccueil, type TextePhase } from '@/modules/edition/accueil';
+import { VUES_BANDEAU } from '@/modules/edition/bandeau';
 import { CandidateCard } from '@/ui/components/CandidateCard';
 import { PhaseHero } from '@/ui/components/PhaseHero';
 import { PhotoCandidate } from '@/ui/components/PhotoCandidate';
@@ -81,10 +82,7 @@ export default async function Accueil() {
         avecCoeur={action.coeur}
         actionSecondaire={{ libelle: 'Comment ça marche', href: '/le-concept' }}
         fermeture={votesOuverts ? edition.fermeture : null}
-        photo={{
-          src: '/accueil/hero-splendide.webp',
-          alt: 'Une candidate de Splendide Compétition en t-shirt rose, bras croisés.',
-        }}
+        vues={VUES_BANDEAU}
       />
 
       {/* Le bandeau ne compte que ce qui existe : hors compétition, aucun

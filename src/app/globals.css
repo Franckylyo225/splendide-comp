@@ -80,3 +80,159 @@
   25% { transform: translateX(-6px); }
   75% { transform: translateX(6px); }
 }
+
+/* ------------------------------------------------------------------ *
+ *  Bandeau d'accueil : diaporama sans JavaScript
+ *
+ *  Quatre photos et quatre phrases se relaient en fondu. L'enchaînement est
+ *  porté par des keyframes CSS, pas par un script : rien à hydrater, aucun
+ *  octet de JavaScript ajouté au budget de l'accueil, et le bandeau tourne
+ *  même quand le script ne charge pas — comme le bouton Voter.
+ *
+ *  Chaque élément reçoit `--i`, son rang. `--bandeau-n` (le nombre de vues)
+ *  et `--bandeau-tour` (la durée de chacune) sont posés sur la section. Le
+ *  décalage est négatif : l'animation démarre déjà en cours de route, si
+ *  bien que la bonne vue est à l'écran dès la première image, sans attente.
+ * ------------------------------------------------------------------ */
+
+.bandeau-vue,
+.bandeau-zoom,
+.bandeau-jauge {
+  animation-duration: calc(var(--bandeau-n) * var(--bandeau-tour));
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-delay: calc((var(--bandeau-n) - var(--i)) * var(--bandeau-tour) * -1);
+}
+
+.bandeau-vue {
+  opacity: 0;
+  animation-name: bandeau-fondu;
+}
+
+/* Repli quand l'animation ne joue pas (mouvement réduit) : la première vue
+   reste à l'écran. Une animation l'emporte sur cette déclaration, donc le
+   diaporama fonctionne normalement par ailleurs. */
+.bandeau-vue:first-child {
+  opacity: 1;
+}
+
+@keyframes bandeau-fondu {
+  /* Son tour : de 0 à 25 % du cycle, soit sept secondes sur vingt-huit.
+     Les deux fondus d'une seconde ne se chevauchent pas : la vue suivante,
+     posée au-dessus dans le document, est entièrement arrivée (96,5 %) avant
+     que celle-ci commence à partir (21,5 %). Sans cela les deux seraient à
+     demi transparentes en même temps et le fond nuit percerait entre elles.
+
+     Et à 25 % pile, la vue est déjà éteinte : c'est l'état de la dernière
+     vue au tout premier rendu, quand son animation démarre en cours de
+     cycle. Un seuil à 32 % la laisserait s'afficher pendant une seconde
+     avant la première. */
+  0%,
+  21.5% {
+    opacity: 1;
+  }
+  25%,
+  93% {
+    opacity: 0;
+  }
+  96.5%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.bandeau-zoom {
+  animation-name: bandeau-zoom;
+}
+
+@keyframes bandeau-zoom {
+  /* Lent rapprochement pendant tout le temps de présence, puis retour au
+     cadrage de départ entre 25 et 40 %, c'est-à-dire hors champ. Le fondu
+     d'entrée, à 93 %, retrouve donc l'échelle 1. */
+  0% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(1.08);
+  }
+  40%,
+  100% {
+    transform: scale(1);
+  }
+}
+
+.bandeau-jauge {
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation-name: bandeau-jauge;
+}
+
+/* Repli sans animation : seule la jauge de la première vue est pleine.
+   Chaque jauge est enfant unique de sa piste, donc le repère se prend sur la
+   piste, pas sur la jauge. */
+.bandeau-jauges > :first-child .bandeau-jauge {
+  transform: scaleX(1);
+}
+
+@keyframes bandeau-jauge {
+  /* Pleine à 24 %, vide à 25 % : comme le fondu, la jauge doit être à zéro
+     au seuil, sinon la dernière s'affiche pleine au premier rendu. */
+  0% {
+    transform: scaleX(0);
+  }
+  24% {
+    transform: scaleX(1);
+  }
+  25%,
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+/* Mouvement réduit : plus de fondu, plus de zoom, plus de jauge qui court.
+   La première vue et sa phrase restent affichées. */
+@media (prefers-reduced-motion: reduce) {
+  .bandeau-vue,
+  .bandeau-zoom,
+  .bandeau-jauge {
+    animation: none;
+  }
+}
+
+/* Voile du bandeau.
+   Sur téléphone la photo occupe sa propre bande, sans texte par-dessus : le
+   voile y est léger et sert surtout à fondre le bas de la photo dans le bloc
+   nuit qui suit. */
+.bandeau-voile {
+  background: linear-gradient(
+    180deg,
+    rgba(7, 18, 24, 0.12) 0%,
+    rgba(7, 18, 24, 0.22) 52%,
+    rgba(7, 18, 24, 0.72) 88%,
+    rgba(7, 18, 24, 1) 100%
+  );
+}
+
+/* À partir de 1024 px le texte repasse sur la photo : le contraste du titre
+   ne doit alors jamais dépendre de l'image. Le côté du texte est couvert à
+   plus de 89 %, ce qui garde l'accent rose-300 au-dessus de 4:1 même sur une
+   photo entièrement blanche. Le côté droit, où se tiennent les commerçantes,
+   reste clair. */
+@media (min-width: 1024px) {
+  .bandeau-voile {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(7, 18, 24, 0.3) 0%,
+        rgba(7, 18, 24, 0.25) 55%,
+        rgba(7, 18, 24, 0.7) 100%
+      ),
+      linear-gradient(
+        90deg,
+        rgba(7, 18, 24, 0.94) 0%,
+        rgba(7, 18, 24, 0.86) 40%,
+        rgba(7, 18, 24, 0.3) 72%,
+        rgba(7, 18, 24, 0.05) 100%
+      );
+  }
+}

@@ -89,13 +89,18 @@ export function PageHero({
         />
       )}
 
-      {/* Le voile garantit la lisibilité du texte quelle que soit la photo. */}
+      {/* Le voile garantit la lisibilité du texte quelle que soit la photo.
+          Il est dense dès la moitié de la hauteur, là où commence le titre :
+          c'est l'accent rose-300 qui commande, et non le blanc. À 86 % de
+          couverture il tient 3,3:1 même sur une photo entièrement blanche ;
+          en deçà il tombait à 2,4:1, sous le minimum du grand texte. Le haut
+          reste clair, pour que la photo existe. */}
       <div
         aria-hidden="true"
         className="absolute inset-0"
         style={{
           background:
-            'linear-gradient(180deg, rgba(11,26,34,0.15) 0%, rgba(11,26,34,0.55) 45%, rgba(11,26,34,0.92) 100%)',
+            'linear-gradient(180deg, rgba(11,26,34,0.25) 0%, rgba(11,26,34,0.55) 30%, rgba(11,26,34,0.86) 55%, rgba(11,26,34,0.95) 100%)',
         }}
       />
 

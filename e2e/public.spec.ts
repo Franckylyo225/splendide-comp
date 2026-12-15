@@ -237,11 +237,57 @@ test.describe('bandeau des pages secondaires', () => {
     });
   }
 
-  test('le repère de photo ne part jamais en production', async ({ page }) => {
+  test('le repère de photo ne paraît que là où la photo manque', async ({ page }) => {
     // En développement il aide l'équipe à savoir quelle photo fournir ; le
-    // composant le masque dès que NODE_ENV vaut production.
+    // composant le masque dès que NODE_ENV vaut production — et dès que la
+    // photo est là.
+    //
+    // `/contact` attend encore la sienne (l'équipe au bureau de Yopougon),
+    // `/le-concept` a la sienne depuis décembre 2026. Si Gouli & Co fournit
+    // celle de `/contact`, visez une autre page sans photo plutôt que de
+    // retirer ce parcours.
+    await page.goto('/contact');
+    await expect(page.getByText('Photo pleine largeur')).toHaveCount(
+      process.env.NODE_ENV === 'production' ? 0 : 1,
+    );
+
     await page.goto('/le-concept');
-    const repere = page.getByText('Photo pleine largeur');
-    await expect(repere).toHaveCount(process.env.NODE_ENV === 'production' ? 0 : 1);
+    await expect(page.getByText('Photo pleine largeur')).toHaveCount(0);
+  });
+});
+
+test.describe('diaporama du bandeau d’accueil', () => {
+  /** Rang de la phrase affichée. Les quatre sont dans le document en
+   *  permanence ; c'est l'opacité, animée en CSS, qui désigne la bonne. */
+  const rangAffiche = (page: Page) =>
+    page
+      .locator('li.bandeau-vue')
+      .evaluateAll((els) => els.findIndex((e) => Number(getComputedStyle(e).opacity) > 0.9));
+
+  test('quatre photos et quatre phrases se relaient', async ({ page }) => {
+    await page.goto('/');
+
+    await expect(page.locator('div.bandeau-vue')).toHaveCount(4);
+    await expect(page.locator('li.bandeau-vue')).toHaveCount(4);
+
+    // Au premier rendu, une seule vue est à l'écran. C'est la régression à
+    // surveiller : une erreur de phase dans les keyframes les superpose
+    // toutes les quatre, et la page reste lisible — elle est seulement
+    // illisible en photo.
+    expect(await rangAffiche(page)).toBe(0);
+
+    // Puis la deuxième prend la main, sans qu'on ait rien cliqué.
+    await expect.poll(() => rangAffiche(page), { timeout: 25_000 }).toBe(1);
+  });
+
+  test('en mouvement réduit, le bandeau garde la première vue', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await page.waitForTimeout(9_000);
+
+    const opacites = await page
+      .locator('div.bandeau-vue')
+      .evaluateAll((els) => els.map((e) => Number(getComputedStyle(e).opacity)));
+    expect(opacites).toEqual([1, 0, 0, 0]);
   });
 });

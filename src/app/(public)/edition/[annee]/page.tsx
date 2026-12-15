@@ -71,6 +71,7 @@ export default async function PageEdition({ params }: { params: Promise<{ annee:
         titre={e.libelle}
         sousTitre={`${lesCategories.length} catégories · les prix et la méthode de classement.`}
         filAriane={[{ libelle: `Édition ${e.annee}` }]}
+        photoUrl="/pages/edition.webp"
         photoAttendue="Visuel officiel de l’édition : les candidates sur le terrain."
         action={
           votesOuverts
