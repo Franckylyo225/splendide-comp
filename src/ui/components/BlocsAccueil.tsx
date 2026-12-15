@@ -258,7 +258,10 @@ export function CtaDouble({ inscriptionsOuvertes = true }: { inscriptionsOuverte
         className="group flex items-center justify-between gap-s-4 rounded-bloc bg-rose-600 p-s-8 text-white"
       >
         <span>
-          <span className="block font-display text-display-s">Tu sais vendre ?</span>
+          {/* Ni « Tu sais vendre ? », qui est le titre de la page visée, ni
+              la question du bandeau du concept, juste au-dessus sur la même
+              page : trois fois les mêmes mots dans un seul clic. */}
+          <span className="block font-display text-display-s">Prête à te lancer ?</span>
           <span className="mt-s-2 block">
             {inscriptionsOuvertes
               ? 'Inscris-toi, c’est gratuit.'

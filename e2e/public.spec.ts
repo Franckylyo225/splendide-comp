@@ -212,7 +212,7 @@ test.describe('palmarès', () => {
 
 test.describe('bandeau des pages secondaires', () => {
   const AVEC_BANDEAU = [
-    { chemin: '/le-concept', titre: 'Une compétition commerciale.', fil: 'Le concept' },
+    { chemin: '/le-concept', titre: 'Tu dis tu sais vendre non ?', fil: 'Le concept' },
     { chemin: '/edition/2026', titre: 'Édition 2026', fil: 'Édition 2026' },
     { chemin: '/palmares', titre: 'Elles ont gagné', fil: 'Palmarès' },
     { chemin: '/archives', titre: 'Toutes les éditions', fil: 'Archives' },

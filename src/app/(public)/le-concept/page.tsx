@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CONTACT } from '@/lib/contact';
+import { formatFcfa } from '@/lib/format/money';
 import { donneesAccueil } from '@/modules/edition/accueil';
 import { CtaDouble, QuoteBlock } from '@/ui/components/BlocsAccueil';
 import { PageHero } from '@/ui/components/PageHero';
@@ -29,16 +30,29 @@ const CE_QUON_NE_JUGE_PAS = [
 export default async function PageConcept() {
   const donnees = await donneesAccueil();
 
+  // La dotation la plus élevée de l'édition, prise en base : c'est le chiffre
+  // que la campagne met en avant, et il ne doit pas être écrit deux fois.
+  const dotation = Math.max(0, ...(donnees?.prix ?? []).map((p) => p.montantFcfa ?? 0));
+
   return (
     <>
       <PageHero
         surtitre="Le concept"
-        titre="Une compétition commerciale."
-        accent="Pas un concours de beauté."
-        sousTitre="Née du Programme Splendide de Gouli & Co pour rendre les femmes autonomes grâce à la vente. Les candidates vendent de vrais produits, à de vrais clients. C’est ce qui est jugé."
+        // La voix de la campagne 2026, mot pour mot : c'est elle que les
+        // candidates ont vue sur les affiches et sur les réseaux, et le
+        // français d'ici porte mieux que n'importe quelle reformulation.
+        titre="Tu dis tu sais vendre non ?"
+        accent="Prouve-le et gagne !"
+        sousTitre={`Une compétition commerciale, pas un concours de beauté : ici, c’est la vente qui décide, et rien d’autre. Commerçantes instruites ou non, diplômées en quête d’emploi.${
+          dotation > 0
+            ? ` ${formatFcfa(dotation)} à gagner, plus des lots, des primes et des avantages.`
+            : ''
+        }`}
         filAriane={[{ libelle: 'Le concept' }]}
         photoUrl="/pages/le-concept.webp"
         photoAttendue="Une candidate en t-shirt rose présente un produit à une cliente sur un marché d’Abidjan. Plan large, lumière naturelle."
+        action={{ libelle: 'Candidater', href: '/candidater' }}
+        actionSecondaire={{ libelle: 'Les conditions', href: '/conditions-participation' }}
       />
 
       <section className="conteneur py-s-16 md:py-s-24">
