@@ -51,21 +51,33 @@ export function PhaseHero({
 
   return (
     <section className="relative isolate overflow-hidden bg-nuit-950 text-white" style={cycle}>
-      {/* Les photos.
+      {/* Les photos, en fond de toute la section.
        *
-       *  Deux mises en page, une seule fois dans le document. Sur téléphone,
-       *  une bande photo en tête, suivie du texte sur fond nuit : un bandeau
-       *  deux fois plus haut que large demanderait un voile si dense pour
-       *  tenir le contraste du titre que la photo n'y serait plus qu'une
-       *  tache. À partir de 1024 px, la même bande passe en fond et le texte
-       *  s'y pose, le voile portant le contraste du côté gauche.
+       *  Une bande photo posée en tête se lisait comme une pièce rapportée :
+       *  deux blocs cousus, pas un bandeau. La photo couvre donc maintenant
+       *  toute la hauteur, à toutes les largeurs, et c'est le **voile** qui
+       *  fait le travail — clair en haut, où la commerçante se voit, dense
+       *  plus bas, où le texte commence. Le passage de l'un à l'autre est un
+       *  dégradé : il n'y a plus de bord à voir.
+       *
+       *  Le texte, lui, est repoussé sous la zone claire par un rembourrage
+       *  haut : il ne se pose jamais sur le visage.
+       *
+       *  La hauteur de la zone photo n'est pas une coquetterie. `object-cover`
+       *  met l'image à la plus grande des deux échelles : sur un conteneur de
+       *  908 px de haut, une photo 16/9 est agrandie par sa hauteur et il n'en
+       *  reste qu'une tranche verticale de 22 % de large — la commerçante
+       *  sort du cadre. À 440 px, on en voit 46 %, et elle tient dedans.
+       *  Mesuré. Le voile atteint l'opacité pleine au bas de cette zone, et
+       *  le fond de la section est de la même couleur : il n'y a donc aucun
+       *  bord, seulement une photo qui s'éteint.
        *
        *  Seule la première photo porte une description : les trois autres
        *  illustrent la même idée et n'ajouteraient que du bruit à la lecture
        *  vocale. Ce que le bandeau dit est dans le titre et dans les quatre
        *  phrases, qui sont du vrai texte. */}
       {vues.length > 0 && (
-        <div className="relative h-[170px] xs:h-[240px] sm:h-[300px] md:absolute md:inset-0 md:h-auto">
+        <div className="absolute inset-x-0 top-0 h-[400px] overflow-hidden xs:h-[480px] sm:h-[560px] md:inset-0 md:h-auto">
           {vues.map((vue, i) => (
             <div key={vue.src} className="bandeau-vue absolute inset-0" style={rang(i)}>
               <Image
@@ -80,13 +92,10 @@ export function PhaseHero({
             </div>
           ))}
 
-          {/* Voile sombre : c'est lui qui porte le contraste du texte.
-              Débordement d'un pixel : à certaines hauteurs d'écran, l'arrondi
-              laissait passer la dernière ligne de la photo sous le voile, en
-              clair, comme un filet lumineux au bas de la bande. */}
-          <div aria-hidden="true" className="bandeau-voile absolute -inset-px" />
-
-          {/* Halo rose des supports de Gouli & Co, posé côté photo. */}
+          {/* Halo rose des supports de Gouli & Co, posé côté photo.
+              Il passe **sous** le voile : au-dessus, il survivait là où le
+              voile devient opaque et traçait une ligne claire en travers du
+              titre, au bas exact de la zone photo. */}
           <div
             aria-hidden="true"
             className="absolute inset-0"
@@ -97,10 +106,23 @@ export function PhaseHero({
               ].join(', '),
             }}
           />
+
+          {/* Voile sombre : c'est lui qui porte le contraste du texte.
+              Débordement d'un pixel : à certaines hauteurs d'écran, l'arrondi
+              laissait passer la dernière ligne de la photo sous le voile, en
+              clair, comme un filet lumineux au bas de la bande.
+
+              Le cadre, lui, coupe ce qui dépasse : le zoom lent agrandit la
+              photo au-delà de ses bords, et sans `overflow-hidden` ce
+              débordement passait **sous** le voile, qui s'arrête au cadre. Il
+              traçait un filet vif en travers du titre, au bas de la zone
+              photo — invisible à l'œil sur une capture réduite, mesuré à
+              1,5:1 de contraste. */}
+          <div aria-hidden="true" className="bandeau-voile absolute -inset-px" />
         </div>
       )}
 
-      <div className="conteneur relative flex flex-col justify-center pb-s-10 pt-s-6 md:min-h-[660px] md:py-s-20 lg:min-h-[720px]">
+      <div className="conteneur relative flex flex-col justify-center pb-s-10 pt-[248px] xs:pt-[310px] sm:pt-[380px] md:min-h-[660px] md:py-s-20 lg:min-h-[720px]">
         <div className="md:max-w-[62%] lg:max-w-[56%]">
           <p className="inline-flex items-center gap-s-2 rounded-pilule bg-rose-500 px-s-3 py-s-1 md:px-s-4 md:py-s-2">
             <span aria-hidden="true" className="h-2 w-2 rounded-pilule bg-white" />

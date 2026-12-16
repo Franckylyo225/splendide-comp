@@ -210,12 +210,23 @@
    Sur téléphone la photo occupe sa propre bande, sans texte par-dessus : le
    voile y est léger et sert surtout à fondre le bas de la photo dans le bloc
    nuit qui suit. */
+/* Sous 1024 px, la photo couvre toute la section et le texte se pose dessus.
+   Le voile est donc à deux régimes dans une seule image : presque transparent
+   en haut, où la commerçante doit se voir, puis dense à partir du tiers, où le
+   titre commence. L'épaisseur passe de l'un à l'autre en dégradé — c'est ce
+   qui remplace le bord franc de l'ancienne bande.
+
+   Les 0,90 du bas ne sont pas un réglage d'esthète : l'accent du titre est en
+   rose-300, et c'est le seul taux qui le garde au-dessus de 4:1 même si la
+   photo affichée est entièrement blanche. Ne pas l'alléger sans remesurer. */
 .bandeau-voile {
   background: linear-gradient(
     180deg,
-    rgba(7, 18, 24, 0.12) 0%,
-    rgba(7, 18, 24, 0.22) 52%,
-    rgba(7, 18, 24, 0.72) 88%,
+    rgba(7, 18, 24, 0.1) 0%,
+    rgba(7, 18, 24, 0.18) 22%,
+    rgba(7, 18, 24, 0.34) 44%,
+    rgba(7, 18, 24, 0.7) 62%,
+    rgba(7, 18, 24, 0.9) 78%,
     rgba(7, 18, 24, 1) 100%
   );
 }
