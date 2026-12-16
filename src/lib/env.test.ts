@@ -10,7 +10,13 @@ const SECRET = 'un-secret-de-production-de-plus-de-32-caracteres';
 /** Les cas partent d'un environnement nu : `.env.local` est chargé par le
  *  poste de développement, et une clé Supabase qui traîne satisferait le
  *  garde-fou qu'on cherche justement à voir échouer. */
-const A_EFFACER = ['SUPABASE_URL', 'SUPABASE_SERVICE_KEY', 'STORAGE', 'SESSION_SECRET'] as const;
+const A_EFFACER = [
+  'SUPABASE_URL',
+  'SUPABASE_SERVICE_KEY',
+  'STORAGE',
+  'SESSION_SECRET',
+  'DATABASE_URL',
+] as const;
 
 async function charger(variables: Record<string, string>) {
   vi.resetModules();
@@ -22,6 +28,14 @@ async function charger(variables: Record<string, string>) {
 afterEach(() => vi.unstubAllEnvs());
 
 describe('garde-fous du déploiement', () => {
+  it('nomme DATABASE_URL quand la plateforme l’a oubliée', async () => {
+    // Sans ce garde-fou, le schéma retombe sur la base locale et la panne
+    // ressort en pleine génération de page, en « ECONNREFUSED 127.0.0.1:5432 ».
+    await expect(charger({ NODE_ENV: 'production', SESSION_SECRET: SECRET })).rejects.toThrow(
+      /DATABASE_URL n'est pas définie/,
+    );
+  });
+
   it('refuse un déploiement qui écrirait les fichiers sur le disque', async () => {
     await expect(
       charger({

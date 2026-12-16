@@ -121,6 +121,11 @@ La compilation interroge la base : les 20 fiches de vote sont pré-rendues.
 `DATABASE_URL` doit donc être lisible **au moment du déploiement**, pas
 seulement à l'exécution.
 
+Sur Vercel, une variable est rattachée à des environnements : cochez
+**Production** *et* **Preview** si les branches doivent compiler elles aussi.
+Oubliée, elle donnait jusqu'au 16/12 un `ECONNREFUSED 127.0.0.1:5432` en pleine
+génération de page ; le site refuse désormais de compiler en la nommant.
+
 ```bash
 pnpm verif        # 150 tests, typage, lint, règle des adaptateurs
 pnpm build        # doit finir sans aucune erreur

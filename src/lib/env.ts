@@ -15,9 +15,6 @@ const schema = z.object({
   /** PostgreSQL local par défaut (service Homebrew). */
   DATABASE_URL: z.string().min(1).default('postgres://localhost:5432/splendide_dev'),
 
-  /** Sel du hachage des numéros de téléphone (HMAC). Jamais commité, jamais changé
-   *  en cours d'édition : le changer rendrait tous les votes existants non comparables. */
-
   /** Clé de signature des cookies de session (votant, juré, admin). */
   SESSION_SECRET: z.string().min(32).default('secret-de-developpement-local-a-remplacer-32'),
 
@@ -55,6 +52,26 @@ if (!parsed.success) {
 }
 
 export const env = parsed.data;
+
+/** Une variable manquante doit se voir tout de suite, et se nommer.
+ *
+ *  `DATABASE_URL` a une valeur par défaut, pour qu'un poste neuf démarre sans
+ *  rien configurer. En production, cette commodité se retourne : la variable
+ *  oubliée sur la plateforme ne provoque aucune plainte ici, et la panne
+ *  ressort quarante lignes plus loin, en pleine génération de page, sous la
+ *  forme d'un « ECONNREFUSED 127.0.0.1:5432 » qui ne dit pas ce qui manque.
+ *  Vécu le 16/12/2026 sur le premier déploiement.
+ *
+ *  Le test porte sur l'**absence** de la variable, pas sur son contenu : une
+ *  compilation locale de vérification, elle, la reçoit — Next lit `.env.local`
+ *  avant d'évaluer ce fichier. */
+if (env.NODE_ENV === 'production' && !process.env.DATABASE_URL) {
+  throw new Error(
+    "DATABASE_URL n'est pas définie. Sur un hébergeur, elle doit l'être pour la " +
+      'compilation **et** pour l’exécution : les fiches de vote sont pré-rendues, ' +
+      'donc la compilation interroge la base. Voir docs/MISE_EN_LIGNE.md §3.',
+  );
+}
 
 /** Garde-fous du déploiement.
  *
