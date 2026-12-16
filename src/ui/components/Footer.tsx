@@ -184,7 +184,7 @@ export function Footer({ partenairesInstitutionnels = [], annee }: Props) {
             rel="noreferrer"
             className="inline-flex min-h-cible items-center self-start underline transition-colors duration-normale hover:text-white md:self-auto"
           >
-            Developed by NWC
+            Développé par NWC
           </a>
         </div>
       </div>

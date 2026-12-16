@@ -63,7 +63,7 @@ test.describe('pied de page', () => {
 
     // La signature de l'agence, tout en bas : elle est sur toutes les pages,
     // donc une adresse fausse le serait partout.
-    const signature = pied.getByRole('link', { name: 'Developed by NWC' });
+    const signature = pied.getByRole('link', { name: 'Développé par NWC' });
     await expect(signature).toBeVisible();
     expect(await signature.getAttribute('href')).toBe('https://nwc-agency.com');
 
