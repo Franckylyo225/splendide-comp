@@ -109,6 +109,7 @@ Site multi-éditions de **Splendide Compétition**, la compétition commerciale 
 - 2026-12-15 — **RLS avec une politique nominative, pas `BYPASSRLS`.** RLS sans politique coupe aussi le rôle du site (mesuré : zéro ligne lue, sans erreur), et `BYPASSRLS` est réservé au superutilisateur, qu'on n'a pas sur une base gérée.
 - 2026-12-16 — **Les fichiers déposés vont dans Supabase Storage**, pas sur Cloudflare R2 comme prévu en novembre — un seul fournisseur à suivre pour la base et les fichiers, et aucun SDK de plus : l'API de stockage est du HTTP. `STORAGE=local` est **refusé en production** par `src/lib/env.ts` : le disque d'un hébergement sans état est éphémère, une photo déposée depuis le back-office y disparaîtrait au déploiement suivant sans la moindre erreur.
 - 2026-12-16 — **Rien de ce qui est déjà publié ne dépend du stockage** : les photos des 17 finalistes et les 14 logos de partenaires vivent dans `public/` et partent avec la compilation. Le seul logo qui pointait vers `.dev/storage` (Ministère de la Communication) a été versé dans `public/partenaires/`, et le jeu de données l'y rattache.
+- 2026-12-16 — **La liste des partenaires est arrêtée à 14** (confirmé par le client) : les sept autres de la liste de référence — dont le parrain M. Amadou Coulibaly, la marraine Prissy la Dégameuse et RTI — ont été retirés depuis le back-office le 16/12, volontairement. Ne pas les réintroduire : `scripts/seed.ts` en garde 21 pour la recette, mais c'est la base qui fait foi, et c'est elle qui part en ligne.
 
 ## Bugs connus / points bloquants
 
