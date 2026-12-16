@@ -7,8 +7,14 @@ const DISTANTE = 'postgres://splendide_app:x@aws-0-eu-west-3.pooler.supabase.com
 const LOCALE = 'postgres://splendide_app:x@127.0.0.1:5432/splendide_dev';
 const SECRET = 'un-secret-de-production-de-plus-de-32-caracteres';
 
+/** Les cas partent d'un environnement nu : `.env.local` est chargé par le
+ *  poste de développement, et une clé Supabase qui traîne satisferait le
+ *  garde-fou qu'on cherche justement à voir échouer. */
+const A_EFFACER = ['SUPABASE_URL', 'SUPABASE_SERVICE_KEY', 'STORAGE', 'SESSION_SECRET'] as const;
+
 async function charger(variables: Record<string, string>) {
   vi.resetModules();
+  for (const cle of A_EFFACER) vi.stubEnv(cle, undefined);
   for (const [cle, valeur] of Object.entries(variables)) vi.stubEnv(cle, valeur);
   return import('./env');
 }

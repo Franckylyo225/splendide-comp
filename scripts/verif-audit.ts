@@ -4,12 +4,24 @@
  *  fonction d'ajout. */
 import './charger-env';
 import postgres from 'postgres';
+import { optionsConnexion } from '../src/db/connexion';
 
 async function main() {
   const url = process.env.DATABASE_URL_MIGRATION ?? process.env.DATABASE_URL;
   if (!url) throw new Error('DATABASE_URL est requis.');
 
-  const sql = postgres(url, { max: 1 });
+  // Dire sur quelle base on travaille. Ce script préfère
+  // `DATABASE_URL_MIGRATION` : sur un poste qui porte la base locale **et** la
+  // base de production, on croit vérifier l'une et on vérifie l'autre — c'est
+  // arrivé, et le décompte des lignes était le seul indice.
+  try {
+    const hote = new URL(url);
+    console.log(`Base vérifiée : ${hote.hostname}${hote.pathname}`);
+  } catch {
+    console.log('Base vérifiée : adresse illisible');
+  }
+
+  const sql = postgres(url, optionsConnexion(url, { max: 1 }));
   try {
     const [v] = await sql`select * from verifier_chaine_audit()`;
     const lignes = Number(v.lignes_verifiees);

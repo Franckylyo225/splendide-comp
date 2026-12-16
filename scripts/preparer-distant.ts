@@ -26,8 +26,14 @@ async function main() {
   }
 
   const app = new URL(urlApplicative);
-  const role = decodeURIComponent(app.username);
   const motDePasse = decodeURIComponent(app.password);
+
+  // Le routeur de connexions de Supabase (Supavisor) veut un nom
+  // d'utilisateur de la forme « role.referenceduprojet » : la référence lui
+  // dit à quel projet router, elle ne fait pas partie du nom du rôle. Sur un
+  // PostgreSQL ordinaire, le nom d'utilisateur est le rôle, point.
+  const brut = decodeURIComponent(app.username);
+  const role = app.hostname.includes('pooler') ? (brut.split('.')[0] ?? brut) : brut;
 
   // La migration 0001 nomme le rôle en toutes lettres dans ses GRANT : elle
   // échouerait sur un rôle appelé autrement, à mi-parcours de la chaîne.

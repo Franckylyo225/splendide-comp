@@ -36,11 +36,29 @@ BEGIN
     ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON SEQUENCES FROM anon, authenticated;
     ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM anon, authenticated;
 
+    --    Ceux de `supabase_admin` ne se touchent qu'en étant `supabase_admin`
+    --    ou superutilisateur, et sur une base gérée `postgres` n'est ni l'un
+    --    ni l'autre : la tentative est donc rattrapée, pas fatale.
+    --
+    --    Ce qu'on y perd est mince, et il faut le dire précisément : ces
+    --    droits par défaut ne gouvernent que les tables créées **par**
+    --    `supabase_admin`. Les nôtres sont créées par `postgres`, dont les
+    --    droits par défaut viennent d'être révoqués juste au-dessus. Et une
+    --    table qui échapperait quand même à la règle resterait muette :
+    --    `anon` n'a aucune politique RLS, donc aucune ligne ne lui est
+    --    visible, droit ou pas.
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'supabase_admin') THEN
-      ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public
-        REVOKE ALL ON TABLES FROM anon, authenticated;
-      ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public
-        REVOKE ALL ON SEQUENCES FROM anon, authenticated;
+      BEGIN
+        ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public
+          REVOKE ALL ON TABLES FROM anon, authenticated;
+        ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public
+          REVOKE ALL ON SEQUENCES FROM anon, authenticated;
+      EXCEPTION
+        WHEN insufficient_privilege THEN
+          RAISE NOTICE
+            'Droits par défaut de supabase_admin laissés tels quels : % n''a pas le droit de les changer. '
+            'Sans effet sur nos tables, créées par le propriétaire de la base.', current_user;
+      END;
     END IF;
 
     -- 3. RLS partout, avec **une** politique, pour le seul rôle du site.

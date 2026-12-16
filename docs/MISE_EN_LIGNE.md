@@ -50,16 +50,36 @@ Le rôle **doit** s'appeler `splendide_app` : la migration `0001` le nomme en
 dur, et la politique RLS de `0015` ne vise que lui. Mot de passe d'au moins
 16 caractères, refusé en dessous.
 
-**Contrôle avant de continuer** — ces trois réponses, et rien d'autre :
+Trois choses se sont vérifiées à la bascule du 16 décembre, et valent d'être
+sues avant de recommencer ailleurs :
+
+- **Le nom d'utilisateur n'est pas le nom du rôle.** Le routeur de connexions
+  de Supabase veut `splendide_app.<référence du projet>`. `preparer-distant`
+  démêle les deux ; un autre outil, non.
+- **`postgres` n'est pas superutilisateur.** Deux commandes qui passaient à la
+  répétition ont été refusées : `ALTER DEFAULT PRIVILEGES FOR ROLE
+  supabase_admin`, et le `--disable-triggers` de `pg_dump`, qui touche les
+  déclencheurs système des clés étrangères. Les deux sont contournées.
+- **PostgreSQL 17 côté Supabase, 16 en local.** Le sens de la copie le permet ;
+  l'inverse, non.
+
+**Contrôle avant de continuer** — ces quatre réponses, et rien d'autre :
 
 ```bash
 psql "$DATABASE_URL" -c "select count(*) from candidates;"        # 20
 psql "$DATABASE_URL" -c "select count(*) from partenaires;"       # 14
 psql "$DATABASE_URL_MIGRATION" -c "set role anon; table candidates;"  # doit ÉCHOUER
+DATABASE_URL_MIGRATION="<la base distante>" pnpm verif-audit      # la ligne « Base vérifiée » le confirme
 ```
 
 Le troisième est le plus important : s'il répond des lignes, l'API REST
 automatique de Supabase expose toute la base à qui a la clé publique.
+
+Le quatrième se trompe facilement de base : `verif-audit` **préfère**
+`DATABASE_URL_MIGRATION` à `DATABASE_URL`. Sur un poste qui porte les deux, on
+croit vérifier la production et on vérifie son poste — c'est arrivé le
+16 décembre, et seul le décompte des lignes l'a trahi. Le script annonce
+désormais l'hôte qu'il lit : c'est cette ligne qu'il faut regarder.
 
 ## 2. Les compartiments de fichiers
 

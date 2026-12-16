@@ -71,19 +71,22 @@ async function main() {
       source,
       '--data-only',
       '--schema=public',
-      // Les lignes sont réinsérées dans l'ordre des dépendances, et le
-      // déclencheur de fenêtre les laisse passer le temps de la reprise.
-      '--disable-triggers',
       ...EXCLUES.flatMap((t) => ['--exclude-table-data', `public.${t}`]),
     ],
     { encoding: 'utf8', maxBuffer: 512 * 1024 * 1024 },
   );
 
-  // `--disable-triggers` exige le superutilisateur, dont on ne dispose pas sur
-  // une base gérée. On remplace par le drapeau que le déclencheur sait lire,
-  // posé pour la session entière.
+  // Pas de `--disable-triggers` : pg_dump l'implémente par
+  // `ALTER TABLE ... DISABLE TRIGGER ALL`, qui touche les déclencheurs système
+  // des clés étrangères et demande donc le superutilisateur — on ne l'a pas
+  // sur une base gérée. `session_replication_role = 'replica'` obtient le même
+  // silence sans ce droit : ni les clés étrangères, ni le déclencheur de
+  // fenêtre de vote, ni le chaînage du journal d'audit ne se déclenchent, et
+  // les lignes d'audit arrivent donc avec leur empreinte d'origine, intacte.
+  // Remis à 'origin' à la fin : une session laissée en 'replica' accepterait
+  // ensuite n'importe quoi.
   const script = [
-    "SET session_replication_role = 'origin';",
+    "SET session_replication_role = 'replica';",
     "SET splendide.ignorer_fenetre = 'on';",
     'BEGIN;',
     ...EXCLUES.map(() => ''),
@@ -112,6 +115,7 @@ async function main() {
       .filter((l) => !/^(SET|SELECT pg_catalog\.set_config|--)/.test(l.trim()))
       .join('\n'),
     'COMMIT;',
+    "SET session_replication_role = 'origin';",
   ].join('\n');
 
   console.log('Écriture sur la base distante…');
