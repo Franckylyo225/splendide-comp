@@ -71,6 +71,19 @@ describe('garde-fous du déploiement', () => {
     ).rejects.toThrow(/SESSION_SECRET/);
   });
 
+  it('refuse une SUPABASE_URL dont une lettre a glissé', async () => {
+    await expect(
+      charger({
+        NODE_ENV: 'production',
+        DATABASE_URL: DISTANTE,
+        SESSION_SECRET: SECRET,
+        STORAGE: 'supabase',
+        SUPABASE_URL: 'ttps://projet.supabase.coh',
+        SUPABASE_SERVICE_KEY: 'cle',
+      }),
+    ).rejects.toThrow(/https:\/\//);
+  });
+
   it('accepte un déploiement complet', async () => {
     const { env } = await charger({
       NODE_ENV: 'production',

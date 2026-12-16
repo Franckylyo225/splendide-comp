@@ -34,7 +34,17 @@ const schema = z.object({
    *  compartiments du projet Supabase. L'ancienne cible `r2` a été abandonnée
    *  le 16/12/2026 : un seul fournisseur pour la base et les fichiers. */
   STORAGE: z.enum(['local', 'supabase']).default('local'),
-  SUPABASE_URL: z.string().url().optional(),
+  /** `z.string().url()` ne suffit pas : « ttps://projet.supabase.co » est une
+   *  URL valide à ses yeux — `ttps` est un schéma comme un autre. Une lettre
+   *  déplacée au collage passait donc la validation et ne se voyait qu'au
+   *  premier dépôt de fichier, en production. Vécu le 16/12/2026. */
+  SUPABASE_URL: z
+    .string()
+    .url()
+    .refine((u) => u.startsWith('https://'), {
+      message: 'doit commencer par https:// (vérifiez un caractère déplacé au collage)',
+    })
+    .optional(),
   SUPABASE_SERVICE_KEY: z.string().optional(),
   SUPABASE_BUCKET_PUBLIC: z.string().default('splendide-public'),
   SUPABASE_BUCKET_PRIVE: z.string().default('splendide-prive'),
