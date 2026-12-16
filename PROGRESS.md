@@ -112,6 +112,7 @@ Site multi-éditions de **Splendide Compétition**, la compétition commerciale 
 - 2026-12-16 — **La liste des partenaires est arrêtée à 14** (confirmé par le client) : les sept autres de la liste de référence — dont le parrain M. Amadou Coulibaly, la marraine Prissy la Dégameuse et RTI — ont été retirés depuis le back-office le 16/12, volontairement. Ne pas les réintroduire : `scripts/seed.ts` en garde 21 pour la recette, mais c'est la base qui fait foi, et c'est elle qui part en ligne.
 - 2026-12-16 — **La base de production est sur Supabase**, région Irlande, PostgreSQL 17. 16 tables, 17 migrations, les 20 candidates, 14 partenaires et 66 lignes d'audit à l'identique. Le rôle du site est `splendide_app`, avec son propre mot de passe (dans `.env.local`, à reporter dans les variables de Vercel). **Zéro voix** : la base attend l'ouverture.
 - 2026-12-16 — **`REVOKE … FROM anon` ne suffisait pas** : PostgreSQL accorde `EXECUTE` sur les fonctions et `USAGE` sur le schéma `public` à **PUBLIC**, dont anon fait partie. Après la migration `0015`, `anon` pouvait donc encore appeler `audit_append` — en SECURITY DEFINER — c'est-à-dire écrire le journal d'audit avec la seule clé publiable. Migration `0016` révoque de PUBLIC et redonne au seul `splendide_app`. Ne jamais raisonner en « droits d'un rôle » sur une base gérée : regarder aussi ce que PUBLIC détient.
+- 2026-12-16 — **Le dépôt vit sur GitHub**, `Franckylyo225/splendide-comp`, **public** (choix du client, documents de pilotage compris). `refonte-back-office` est fusionnée dans `main` par avance rapide — les deux branches pointent sur le même commit, et `main` porte donc enfin l'état réel du projet. Le travail continue sur `main`.
 
 ## Bugs connus / points bloquants
 
@@ -149,10 +150,10 @@ Site multi-éditions de **Splendide Compétition**, la compétition commerciale 
 - Les parts d'une édition perdent leur précision au premier passage par l'écran (0,375 → 0,380) : l'écran travaille en pourcentages entiers, et la somme reste exactement 1. À savoir, pas à corriger.
 
 ## Prochaine étape
-**Le projet est prêt à basculer sur Supabase : il manque les clés.** Puis le périmètre d'avant-finale reprend.
+**La base de production tourne, le dépôt est en ligne : reste à déployer le site.** Suivre **[docs/MISE_EN_LIGNE.md](docs/MISE_EN_LIGNE.md)** à partir de son §2.
 
-1. **Créer le projet Supabase et me donner quatre valeurs** : les deux chaînes du pool — mode session (port 5432, pour les migrations) et mode transaction (port 6543, pour le site) — puis `SUPABASE_URL` et la clé `service_role` pour le stockage. Ensuite : `pnpm db:preparer-distant`, `pnpm db:migrate`, `pnpm db:televerser`, et les deux compartiments à créer dans Storage. La suite complète est écrite dans **[docs/MISE_EN_LIGNE.md](docs/MISE_EN_LIGNE.md)**, contrôles intermédiaires compris.
-2. **Fusionner `refonte-back-office` dans `main`** — vingt-trois commits, tout vert. Une décision.
+1. **Déployer sur Vercel** : les deux compartiments de fichiers à créer dans Supabase → Storage (`splendide-public`, `splendide-prive`), les variables de la plateforme (dont `STORAGE=supabase`, un `SESSION_SECRET` neuf, et le mot de passe de `splendide_app` qui n'existe que dans `.env.local`), puis le domaine.
+2. **Régler la fenêtre de vote** dans `/admin/competition/2026/configuration` : elle est ouverte depuis le 15/12 jusqu'au 31/01, alors que la campagne annonce le 20 janvier — en l'état, le site ouvrira les votes le jour de sa publication.
 3. **Les clés Turnstile**, et le widget à poser dans la page de vote. Sans elles, le captcha est branché mais inerte.
 4. **Les vraies adresses de réseaux sociaux**, pour le pied de page — et la réponse sur le formulaire de partenariat : écran back-office des demandes, ou on reste sur WhatsApp.
 
