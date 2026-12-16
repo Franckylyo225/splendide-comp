@@ -65,7 +65,7 @@ export function PhaseHero({
        *  vocale. Ce que le bandeau dit est dans le titre et dans les quatre
        *  phrases, qui sont du vrai texte. */}
       {vues.length > 0 && (
-        <div className="relative h-[240px] xs:h-[300px] sm:h-[360px] md:absolute md:inset-0 md:h-auto">
+        <div className="relative h-[170px] xs:h-[240px] sm:h-[300px] md:absolute md:inset-0 md:h-auto">
           {vues.map((vue, i) => (
             <div key={vue.src} className="bandeau-vue absolute inset-0" style={rang(i)}>
               <Image
@@ -100,14 +100,16 @@ export function PhaseHero({
         </div>
       )}
 
-      <div className="conteneur relative flex flex-col justify-center pb-s-14 pt-s-10 md:min-h-[660px] md:py-s-20 lg:min-h-[720px]">
+      <div className="conteneur relative flex flex-col justify-center pb-s-10 pt-s-6 md:min-h-[660px] md:py-s-20 lg:min-h-[720px]">
         <div className="md:max-w-[62%] lg:max-w-[56%]">
-          <p className="inline-flex items-center gap-s-2 rounded-pilule bg-rose-500 px-s-4 py-s-2">
+          <p className="inline-flex items-center gap-s-2 rounded-pilule bg-rose-500 px-s-3 py-s-1 md:px-s-4 md:py-s-2">
             <span aria-hidden="true" className="h-2 w-2 rounded-pilule bg-white" />
-            <span className="surtitre">{texte.surtitre}</span>
+            <span className="surtitre text-[11px] leading-tight md:text-petit">
+              {texte.surtitre}
+            </span>
           </p>
 
-          <h1 className="mt-s-6 font-display text-display-xl drop-shadow-[0_2px_12px_rgba(7,18,24,0.6)]">
+          <h1 className="mt-s-5 font-display text-display-xl drop-shadow-[0_2px_12px_rgba(7,18,24,0.6)] md:mt-s-6">
             {texte.ligne1}
             <br />
             {texte.ligne2}
@@ -121,7 +123,7 @@ export function PhaseHero({
               grille : la hauteur est celle de la plus longue, donc rien ne
               saute quand elles se relaient. */}
           {vues.length > 0 && (
-            <ul className="mt-s-6 grid border-l-4 border-rose-500 pl-s-5">
+            <ul className="mt-s-5 grid border-l-4 border-rose-500 pl-s-5 md:mt-s-6">
               {vues.map((vue, i) => (
                 <li
                   key={vue.src}
@@ -134,9 +136,9 @@ export function PhaseHero({
             </ul>
           )}
 
-          <p className="mesure mt-s-6 text-corps-l text-gris-300">{texte.sous_titre}</p>
+          <p className="mesure mt-s-4 text-corps-l text-gris-300 md:mt-s-6">{texte.sous_titre}</p>
 
-          <div className="mt-s-8 flex flex-wrap gap-s-4">
+          <div className="mt-s-6 flex flex-wrap gap-s-4 md:mt-s-8">
             <Link
               href={actionHref}
               data-cta
@@ -149,7 +151,7 @@ export function PhaseHero({
             {actionSecondaire && (
               <Link
                 href={actionSecondaire.href}
-                className="inline-flex min-h-vote items-center rounded-pilule border-2 border-white/60 bg-nuit-950/30 px-s-8 font-bold backdrop-blur-sm transition-colors duration-normale hover:border-white hover:bg-nuit-950/50"
+                className="bg-nuit-950/30 hover:bg-nuit-950/50 inline-flex min-h-vote items-center rounded-pilule border-2 border-white/60 px-s-8 font-bold backdrop-blur-sm transition-colors duration-normale hover:border-white"
               >
                 {actionSecondaire.libelle}
               </Link>
@@ -157,7 +159,7 @@ export function PhaseHero({
           </div>
 
           {fermeture && (
-            <div className="mt-s-10">
+            <div className="mt-s-8 md:mt-s-10">
               <div className="flex flex-wrap items-center gap-s-5">
                 <p className="surtitre text-rose-300">Clôture dans</p>
                 <Countdown echeance={fermeture} />
@@ -174,7 +176,7 @@ export function PhaseHero({
               des vues. Décoratifs — rien ne s'y clique, et les phrases sont
               déjà toutes dans le document. */}
           {vues.length > 1 && (
-            <div aria-hidden="true" className="bandeau-jauges mt-s-10 flex gap-s-3">
+            <div aria-hidden="true" className="bandeau-jauges mt-s-6 flex gap-s-3 md:mt-s-10">
               {vues.map((vue, i) => (
                 <span
                   key={vue.src}

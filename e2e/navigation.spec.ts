@@ -94,3 +94,69 @@ test.describe('pied de page', () => {
     await expect(bloc.getByRole('img', { name: 'Life TV' })).toHaveCount(0);
   });
 });
+
+test.describe('menu de téléphone', () => {
+  test.use({ viewport: { width: 360, height: 780 } });
+
+  test('se referme quand on change de page', async ({ page }) => {
+    await page.goto('/');
+
+    const bouton = page.locator('summary[aria-label="Ouvrir le menu"]');
+    const menu = page.getByRole('navigation', { name: 'Menu' });
+
+    await bouton.click();
+    await expect(menu).toBeVisible();
+
+    // L'en-tête vit dans la mise en page commune : sans fermeture explicite,
+    // Next remplace le contenu **sous** un menu resté ouvert, qui masque
+    // alors la page qu'on vient de demander.
+    await menu.getByRole('link', { name: 'Le concept' }).click();
+    await expect(page).toHaveURL(/\/le-concept$/);
+    await expect(menu).toBeHidden();
+
+    // Et la touche Échap, qu'un menu ne devrait jamais ignorer.
+    await bouton.click();
+    await expect(menu).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+  });
+});
+
+test.describe('bande rose défilante', () => {
+  test('défile, et s’arrête pour qui demande moins de mouvement', async ({ page }) => {
+    await page.goto('/');
+    const piste = page.locator('.bandeau-rose-piste');
+
+    const avant = (await piste.boundingBox())!.x;
+    await page.waitForTimeout(1500);
+    const apres = (await piste.boundingBox())!.x;
+    expect(avant - apres).toBeGreaterThan(5);
+
+    // La bande ne doit jamais élargir la page : la piste déborde de sa
+    // fenêtre, pas du document.
+    const large = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(large).toBeLessThanOrEqual(page.viewportSize()!.width);
+  });
+
+  test('à l’arrêt, les mentions restent toutes lisibles, et une seule fois', async ({
+    browser,
+  }) => {
+    const contexte = await browser.newContext({ reducedMotion: 'reduce' });
+    const page = await contexte.newPage();
+    await page.goto('/');
+
+    const piste = page.locator('.bandeau-rose-piste');
+    const avant = (await piste.boundingBox())!.x;
+    await page.waitForTimeout(1200);
+    expect(Math.abs((await piste.boundingBox())!.x - avant)).toBeLessThan(2);
+
+    // La copie ne sert qu'à la boucle : à l'arrêt elle ne dirait que deux
+    // fois la même chose.
+    await expect(page.locator('.bandeau-rose-suite:visible')).toHaveCount(1);
+    const texte = await page.locator('.bandeau-rose').innerText();
+    expect(texte).toContain('COMPÉTITION COMMERCIALE FÉMININE');
+    expect(texte).toContain('CE N’EST PAS UN CONCOURS DE BEAUTÉ');
+
+    await contexte.close();
+  });
+});

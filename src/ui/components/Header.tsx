@@ -4,14 +4,9 @@ import clsx from 'clsx';
 import { Heart, MessageCircle, Menu } from 'lucide-react';
 import { CONTACT, lienWhatsApp } from '@/lib/contact';
 import { LienBouton } from '@/ui/primitives/Button';
+import { MenuMobile } from './MenuMobile';
 
-export type EntreeActive =
-  | 'accueil'
-  | 'concept'
-  | 'edition'
-  | 'palmares'
-  | 'partenaire'
-  | 'autre';
+export type EntreeActive = 'accueil' | 'concept' | 'edition' | 'palmares' | 'partenaire' | 'autre';
 
 type Props = {
   active?: EntreeActive;
@@ -31,7 +26,12 @@ const SECONDAIRES = [
  *  Le menu mobile est un `<details>` : il s'ouvre et se ferme sans JavaScript,
  *  ce qui tient la règle « le site reste utilisable script désactivé » et évite
  *  d'alourdir le lot de la fiche candidate. */
-export function Header({ active = 'autre', showVote = false, variant = 'clair', anneeEdition }: Props) {
+export function Header({
+  active = 'autre',
+  showVote = false,
+  variant = 'clair',
+  anneeEdition,
+}: Props) {
   const sombre = variant === 'sombre';
 
   const principales: { href: string; libelle: string; cle: EntreeActive }[] = [
@@ -41,7 +41,13 @@ export function Header({ active = 'autre', showVote = false, variant = 'clair', 
     { href: '/', libelle: 'Accueil', cle: 'accueil' },
     { href: '/le-concept', libelle: 'Le concept', cle: 'concept' },
     ...(anneeEdition
-      ? [{ href: `/edition/${anneeEdition}`, libelle: `Édition ${anneeEdition}`, cle: 'edition' as const }]
+      ? [
+          {
+            href: `/edition/${anneeEdition}`,
+            libelle: `Édition ${anneeEdition}`,
+            cle: 'edition' as const,
+          },
+        ]
       : []),
     { href: '/palmares', libelle: 'Palmarès', cle: 'palmares' },
     { href: '/devenir-partenaire', libelle: 'Devenir partenaire', cle: 'partenaire' },
@@ -123,12 +129,17 @@ export function Header({ active = 'autre', showVote = false, variant = 'clair', 
           )}
 
           {/* Menu mobile sans JavaScript */}
-          <details className="group relative md:hidden">
+          <MenuMobile className="group relative md:hidden">
             <summary
-              className="flex min-h-cible min-w-cible cursor-pointer list-none items-center justify-center rounded-champ"
+              className="min-w-cible flex min-h-cible cursor-pointer list-none items-center justify-center rounded-champ"
               aria-label="Ouvrir le menu"
             >
-              <Menu size={28} strokeWidth={2} aria-hidden="true" className={sombre ? 'text-white' : 'text-noir'} />
+              <Menu
+                size={28}
+                strokeWidth={2}
+                aria-hidden="true"
+                className={sombre ? 'text-white' : 'text-noir'}
+              />
             </summary>
             <nav
               aria-label="Menu"
@@ -177,7 +188,7 @@ export function Header({ active = 'autre', showVote = false, variant = 'clair', 
                 </li>
               </ul>
             </nav>
-          </details>
+          </MenuMobile>
         </div>
       </div>
     </header>

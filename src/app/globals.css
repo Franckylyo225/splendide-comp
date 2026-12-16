@@ -76,9 +76,16 @@
 
 /* Secousse de 200 ms sur un code refusé (design/screens/png/M-Etats-vote.png) */
 @keyframes secousse {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-6px); }
-  75% { transform: translateX(6px); }
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
 }
 
 /* ------------------------------------------------------------------ *
@@ -287,5 +294,56 @@
   .panneau-tiroir,
   .panneau-modale {
     animation: none;
+  }
+}
+
+/* --- Bande rose défilante -------------------------------------------- */
+
+/* La piste porte deux copies des mentions. Elle glisse de sa moitié, donc
+   d'exactement une copie : à la fin du cycle, la seconde occupe la place que
+   la première avait au début, et le retour à zéro ne se voit pas.
+
+   La durée est fixe. Elle ne peut pas dépendre de la longueur du texte sans
+   JavaScript, et 32 s donnent une lecture posée pour les quatre mentions de
+   l'accueil : assez lent pour se lire sans effort, assez vif pour qu'on voie
+   que ça bouge. */
+.bandeau-rose-piste {
+  animation: bandeau-rose-defile 32s linear infinite;
+}
+
+@keyframes bandeau-rose-defile {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Au survol, la bande s'arrête : on lit une mention qui a attiré l'œil sans
+   la poursuivre. Au clavier et au doigt, rien ne change — il n'y a rien à
+   cliquer ici. */
+.bandeau-rose:hover .bandeau-rose-piste {
+  animation-play-state: paused;
+}
+
+/* Moins de mouvement : la bande redevient ce qu'elle était, des mentions
+   centrées qui passent à la ligne. La copie disparaît — elle ne servait qu'à
+   la boucle, et répétée à l'arrêt elle ne dirait que deux fois la même chose. */
+@media (prefers-reduced-motion: reduce) {
+  .bandeau-rose-piste {
+    animation: none;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .bandeau-rose-piste > .bandeau-rose-suite + .bandeau-rose-suite {
+    display: none;
+  }
+
+  .bandeau-rose-suite {
+    flex-wrap: wrap;
+    justify-content: center;
   }
 }

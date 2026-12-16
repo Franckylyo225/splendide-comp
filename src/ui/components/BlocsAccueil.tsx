@@ -9,20 +9,46 @@ import { formatFcfa } from '@/lib/format/money';
 
 /* --- Bandeau rose défilant ------------------------------------------- */
 
+/** Les mentions, une fois. La piste en contient deux copies côte à côte : la
+ *  seconde entre par la droite à mesure que la première sort par la gauche, et
+ *  l'animation se replie exactement quand elle a parcouru une copie — d'où la
+ *  boucle sans saut. La copie est masquée à la lecture vocale : elle ne dit
+ *  rien de plus. */
+function SuiteMentions({ mentions, copie }: { mentions: string[]; copie?: boolean }) {
+  return (
+    <div
+      aria-hidden={copie ? 'true' : undefined}
+      className="bandeau-rose-suite flex shrink-0 items-center"
+    >
+      {mentions.map((m) => (
+        <span key={m} className="flex items-center">
+          <span className="surtitre whitespace-nowrap px-s-6 text-white">{m}</span>
+          {/* Le losange sépare deux mentions, y compris entre la dernière et
+              la première de la copie suivante : la boucle n'a pas de couture. */}
+          <span aria-hidden="true" className="text-white/70">
+            ◆
+          </span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
 export function BandeauRose({ mentions }: { mentions: string[] }) {
   return (
-    <div className="bg-rose-500 py-s-4">
-      <div className="conteneur flex flex-wrap items-center justify-center gap-x-s-8 gap-y-s-2 text-center">
-        {mentions.map((m, i) => (
-          <span key={m} className="flex items-center gap-x-s-8">
-            {i > 0 && (
-              <span aria-hidden="true" className="text-white/60">
-                •
-              </span>
-            )}
-            <span className="surtitre text-white">{m}</span>
-          </span>
-        ))}
+    /*  Bande défilante, en CSS seul — comme le diaporama du bandeau : aucun
+     *  script, donc rien à hydrater et rien au budget de l'accueil.
+     *
+     *  `overflow-hidden` taille la fenêtre, la piste est deux fois plus large
+     *  qu'elle et glisse de la moitié de sa largeur, indéfiniment. Le défilé
+     *  s'arrête au survol, et entièrement pour qui a demandé moins de
+     *  mouvement : les mentions reviennent alors au centre, lisibles d'un coup
+     *  d'œil, comme avant.
+     */
+    <div className="bandeau-rose overflow-hidden bg-rose-500 py-s-3">
+      <div className="bandeau-rose-piste flex w-max items-center">
+        <SuiteMentions mentions={mentions} />
+        <SuiteMentions mentions={mentions} copie />
       </div>
     </div>
   );
@@ -76,7 +102,7 @@ export function WeightBar({ jury, publicPct }: { jury: number; publicPct: number
           className={clsx('p-s-2 md:p-s-4', s.classe)}
           style={{ width: `${s.valeur}%` }}
         >
-          <span className="block font-display text-titre-m">{s.valeur} %</span>
+          <span className="text-titre-m block font-display">{s.valeur} %</span>
           <span className="block text-micro md:text-petit">{s.libelle}</span>
         </div>
       ))}
@@ -104,7 +130,12 @@ export function PrizeCard({
   } as const;
 
   return (
-    <div className={clsx('flex items-center justify-between gap-s-4 rounded-bloc p-s-5', styles[variante])}>
+    <div
+      className={clsx(
+        'flex items-center justify-between gap-s-4 rounded-bloc p-s-5',
+        styles[variante],
+      )}
+    >
       <div>
         <p className={clsx('surtitre', variante === 'contour' ? 'text-gris-600' : 'text-white/80')}>
           {nom}
@@ -136,11 +167,7 @@ export function QuoteBlock({
         {/* Le guillemet fermant reste sur la dernière ligne du texte : placé
             après un bloc, il tomberait seul à la ligne. */}
         «&nbsp;{avant}
-        {accent ? (
-          <span className="block text-rose-600">{accent}&nbsp;»</span>
-        ) : (
-          <>&nbsp;»</>
-        )}
+        {accent ? <span className="block text-rose-600">{accent}&nbsp;»</span> : <>&nbsp;»</>}
       </blockquote>
       {source && <figcaption className="mt-s-4 text-petit text-gris-600">{source}</figcaption>}
     </figure>
@@ -149,13 +176,7 @@ export function QuoteBlock({
 
 /* --- On juge / on ne juge pas ----------------------------------------- */
 
-export function CeQuOnJuge({
-  juge,
-  pasJuge,
-}: {
-  juge: string[];
-  pasJuge: string[];
-}) {
+export function CeQuOnJuge({ juge, pasJuge }: { juge: string[]; pasJuge: string[] }) {
   return (
     <div className="grid gap-s-4 sm:grid-cols-2">
       <div className="rounded-bloc bg-succes-50 p-s-5">
@@ -163,7 +184,12 @@ export function CeQuOnJuge({
         <ul className="mt-s-3 space-y-s-2">
           {juge.map((j) => (
             <li key={j} className="flex items-center gap-s-2">
-              <Check size={18} strokeWidth={2.5} className="shrink-0 text-succes" aria-hidden="true" />
+              <Check
+                size={18}
+                strokeWidth={2.5}
+                className="shrink-0 text-succes"
+                aria-hidden="true"
+              />
               {j}
             </li>
           ))}
