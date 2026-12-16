@@ -58,6 +58,19 @@ describe('garde-fous du déploiement', () => {
     ).rejects.toThrow(/SUPABASE_URL/);
   });
 
+  it('nomme séparément celle des deux clés qui manque', async () => {
+    // Annoncées ensemble, elles faisaient recommencer le déploiement à l'aveugle.
+    const essai = charger({
+      NODE_ENV: 'production',
+      DATABASE_URL: DISTANTE,
+      SESSION_SECRET: SECRET,
+      STORAGE: 'supabase',
+      SUPABASE_URL: 'https://projet.supabase.co',
+    });
+    await expect(essai).rejects.toThrow(/SUPABASE_SERVICE_KEY/);
+    await expect(essai).rejects.not.toThrow(/SUPABASE_URL,/);
+  });
+
   it('refuse le secret de session du poste de développement', async () => {
     await expect(
       charger({

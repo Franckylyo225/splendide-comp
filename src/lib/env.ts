@@ -96,13 +96,28 @@ if (env.NODE_ENV === 'production' && baseDistante(env.DATABASE_URL)) {
   // Le disque d'un hébergement sans état est éphémère : une photo déposée
   // depuis le back-office disparaîtrait au déploiement suivant, sans erreur.
   if (env.STORAGE === 'local') interdits.push('STORAGE (mettre supabase)');
-  if (env.STORAGE === 'supabase' && !(env.SUPABASE_URL && env.SUPABASE_SERVICE_KEY)) {
-    interdits.push('SUPABASE_URL et SUPABASE_SERVICE_KEY');
+  // Chacune nommée séparément : les annoncer ensemble ne disait pas laquelle
+  // des deux manquait, et faisait recommencer le déploiement à l'aveugle.
+  if (env.STORAGE === 'supabase') {
+    if (!env.SUPABASE_URL) interdits.push('SUPABASE_URL');
+    if (!env.SUPABASE_SERVICE_KEY) interdits.push('SUPABASE_SERVICE_KEY');
   }
   if (interdits.length > 0) {
     throw new Error(
-      `Valeurs de développement détectées en production : ${interdits.join(', ')}. ` +
-        'Définissez-les dans les variables de la plateforme.',
+      `Variables manquantes ou restées à leur valeur de développement : ${interdits.join(', ')}.\n` +
+        'À définir dans les variables de la plateforme, en cochant bien ' +
+        'l’environnement du déploiement (sur Vercel : Production, et Preview ' +
+        'si les branches doivent compiler aussi).\n' +
+        `Vues par ce déploiement : ${[
+          'DATABASE_URL',
+          'SESSION_SECRET',
+          'STORAGE',
+          'SUPABASE_URL',
+          'SUPABASE_SERVICE_KEY',
+          'APP_URL',
+        ]
+          .map((n) => `${n}=${process.env[n] ? 'définie' : 'ABSENTE'}`)
+          .join(', ')}.`,
     );
   }
 }
