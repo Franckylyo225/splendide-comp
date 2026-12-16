@@ -61,6 +61,12 @@ test.describe('pied de page', () => {
       await expect(pied.getByRole('link', { name: libelle })).toBeVisible();
     }
 
+    // La signature de l'agence, tout en bas : elle est sur toutes les pages,
+    // donc une adresse fausse le serait partout.
+    const signature = pied.getByRole('link', { name: 'Developed by NWC' });
+    await expect(signature).toBeVisible();
+    expect(await signature.getAttribute('href')).toBe('https://nwc-agency.com');
+
     // Plus d'espace jury : le lien pointerait sur une 404, dans le pied de
     // page de tout le site.
     await expect(pied.getByRole('link', { name: 'Espace jury' })).toHaveCount(0);
