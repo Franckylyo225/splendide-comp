@@ -6,15 +6,8 @@ import { ConsoleMailer } from './courriel';
 import { HorlogeSysteme } from './horloge';
 import { MemoryRateLimiter } from './limites';
 import { NoopAnalytics } from './mesure';
-import { LocalFileStorage } from './stockage';
-import type {
-  Analytics,
-  CaptchaVerifier,
-  Clock,
-  FileStorage,
-  Mailer,
-  RateLimiter,
-} from './ports';
+import { LocalFileStorage, SupabaseStorage } from './stockage';
+import type { Analytics, CaptchaVerifier, Clock, FileStorage, Mailer, RateLimiter } from './ports';
 
 function pasEncore(nom: string, variable: string): never {
   throw new Error(
@@ -32,7 +25,12 @@ export const captcha: CaptchaVerifier =
     : new TurnstileCaptcha(env.TURNSTILE_SECRET ?? '');
 
 export const stockage: FileStorage =
-  env.STORAGE === 'local' ? new LocalFileStorage() : pasEncore('r2', 'STORAGE');
+  env.STORAGE === 'local'
+    ? new LocalFileStorage()
+    : new SupabaseStorage(env.SUPABASE_URL ?? '', env.SUPABASE_SERVICE_KEY ?? '', {
+        public: env.SUPABASE_BUCKET_PUBLIC,
+        prive: env.SUPABASE_BUCKET_PRIVE,
+      });
 
 export const mailer: Mailer =
   env.MAILER === 'console' ? new ConsoleMailer() : pasEncore('resend', 'MAILER');

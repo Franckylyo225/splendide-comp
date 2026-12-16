@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { baseDistante } from '@/db/connexion';
 
 /** Variables d'environnement, validées une fois au démarrage.
  *  Les valeurs par défaut décrivent le poste de développement local : aucun compte
@@ -31,7 +32,15 @@ const schema = z.object({
    *  quitte jamais le serveur. Sans elles, `CAPTCHA` reste sur `pass`. */
   TURNSTILE_SITE_KEY: z.string().optional(),
   TURNSTILE_SECRET: z.string().optional(),
-  STORAGE: z.enum(['local', 'r2']).default('local'),
+  /** `local` écrit dans `.dev/` : commode en développement, inutilisable en
+   *  production, où le disque est éphémère. `supabase` dépose dans deux
+   *  compartiments du projet Supabase. L'ancienne cible `r2` a été abandonnée
+   *  le 16/12/2026 : un seul fournisseur pour la base et les fichiers. */
+  STORAGE: z.enum(['local', 'supabase']).default('local'),
+  SUPABASE_URL: z.string().url().optional(),
+  SUPABASE_SERVICE_KEY: z.string().optional(),
+  SUPABASE_BUCKET_PUBLIC: z.string().default('splendide-public'),
+  SUPABASE_BUCKET_PRIVE: z.string().default('splendide-prive'),
   MAILER: z.enum(['console', 'resend']).default('console'),
   ANALYTICS: z.enum(['noop', 'plausible']).default('noop'),
 });
@@ -39,17 +48,30 @@ const schema = z.object({
 const parsed = schema.safeParse(process.env);
 
 if (!parsed.success) {
-  const details = parsed.error.issues.map((i) => `  - ${i.path.join('.')} : ${i.message}`).join('\n');
+  const details = parsed.error.issues
+    .map((i) => `  - ${i.path.join('.')} : ${i.message}`)
+    .join('\n');
   throw new Error(`Variables d'environnement invalides :\n${details}`);
 }
 
 export const env = parsed.data;
 
-/** En production, aucune valeur de développement ne doit subsister. */
-if (env.NODE_ENV === 'production') {
+/** Garde-fous du déploiement.
+ *
+ *  Le repère n'est pas `NODE_ENV` seul : `next build` le met à `production`
+ *  même quand on compile sur son poste pour vérifier que le site compile.
+ *  C'est la **base distante** qui signe un vrai déploiement — et le test se
+ *  fait sur l'hôte de l'URL, car `includes('localhost')` laissait passer
+ *  `127.0.0.1`, ce que le poste de développement utilise justement. */
+if (env.NODE_ENV === 'production' && baseDistante(env.DATABASE_URL)) {
   const interdits: string[] = [];
   if (env.SESSION_SECRET.includes('developpement')) interdits.push('SESSION_SECRET');
-  if (env.DATABASE_URL.includes('localhost')) interdits.push('DATABASE_URL');
+  // Le disque d'un hébergement sans état est éphémère : une photo déposée
+  // depuis le back-office disparaîtrait au déploiement suivant, sans erreur.
+  if (env.STORAGE === 'local') interdits.push('STORAGE (mettre supabase)');
+  if (env.STORAGE === 'supabase' && !(env.SUPABASE_URL && env.SUPABASE_SERVICE_KEY)) {
+    interdits.push('SUPABASE_URL et SUPABASE_SERVICE_KEY');
+  }
   if (interdits.length > 0) {
     throw new Error(
       `Valeurs de développement détectées en production : ${interdits.join(', ')}. ` +

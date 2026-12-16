@@ -23,9 +23,10 @@ const eslintConfig = [
   {
     ignores: [
       'node_modules/**',
-      '.next/**',
-      '.next-budget/**',
-      '.next-e2e/**',
+      // Tout dossier de compilation : le budget, les parcours et la
+      // compilation de vérification en ouvrent chacun un, et un seul oublié
+      // noie la sortie du lint sous des milliers d'erreurs de code généré.
+      '.next*/**',
       '.dev/**',
       'out/**',
       'build/**',

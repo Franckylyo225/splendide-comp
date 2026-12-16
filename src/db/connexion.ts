@@ -9,7 +9,7 @@
  *  Deux réglages ne se devinent pas, et se paient cher s'ils manquent. */
 
 /** Vrai si l'hôte n'est pas la machine locale : TLS obligatoire. */
-function estDistante(hote: string): boolean {
+export function estDistante(hote: string): boolean {
   return !['localhost', '127.0.0.1', '::1', ''].includes(hote);
 }
 
@@ -49,4 +49,16 @@ export function optionsConnexion(
   if (estDistante(url.hostname)) options.ssl = 'require';
   if (estPoolTransaction(url)) options.prepare = false;
   return options;
+}
+
+/** Vrai si cette chaîne désigne une base ailleurs que sur la machine locale.
+ *  `src/lib/env.ts` s'en sert pour distinguer un vrai déploiement d'une simple
+ *  compilation de vérification : `includes('localhost')` laissait passer
+ *  `127.0.0.1`, et ne gardait donc rien. */
+export function baseDistante(chaine: string): boolean {
+  try {
+    return estDistante(new URL(chaine).hostname);
+  } catch {
+    return false;
+  }
 }

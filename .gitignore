@@ -3,9 +3,7 @@ node_modules/
 .pnpm-store/
 
 # build Next.js
-.next/
-.next-budget/
-.next-e2e/
+.next*/
 out/
 next-env.d.ts
 

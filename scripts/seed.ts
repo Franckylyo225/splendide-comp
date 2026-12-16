@@ -66,7 +66,7 @@ const CATALOGUE: {
   { nom: 'MTN', type: 'sponsor_leader', logo: 'mtn', role: 'Sponsor principal' },
   { nom: 'ADN Consulting', type: 'sponsor_epreuve', logo: 'adn-consulting', role: 'Sponsor d’épreuve · offre Contrachap' },
   { nom: 'Flash Savon de Marseille (G2I)', type: 'sponsor_epreuve', role: 'Sponsor d’épreuve' },
-  { nom: 'Ministère de la Communication', type: 'institutionnel' },
+  { nom: 'Ministère de la Communication', type: 'institutionnel', logo: 'ministere-communication' },
   { nom: 'Ministère de la Femme, de la Famille et de l’Enfant', type: 'institutionnel' },
   { nom: 'Agence Emploi Jeunes', type: 'institutionnel' },
   { nom: 'Commune de Yopougon', type: 'institutionnel', logo: 'commune-yopougon' },

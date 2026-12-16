@@ -16,7 +16,7 @@ C'est la décision qui rend le développement local possible et la mise en ligne
 | `RateLimiter` | `MemoryRateLimiter` (Map + fenêtre glissante) | `UpstashRateLimiter` (REST, pas de démon) |
 | `CounterStore` | `PgCounterStore` (table `compteurs_votes`) | `RedisCounterStore` avec consolidation en base |
 | `CaptchaVerifier` | `AlwaysPassCaptcha` | `TurnstileVerifier` |
-| `FileStorage` | `LocalFileStorage` → `.dev/storage/` (public) et `.dev/private/` (pièces d'identité) | **Cloudflare R2** : un bucket public, un bucket privé séparé pour les pièces d'identité |
+| `FileStorage` | `LocalFileStorage` → `.dev/storage/` (public) et `.dev/private/` (pièces d'identité) | **Supabase Storage** (depuis le 16/12/2026, à la place de Cloudflare R2 : un seul fournisseur pour la base et les fichiers) — `splendide-public` en lecture libre, `splendide-prive` pour les pièces d'identité |
 | `Mailer` | `ConsoleMailer` (écrit le mail en `.dev/mail/*.html`) | Resend |
 | `Analytics` | `NoopAnalytics` | Plausible |
 | `Clock` | injectable (indispensable pour tester « 1 vote par jour ») | horloge système |
