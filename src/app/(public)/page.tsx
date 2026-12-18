@@ -342,7 +342,7 @@ export default async function Accueil() {
             <QuoteBlock
               avant="Les femmes pourraient apprendre à vendre"
               accent="au lieu de se vendre."
-              source="Programme Splendide · Gouli & Co"
+              source="Programme Splendide · ENTREPRISE GOULI-CO"
             />
           </div>
           <div className="space-y-s-6">
@@ -355,7 +355,7 @@ export default async function Accueil() {
               className="group flex items-center justify-between gap-s-4 rounded-bloc border-2 border-gris-200 p-s-5 hover:border-noir"
             >
               <span>
-                <span className="block font-bold">Porté par Gouli &amp; Co</span>
+                <span className="block font-bold">Porté par ENTREPRISE GOULI-CO</span>
                 <span className="block text-petit text-gris-600">
                   Programme Splendide · finaliste IMPACT JEUNE
                 </span>

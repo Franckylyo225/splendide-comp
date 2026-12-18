@@ -1,12 +1,12 @@
 # Detailed Design Brief — Site Splendide Compétition
 
-**Porteur** : Gouli & Co · **Produit** : site web multi-éditions de Splendide Compétition
+**Porteur** : ENTREPRISE GOULI-CO · **Produit** : site web multi-éditions de Splendide Compétition
 **Version** : 1.0 — 4 novembre 2026 · **Auteur** : lead product design
 **Source** : `docs/BRIEF.md`. Aucun fichier n'était présent dans `docs/sources/` au moment de la rédaction.
 
 > ### Avertissement sur les sources
 > Le dossier `docs/sources/` est **vide**. Tout ce qui devait être extrait des fichiers (valeurs hexadécimales exactes, noms de polices réels, logos vectoriels, photos, chiffres de la plaquette 2026) est donc marqué `[HYPOTHÈSE]` et doit être repris une fois les sources déposées. Les sections 10 (design system) et 11 (contenus) sont les plus concernées.
-> `[HYPOTHÈSE]` = choix de conception pris par défaut, à confirmer. `[À VALIDER]` = décision qui appartient à Gouli & Co. Les 24 points `[À VALIDER]` sont consolidés en section 16.
+> `[HYPOTHÈSE]` = choix de conception pris par défaut, à confirmer. `[À VALIDER]` = décision qui appartient à ENTREPRISE GOULI-CO. Les 24 points `[À VALIDER]` sont consolidés en section 16.
 
 ---
 
@@ -151,7 +151,7 @@ Professionnelle, 10 vidéos à noter en 2 soirées, souvent sur téléphone. Ell
 Parcours : lien magique → définition du mot de passe → liste des finalistes de sa catégorie avec état (à noter / brouillon / validée) → fiche de notation : vidéo intégrée, un curseur ou une saisie par critère, commentaire facultatif, **Enregistrer le brouillon** → quand tout est rempli : **Valider définitivement** avec confirmation explicite (« Après validation, vous ne pourrez plus modifier vos notes »).
 Elle ne voit jamais : les votes du public, les notes des autres jurés, le classement.
 
-### 3.5 Awa K. — l'administratrice Gouli & Co
+### 3.5 Awa K. — l'administratrice ENTREPRISE GOULI-CO
 
 Profil non technique, sur ordinateur portable. Trois moments de vérité :
 
@@ -183,7 +183,7 @@ Menu déroulant, dans cet ordre :
 6. **Devenir partenaire**
 7. Médias & actualités · Archives · Contact *(second niveau visuel, plus petit)*
 
-Pied de page : contacts et WhatsApp, bureaux Yopougon et Gagnoa, réseaux sociaux, logos partenaires institutionnels, pages légales, mention « Issu du concept Splendide de Gouli & Co » avec le logo Gouli & Co, lien discret *Espace jury*.
+Pied de page : contacts et WhatsApp, bureaux Yopougon et Gagnoa, réseaux sociaux, logos partenaires institutionnels, pages légales, mention « Issu du concept Splendide d'ENTREPRISE GOULI-CO » avec le logo ENTREPRISE GOULI-CO, lien discret *Espace jury*.
 
 Le **back-office** et l'**espace jury** ne sont jamais liés depuis la navigation principale (pied de page uniquement pour le jury) et ne sont pas indexés.
 
@@ -250,7 +250,7 @@ MOBILE (360 px)                          ORDINATEUR (≥1024 px)
 
 **Objectif** : lever l'ambiguïté « concours de beauté » et installer la crédibilité du Programme Splendide.
 
-**Contenus** : le Programme Splendide et l'autonomisation économique · ce qu'est et ce que n'est pas la compétition (deux colonnes « Ici on juge / On ne juge pas ») · les messages clés (« Les femmes pourraient apprendre et savoir vendre au lieu de se vendre… », « Celui ou celle qui sait vendre ne peut jamais mourir de faim… ») · les deux catégories expliquées · Gouli & Co, mission et cofondateurs (Djedje Bagnon Wilfried, Gouli Lou Djero Armel-Nadège épouse Djedje) · bureaux et site goulico.ci · distinction finaliste IMPACT JEUNE.
+**Contenus** : le Programme Splendide et l'autonomisation économique · ce qu'est et ce que n'est pas la compétition (deux colonnes « Ici on juge / On ne juge pas ») · les messages clés (« Les femmes pourraient apprendre et savoir vendre au lieu de se vendre… », « Celui ou celle qui sait vendre ne peut jamais mourir de faim… ») · les deux catégories expliquées · ENTREPRISE GOULI-CO, mission et cofondateurs (Djedje Bagnon Wilfried, Gouli Lou Djero Armel-Nadège épouse Djedje) · bureaux et site goulico.ci · distinction finaliste IMPACT JEUNE.
 
 **Composants** : `ComparisonTwoCols`, `QuoteBlock`, `CategoryCard`, `FounderCard`, `StatCard`.
 
@@ -265,9 +265,9 @@ MOBILE                                   ORDINATEUR
 [ ✓ ce qu'on juge  (liste à icônes) ]      | « Pas le physique » ]
 [ ✗ ce qu'on ne juge pas ]               [ citation pleine largeur, fond bleu nuit ]
 [ citation rose sur fond sombre ]        [ 2 cartes catégories côte à côte ]
-[ catégorie Autodidacte ]                [ Gouli & Co : texte + 2 portraits ]
+[ catégorie Autodidacte ]                [ ENTREPRISE GOULI-CO : texte + 2 portraits ]
 [ catégorie Diplômée ]                   [ bandeau IMPACT JEUNE + chiffres ]
-[ Gouli & Co + 2 portraits ]
+[ ENTREPRISE GOULI-CO + 2 portraits ]
 [ (Candidater) ]
 ```
 
@@ -577,7 +577,7 @@ La normalisation par le maximum de la catégorie (et non par la somme) évite qu
 
 ### 6.8 Projet de règlement des votes (à relire par un juriste)
 
-1. **Objet** — Le vote du public de la finale digitale de Splendide Compétition, édition [année], organisée par Gouli & Co.
+1. **Objet** — Le vote du public de la finale digitale de Splendide Compétition, édition [année], organisée par ENTREPRISE GOULI-CO.
 2. **Gratuité** — Le vote est gratuit. Seul le coût éventuel de la connexion internet reste à la charge du votant. Aucun SMS surtaxé n'est utilisé.
 3. **Période** — Du [date, heure] au [date, heure], heure d'Abidjan.
 4. **Qui peut voter** — Toute personne disposant d'un numéro de téléphone mobile joignable, dans la liste des pays autorisés publiée sur le site.
@@ -800,12 +800,12 @@ Les pages concernées par le registre sombre : *Devenir partenaire*, kit presse,
 
 **Conclusion : le site ne peut pas être livré sans une collecte de contenus menée en parallèle du développement ; c'est le premier risque de retard.**
 
-### 11.1 Inventaire des contenus à fournir par Gouli & Co
+### 11.1 Inventaire des contenus à fournir par ENTREPRISE GOULI-CO
 
 | # | Contenu | Format | Priorité | Responsable |
 | --- | --- | --- | --- | --- |
-| 1 | Logos Splendide (dont déclinaison 2026) et Gouli & Co | SVG ou AI | **MVP** | Gouli & Co |
-| 2 | Charte : hex exacts, noms des polices | PDF ou fichiers sources | **MVP** | Gouli & Co |
+| 1 | Logos Splendide (dont déclinaison 2026) et ENTREPRISE GOULI-CO | SVG ou AI | **MVP** | ENTREPRISE GOULI-CO |
+| 2 | Charte : hex exacts, noms des polices | PDF ou fichiers sources | **MVP** | ENTREPRISE GOULI-CO |
 | 3 | Photo + vidéo + présentation (5 lignes) de chaque finaliste | JPG ≥ 1200 px, URL YouTube, texte | **MVP** | Équipe + candidates |
 | 4 | Consentements signés des finalistes (nom, photo, vidéo, niveau d'études, CA) | PDF scannés | **MVP** | Juridique |
 | 5 | Calendrier 2026 daté (phases, finale, cérémonie) | Tableau | **MVP** | Direction |
@@ -977,7 +977,7 @@ URL courtes et lisibles : `/vote/prenom-nom`. Paramètre de source `?src=` propr
 
 Pages indexables : accueil, concept, édition, finalistes, fiches candidates, palmarès, archives, candidater, devenir partenaire, actualités. Non indexables : `/jury`, back-office, pages de confirmation de vote.
 Un titre et une méta-description uniques par page, construits à partir des données. Un `h1` par page. URL stables, redirections 301 en cas de changement de slug. `sitemap.xml` et `robots.txt` générés. Fil d'Ariane balisé.
-Données structurées : `Event` pour chaque édition (nom, dates, lieu de la cérémonie, organisateur Gouli & Co), `Person` pour les lauréates `[à n'activer qu'avec leur consentement]`, `VideoObject` pour les vidéos de finale, `Organization` pour Gouli & Co, `FAQPage` sur la page Candidater.
+Données structurées : `Event` pour chaque édition (nom, dates, lieu de la cérémonie, organisateur ENTREPRISE GOULI-CO), `Person` pour les lauréates `[à n'activer qu'avec leur consentement]`, `VideoObject` pour les vidéos de finale, `Organization` pour ENTREPRISE GOULI-CO, `FAQPage` sur la page Candidater.
 Objectif de requêtes : « Splendide Compétition », « concours vendeuses Côte d'Ivoire », « compétition commerciale féminine », « autonomisation économique femmes Côte d'Ivoire ».
 
 ### 13.3 Mesure
@@ -1025,7 +1025,7 @@ Le chiffre « 4 M+ femmes touchées » doit être sourcé et sa méthode documen
 
 ### 14.4 Textes à publier
 
-Règlement des votes (daté, versionné, en ligne **avant** l'ouverture), conditions générales de participation, politique de confidentialité (traitements, durées, droits, contact du responsable), mentions légales (Gouli & Co, adresses Yopougon et Gagnoa, contacts, hébergeur). Bandeau de consentement : **inutile** si l'analytics est sans cookie et sans donnée personnelle — c'est une raison supplémentaire de le choisir. Encart court dans le parcours de vote expliquant l'usage du numéro, avec lien vers la politique.
+Règlement des votes (daté, versionné, en ligne **avant** l'ouverture), conditions générales de participation, politique de confidentialité (traitements, durées, droits, contact du responsable), mentions légales (ENTREPRISE GOULI-CO, adresses Yopougon et Gagnoa, contacts, hébergeur). Bandeau de consentement : **inutile** si l'analytics est sans cookie et sans donnée personnelle — c'est une raison supplémentaire de le choisir. Encart court dans le parcours de vote expliquant l'usage du numéro, avec lien vers la politique.
 
 ---
 

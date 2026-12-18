@@ -108,7 +108,7 @@ export default async function PageConnexionAdmin({
         )}
 
         <p className="mt-s-6 text-petit text-gris-600">
-          Accès réservé à l’équipe Gouli &amp; Co. Toutes les actions sensibles sont tracées au
+          Accès réservé à l’équipe ENTREPRISE GOULI-CO. Toutes les actions sensibles sont tracées au
           journal d’audit.
         </p>
       </div>

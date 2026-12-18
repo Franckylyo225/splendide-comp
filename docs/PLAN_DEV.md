@@ -150,7 +150,7 @@ Open Graph vérifié sur appareils réels, `?src=` propagé et attribué au vote
 
 ## Lot 8 — Recette, sécurité, documentation (5 j)
 
-Recette des 45 captures à 360 px et à 1440 px, revue d'accessibilité AA (contrastes, focus, clavier, lecteur d'écran sur le parcours de vote), en-têtes de sécurité et CSP, scénario de charge k6 écrit, `README` d'exploitation, guide d'une page pour l'équipe Gouli & Co, procédure d'astreinte de soirée de finale.
+Recette des 45 captures à 360 px et à 1440 px, revue d'accessibilité AA (contrastes, focus, clavier, lecteur d'écran sur le parcours de vote), en-têtes de sécurité et CSP, scénario de charge k6 écrit, `README` d'exploitation, guide d'une page pour l'équipe ENTREPRISE GOULI-CO, procédure d'astreinte de soirée de finale.
 
 ---
 
@@ -213,7 +213,7 @@ Lots 3, 4 et 5 sont parallélisables une fois le lot 2 recetté. Les lots 2 et 5
 
 ## Calendrier — ouverture des votes le 20 janvier 2027
 
-Date de travail arrêtée le 8 novembre 2026, à confirmer par Gouli & Co (V5). Elle vit dans `regles_de_vote.ouverture` et dans `phases` : la changer est un réglage de back-office, pas un déploiement.
+Date de travail arrêtée le 8 novembre 2026, à confirmer par ENTREPRISE GOULI-CO (V5). Elle vit dans `regles_de_vote.ouverture` et dans `phases` : la changer est un réglage de back-office, pas un déploiement.
 
 ### Compte à rebours
 
@@ -239,7 +239,7 @@ Ce que cela veut dire concrètement : le **20 janvier, on peut voter, le jury pe
 
 ### Jalons datés
 
-| Jalon | Date | Ce qui doit être vrai ce jour-là | Contenu attendu de Gouli & Co |
+| Jalon | Date | Ce qui doit être vrai ce jour-là | Contenu attendu d'ENTREPRISE GOULI-CO |
 | --- | --- | --- | --- |
 | **J0** | lundi 9 novembre | Lot 0 démarré | Logos vectoriels et charte |
 | **J1** | vendredi 13 novembre | Tokens, polices, `Header`, `Footer`, base, migrations, jeu de données | — |

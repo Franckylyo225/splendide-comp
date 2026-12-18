@@ -14,14 +14,14 @@ const SECTIONS: SectionLegale[] = [
     contenu: (
       <>
         <p>
-          Gouli &amp; Co, entreprise ivoirienne de marketing opérationnel et de services
+          ENTREPRISE GOULI-CO, société ivoirienne de marketing opérationnel et de services
           (communication, évènementiel, distribution, arts).
         </p>
         <p>Cofondateurs : Djedje Bagnon Wilfried et Gouli Lou Djero Armel-Nadège épouse Djedje.</p>
         <p>
           Forme juridique, capital et numéro d’immatriculation :{' '}
           <span className="rounded-champ bg-avert-50 px-s-2 py-s-1 text-avert-900">
-            à compléter par Gouli &amp; Co
+            à compléter par ENTREPRISE GOULI-CO
           </span>
         </p>
       </>
@@ -57,7 +57,7 @@ const SECTIONS: SectionLegale[] = [
     contenu: (
       <p>
         <span className="rounded-champ bg-avert-50 px-s-2 py-s-1 text-avert-900">
-          à désigner par Gouli &amp; Co
+          à désigner par ENTREPRISE GOULI-CO
         </span>
       </p>
     ),
@@ -79,7 +79,7 @@ const SECTIONS: SectionLegale[] = [
     contenu: (
       <p>
         Les marques, logos, textes, photographies et vidéos présents sur ce site appartiennent à
-        Gouli &amp; Co ou aux personnes qui en ont autorisé la publication. Toute reproduction sans
+        ENTREPRISE GOULI-CO ou aux personnes qui en ont autorisé la publication. Toute reproduction sans
         autorisation est interdite.
       </p>
     ),
@@ -90,7 +90,7 @@ export default function PageMentions() {
   return (
     <PageLegale
       titre="Mentions légales"
-      avertissement="Trois informations restent à fournir par Gouli & Co avant la mise en ligne : l’immatriculation, le directeur de la publication et l’hébergeur."
+      avertissement="Trois informations restent à fournir par ENTREPRISE GOULI-CO avant la mise en ligne : l’immatriculation, le directeur de la publication et l’hébergeur."
       sections={SECTIONS}
     />
   );

@@ -238,7 +238,7 @@ Cibles de la fiche candidate : **≤ 125 Ko de JS gzip**, ≤ 20 Ko de CSS, ≤ 
 | Turnstile | `AlwaysPassCaptcha` | Compte Cloudflare |
 | Redis / Upstash | limiteur et compteurs en mémoire et en base | Projet Upstash |
 | CDN, domaine, aperçus WhatsApp réels | aperçus vérifiés avec le validateur local puis sur un domaine de test | Domaine arbitré (V13) |
-| Photos et vidéos réelles | emplacements hachurés comme dans les maquettes, dimensions réelles respectées | Contenus de Gouli & Co (brief §11.1) |
+| Photos et vidéos réelles | emplacements hachurés comme dans les maquettes, dimensions réelles respectées | Contenus d'ENTREPRISE GOULI-CO (brief §11.1) |
 | Formalité ARTCI, textes juridiques | gabarits avec le projet de règlement §6.8 | Juriste |
 | Test de charge | scénario k6 écrit mais joué sur l'environnement en ligne | Préproduction |
 

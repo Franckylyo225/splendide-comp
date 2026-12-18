@@ -11,7 +11,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: 'Contact',
   description:
-    'Joindre Splendide Compétition et Gouli & Co : WhatsApp, téléphone, bureaux d’Abidjan Yopougon et de Gagnoa.',
+    'Joindre Splendide Compétition et ENTREPRISE GOULI-CO : WhatsApp, téléphone, bureaux d’Abidjan Yopougon et de Gagnoa.',
 };
 
 const MOTIFS = [
@@ -102,7 +102,7 @@ export default async function PageContact({
         sousTitre={`Le plus rapide : WhatsApp, au ${CONTACT.whatsapp}. Tu peux aussi passer à nos bureaux de Yopougon ou de Gagnoa.`}
         filAriane={[{ libelle: 'Contact' }]}
         hauteur="moyenne"
-        photoAttendue="L’équipe Gouli & Co au bureau de Yopougon, téléphone en main, ambiance accueillante."
+        photoAttendue="L’équipe ENTREPRISE GOULI-CO au bureau de Yopougon, téléphone en main, ambiance accueillante."
         action={{
           libelle: 'Écrire sur WhatsApp',
           href: lienWhatsApp('Bonjour,'),

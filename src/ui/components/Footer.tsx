@@ -176,7 +176,7 @@ export function Footer({ partenairesInstitutionnels = [], annee }: Props) {
             l'équipe, qui les saisit. Un lien vers une page 404 dans le pied de
             page de toutes les pages du site est pire qu'un lien absent. */}
         <div className="mt-s-8 flex flex-col gap-s-2 text-petit text-gris-500 md:flex-row md:items-center md:justify-between">
-          <p>© {anneeAffichee} Splendide Compétition · Gouli &amp; Co</p>
+          <p>© {anneeAffichee} Splendide Compétition · ENTREPRISE GOULI-CO</p>
           {/* Signature de l'agence. Le lien porte la phrase entière et non le
               seul sigle : trois caractères ne font pas une cible de 44 px. */}
           <a

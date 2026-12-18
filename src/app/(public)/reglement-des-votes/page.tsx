@@ -62,7 +62,7 @@ export default async function PageReglement() {
       contenu: (
         <p>
           Le présent règlement encadre le vote du public de la finale digitale de Splendide
-          Compétition{e ? `, édition ${e.annee}` : ''}, organisée par Gouli &amp; Co.
+          Compétition{e ? `, édition ${e.annee}` : ''}, organisée par ENTREPRISE GOULI-CO.
         </p>
       ),
     },

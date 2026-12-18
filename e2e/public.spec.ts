@@ -243,7 +243,7 @@ test.describe('bandeau des pages secondaires', () => {
     // photo est là.
     //
     // `/contact` attend encore la sienne (l'équipe au bureau de Yopougon),
-    // `/le-concept` a la sienne depuis décembre 2026. Si Gouli & Co fournit
+    // `/le-concept` a la sienne depuis décembre 2026. Si ENTREPRISE GOULI-CO fournit
     // celle de `/contact`, visez une autre page sans photo plutôt que de
     // retirer ce parcours.
     await page.goto('/contact');

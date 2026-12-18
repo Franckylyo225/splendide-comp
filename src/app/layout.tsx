@@ -7,9 +7,9 @@ export const metadata: Metadata = {
     template: '%s — Splendide Compétition',
   },
   description:
-    'Splendide Compétition récompense les meilleures vendeuses de Côte d’Ivoire. Un concours porté par Gouli & Co.',
+    'Splendide Compétition récompense les meilleures vendeuses de Côte d’Ivoire. Un concours porté par ENTREPRISE GOULI-CO.',
   applicationName: 'Splendide Compétition',
-  authors: [{ name: 'Gouli & Co', url: 'https://goulico.ci' }],
+  authors: [{ name: 'ENTREPRISE GOULI-CO', url: 'https://goulico.ci' }],
   formatDetection: { telephone: false },
 };
 

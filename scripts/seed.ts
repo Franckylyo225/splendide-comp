@@ -50,8 +50,9 @@ const SECRET_TOTP_DEV = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
 
 /** La liste **unique** des partenaires du site : plus de rattachement à une
  *  édition. Elle réunit les noms cités par le brief (ministères, mairies,
- *  Agence Emploi Jeunes, RTI…) et ceux du tableau de logos fourni par Gouli &
- *  Co le 8 novembre 2026. L'ordre du tableau est l'ordre d'affichage, et le
+ *  Agence Emploi Jeunes, RTI…) et ceux du tableau de logos fourni par
+ *  ENTREPRISE GOULI-CO le 8 novembre 2026. L'ordre du tableau est l'ordre
+ *  d'affichage, et le
  *  rôle est celui montré sous le logo.
  *
  *  `[À VALIDER]` Confirmer la composition et les rôles de cette liste. */

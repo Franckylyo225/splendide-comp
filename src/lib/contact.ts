@@ -1,4 +1,4 @@
-/** Coordonnées de Gouli & Co. Elles ne varient pas d'une édition à l'autre :
+/** Coordonnées d'ENTREPRISE GOULI-CO. Elles ne varient pas d'une édition à l'autre :
  *  elles restent donc en constantes, contrairement à tout ce qui est annuel. */
 export const CONTACT = {
   whatsapp: '+225 05 03 61 37 67',
@@ -10,7 +10,7 @@ export const CONTACT = {
   ],
   siteGouliCo: 'https://goulico.ci',
   baseline: 'La compétition commerciale féminine de Côte d’Ivoire.',
-  endossement: 'Issu du concept Splendide de Gouli & Co',
+  endossement: 'Issu du concept Splendide d’ENTREPRISE GOULI-CO',
 } as const;
 
 /** Lien WhatsApp avec message prérempli. */

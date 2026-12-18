@@ -105,7 +105,7 @@ export default async function PageConditions() {
       contenu: (
         <p>
           <span className="rounded-champ bg-avert-50 px-s-2 py-s-1 text-avert-900">
-            À fournir par Gouli &amp; Co : le contrat de participation rédigé par un juriste, qui
+            À fournir par ENTREPRISE GOULI-CO : le contrat de participation rédigé par un juriste, qui
             fera foi en cas de litige.
           </span>
         </p>

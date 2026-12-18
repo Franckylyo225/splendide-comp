@@ -116,14 +116,14 @@ export default async function PageConcept() {
         </section>
       )}
 
-      {/* Gouli & Co */}
+      {/* ENTREPRISE GOULI-CO */}
       <section className="conteneur pb-s-16 md:pb-s-24">
         <p className="surtitre text-rose-600">Le porteur</p>
-        <h2 className="mt-s-3 font-display text-display-m">Gouli &amp; Co</h2>
+        <h2 className="mt-s-3 font-display text-display-m">ENTREPRISE GOULI-CO</h2>
         <div className="mt-s-6 grid gap-s-8 md:grid-cols-2">
           <div className="mesure space-y-s-4 text-corps-l text-encre2">
             <p>
-              Gouli &amp; Co est une entreprise ivoirienne de marketing opérationnel et de services :
+              ENTREPRISE GOULI-CO est une société ivoirienne de marketing opérationnel et de services :
               communication, évènementiel, distribution, arts. Sa mission : «&nbsp;grandir nous et nos
               partenaires en pensant au bien-être des communautés&nbsp;».
             </p>

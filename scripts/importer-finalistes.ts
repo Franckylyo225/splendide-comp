@@ -1,4 +1,4 @@
-/** Importe les finalistes d'une édition depuis la liste fournie par Gouli & Co.
+/** Importe les finalistes d'une édition depuis la liste fournie par ENTREPRISE GOULI-CO.
  *
  *  Les cartes sont dans `docs/cartes/`, copiées telles quelles dans
  *  `public/finalistes/`. Elles portent le numéro, le nom, la catégorie et la

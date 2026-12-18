@@ -17,7 +17,7 @@ const SECTIONS: SectionLegale[] = [
     titre: 'Responsable du traitement',
     contenu: (
       <p>
-        Gouli &amp; Co, entreprise ivoirienne, bureaux à Abidjan Yopougon (Ananeraie Antenne) et à
+        ENTREPRISE GOULI-CO, société ivoirienne, bureaux à Abidjan Yopougon (Ananeraie Antenne) et à
         Gagnoa (Hévéa 3, carrefour Onybabré). Contact : {CONTACT.whatsapp}.
       </p>
     ),

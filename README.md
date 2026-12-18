@@ -1,6 +1,6 @@
 # Splendide Compétition
 
-Site de la compétition commerciale féminine portée par **Gouli & Co** (Côte d'Ivoire). Multi-éditions, avec un parcours de vote public vérifié par code à usage unique, un espace jury privé et un back-office en français.
+Site de la compétition commerciale féminine portée par **ENTREPRISE GOULI-CO** (Côte d'Ivoire). Multi-éditions, avec un parcours de vote public vérifié par code à usage unique, un espace jury privé et un back-office en français.
 
 **Échéance de référence : ouverture des votes le 20 janvier 2027**, mise en ligne le 13 janvier. Voir `docs/PLAN_DEV.md`.
 

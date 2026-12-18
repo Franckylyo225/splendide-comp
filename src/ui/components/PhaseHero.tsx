@@ -92,7 +92,7 @@ export function PhaseHero({
             </div>
           ))}
 
-          {/* Halo rose des supports de Gouli & Co, posé côté photo.
+          {/* Halo rose des supports d'ENTREPRISE GOULI-CO, posé côté photo.
               Il passe **sous** le voile : au-dessus, il survivait là où le
               voile devient opaque et traçait une ligne claire en travers du
               titre, au bas exact de la zone photo. */}

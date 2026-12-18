@@ -12,11 +12,11 @@ Cible : **Supabase** pour la base et les fichiers, **Vercel** pour le site.
 
 | Élément | Où le prendre | Qui |
 | --- | --- | --- |
-| Projet Supabase, région Europe (Paris ou Francfort) | supabase.com | Gouli & Co |
-| Mot de passe de la base | noté à la création, non réaffiché ensuite | Gouli & Co |
-| Les deux chaînes du *pool* | Supabase → Project Settings → Database → Connection pooling | Gouli & Co |
-| `SUPABASE_URL` et la clé `service_role` | Project Settings → API | Gouli & Co |
-| Le domaine | registraire | Gouli & Co |
+| Projet Supabase, région Europe (Paris ou Francfort) | supabase.com | ENTREPRISE GOULI-CO |
+| Mot de passe de la base | noté à la création, non réaffiché ensuite | ENTREPRISE GOULI-CO |
+| Les deux chaînes du *pool* | Supabase → Project Settings → Database → Connection pooling | ENTREPRISE GOULI-CO |
+| `SUPABASE_URL` et la clé `service_role` | Project Settings → API | ENTREPRISE GOULI-CO |
+| Le domaine | registraire | ENTREPRISE GOULI-CO |
 
 ### Les trois adresses de la base, à ne pas confondre
 
