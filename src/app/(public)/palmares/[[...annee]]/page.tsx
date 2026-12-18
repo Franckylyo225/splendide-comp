@@ -99,7 +99,7 @@ export default async function PagePalmares({ params }: { params: Promise<{ annee
               >
                 <div className="relative aspect-[4/5]">
                   <PhotoCandidate
-                    photoUrl={null}
+                    photoUrl={l.photoUrl}
                     alt={`${l.prenom} ${l.nom}`}
                     numero={l.numero}
                     tailles="(max-width: 768px) 90vw, 360px"

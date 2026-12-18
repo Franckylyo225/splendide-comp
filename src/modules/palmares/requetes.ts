@@ -24,6 +24,7 @@ export type LigneePalmares = {
   activite: string | null;
   numero: number;
   categorie: string | null;
+  photoUrl: string | null;
   /** Nuls quand la lauréate n'a pas consenti à leur publication. */
   niveauEtudes: string | null;
   caRetenu: number | null;
@@ -54,6 +55,10 @@ async function lire(annee: number) {
       participationId: participations.id,
       categorie: categories.nom,
       ordre: prix.ordre,
+      // La photo déposée pour cette édition prime sur celle de la fiche
+      // candidate, comme sur la liste des finalistes (`modules/candidates`).
+      photoParticipation: participations.photoUrl,
+      photoCandidate: candidates.photoUrl,
     })
     .from(resultats)
     .innerJoin(prix, eq(prix.id, resultats.prixId))
@@ -93,6 +98,7 @@ async function lire(annee: number) {
         activite: l.activite,
         numero: l.numero,
         categorie: l.categorie,
+        photoUrl: l.photoParticipation ?? l.photoCandidate,
         niveauEtudes: c.niveau_etudes ? l.niveauEtudes : null,
         caRetenu: c.chiffre_affaires ? l.caRetenu : null,
       };
